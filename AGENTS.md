@@ -78,6 +78,7 @@ A monorepo with two independent projects:
 ### Commands
 
 ```bash
+make check        # lint + typecheck + test: everything CI checks
 make install      # uv sync + pnpm install + pre-commit hooks
 make dev          # backend :8000 (reload) + frontend :5173 (proxies /api)
 make lint         # ruff check + format check, eslint, prettier check
@@ -87,6 +88,9 @@ make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
 make help
 ```
+
+Project skills live in `.agents/skills/` (shared with Codex, Cursor, Copilot);
+`.claude/skills` is a symlink to it: add skills there, never replace the link.
 
 ### Docs to keep in sync
 
@@ -215,6 +219,6 @@ non-integer `Last-Event-ID` returns 400.
 - **Dependencies**: ask before adding one. Python with `uv add`, frontend with `pnpm add`.
 - **GitHub**: use `gh api` (REST) for issues and PRs.
 - **Frontend changes**: before/after screenshots in the PR.
-- **Before pushing**: `make lint`, `make typecheck`, `make test`. CI runs the same.
+- **Before pushing**: `make check` (`make lint`, `make typecheck`, `make test`). CI runs the same.
 - **Decisions and contracts**: a decision with trade-offs gets an ADR in
   [DECISIONS.md](DECISIONS.md). A contract change updates this file in the same PR.
