@@ -5,7 +5,7 @@ repo; `CLAUDE.md` only imports it. Three parts: how to work in the repo, the con
 Hive's own agents and events, then the issue → branch → PR workflow. Humans: the same workflow
 is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Current stage: scaffolding and corpus done, golden set next** ([ROADMAP.md](ROADMAP.md)).
+> **Current stage: scaffolding and corpus done, golden set next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
 > Every planned module exists as a typed stub: models, interfaces and docstrings, with bodies
 > that raise `NotImplementedError` (module map in
 > [docs/architecture.md](docs/architecture.md#module-map)). The registries, the event schema,
@@ -94,7 +94,7 @@ make help
   diverge from the contract, update AGENTS.md in the same change.
 - **DECISIONS.md**: ADRs for decisions with trade-offs.
 - **docs/architecture.md**: components, data flow, the SSE protocol.
-- **ROADMAP.md**: move an item to Done when a PR completes it; each step matches a milestone.
+- **Roadmap**: the [milestones](https://github.com/enzo-thuilliez/rag-hive/milestones), one per step; a PR closing its issue is the progress. A new step is a new milestone with its goal in the description.
 
 ### Code intelligence
 

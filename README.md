@@ -10,12 +10,12 @@
 ![Python 3.12](https://img.shields.io/badge/python-3.12-111?style=flat-square)
 ![Local-first](https://img.shields.io/badge/runtime-local--first-111?style=flat-square)
 
-[Why](#why) · [How it fits together](#how-it-fits-together) · [What it does](#what-it-does) · [Quick start](#quick-start) · [Stack](#stack) · [Corpus](#corpus) · [Roadmap](ROADMAP.md)
+[Why](#why) · [How it fits together](#how-it-fits-together) · [What it does](#what-it-does) · [Quick start](#quick-start) · [Stack](#stack) · [Corpus](#corpus) · [Roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)
 
 </div>
 
 > **Status:** scaffolding and corpus done; the golden set is next. Every module exists as a typed
-> stub; no parser, chunker, embedder, retriever or agent logic runs yet. See [ROADMAP.md](ROADMAP.md).
+> stub; no parser, chunker, embedder, retriever or agent logic runs yet. See the [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones).
 
 ## Why
 
@@ -124,7 +124,7 @@ data/        corpus manifest; local PDFs and results (gitignored)
 
 The rules for humans and coding agents are the same: [AGENTS.md](AGENTS.md) holds the agent
 and event contract plus the issue → branch → PR workflow, [DECISIONS.md](DECISIONS.md) the
-ADRs, [ROADMAP.md](ROADMAP.md) the plan.
+ADRs, [milestones](https://github.com/enzo-thuilliez/rag-hive/milestones) the plan.
 
 ```sh
 make lint        # ruff, eslint, prettier

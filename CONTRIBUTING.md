@@ -46,7 +46,7 @@ Vitest, build) on every push to `main` and every PR. `ci-pass` is the required c
 1. Pick an issue, or open one with the Feature or Bug template. Read the issues listed under
    its Dependencies; if one is still open, the issue isn't ready. Every issue has one `type:*`
    label, one or more `area:*` labels, one `priority:p0|p1|p2` label and the milestone of its
-   [roadmap](ROADMAP.md) step.
+   [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones) step.
 2. Branch from `main` as `<type>/<issue>-<short-slug>` (e.g. `feat/14-pdfplumber-parser`), where
    `<type>` is the conventional commit type of the change: `feat`, `fix`, `chore`, `docs`,
    `refactor`, `test`, `perf` or `ci`. One issue, one branch, one PR.
@@ -78,4 +78,4 @@ apply either way.
 - [AGENTS.md](AGENTS.md) when the agent or event contract changes, in the same PR.
 - `frontend/src/api/` and `schema.json` (`make schema`) when a backend wire type changes.
 - [DECISIONS.md](DECISIONS.md) for decisions with trade-offs (add an ADR).
-- [ROADMAP.md](ROADMAP.md) when a PR completes a roadmap item (move it to `Done`).
+- The [milestones](https://github.com/enzo-thuilliez/rag-hive/milestones) when the plan changes (a new step is a new milestone; its issues carry the acceptance criteria).
