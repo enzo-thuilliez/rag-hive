@@ -1,9 +1,11 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help install dev dev-backend dev-frontend lint fmt typecheck test schema corpus
+.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+
+check: lint typecheck test ## Everything CI checks: run before every PR
 
 install: ## Install backend + frontend dependencies and the git hooks
 	cd backend && uv sync
