@@ -12,6 +12,7 @@ from rag_hive.benchmark.__main__ import main
 from rag_hive.benchmark.grid import build_grid
 from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.benchmark.pipeline import PipelineRunner
+from rag_hive.benchmark.report import BenchmarkReport
 from rag_hive.benchmark.runner import run_grid
 from rag_hive.config import get_settings
 from rag_hive.core.models import Chunk, ParsedDocument
@@ -218,6 +219,18 @@ def test_command_runs_a_subset(folders: Path) -> None:
 
     assert code == 0
     assert len(list(folders.glob("out/*/*/raw/cfg-1.json"))) == 1
+    (results,) = folders.glob("out/*/*/results.json")
+    report = BenchmarkReport.model_validate_json(results.read_text(encoding="utf-8"))
+    assert report.question_count == 2
+    assert "| 1 | pypdf | fixed |" in (results.parent / "report.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.usefixtures("pdf")
+def test_a_mistyped_metric_keeps_the_results(folders: Path) -> None:
+    code = main([DOCUMENT, "--parser", "pypdf", "--retriever", "bm25", "--metric", "nope"])
+
+    assert code == 1
+    assert len(list(folders.glob("out/*/*/results.json"))) == 1
 
 
 def test_command_explains_what_is_missing(folders: Path, caplog: pytest.LogCaptureFixture) -> None:
