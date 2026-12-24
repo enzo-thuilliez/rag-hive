@@ -9,6 +9,8 @@ const DOCUMENTS = [
   { id: "ecb", title: "ECB Bulletin", pages: 30, ready: true, goldenQuestions: 12 },
 ];
 
+const CHOSEN = { parsers: ["pypdf"], chunkers: ["fixed"], retrievers: ["bm25"] };
+
 function Map() {
   return <p>Map of {useParams().runId}</p>;
 }
@@ -24,7 +26,7 @@ function show(replies: Record<string, [number, unknown]>) {
   render(
     <MemoryRouter>
       <Routes>
-        <Route index element={<StartRun />} />
+        <Route index element={<StartRun components={CHOSEN} />} />
         <Route path="runs/:runId/map" element={<Map />} />
       </Routes>
     </MemoryRouter>,
@@ -48,7 +50,9 @@ it("starts a run on the first downloaded document and opens its map", async () =
   fireEvent.click(screen.getByRole("button", { name: "Start the run" }));
 
   await screen.findByText("Map of r1");
-  expect(fetchMock.mock.lastCall?.[1]?.body).toBe('{"documentId":"ecb"}');
+  expect(fetchMock.mock.lastCall?.[1]?.body).toBe(
+    JSON.stringify({ documentId: "ecb", components: CHOSEN }),
+  );
 });
 
 it("uploads a PDF, then starts a run on it", async () => {
@@ -65,7 +69,7 @@ it("uploads a PDF, then starts a run on it", async () => {
   fireEvent.click(button);
 
   await screen.findByText("Map of r2");
-  expect(fetchMock.mock.lastCall?.[1]?.body).toBe('{"documentId":"my-report-1a2b"}');
+  expect(fetchMock.mock.lastCall?.[1]?.body).toContain('"documentId":"my-report-1a2b"');
 });
 
 it("shows the backend's reason when a run cannot start, and lets you retry", async () => {

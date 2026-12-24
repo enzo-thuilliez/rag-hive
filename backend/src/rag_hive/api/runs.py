@@ -9,6 +9,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import AwareDatetime, Field
 
 from rag_hive.agents.graph import build_run_graph
+from rag_hive.agents.planner import ComponentChoice
 from rag_hive.agents.state import WorkflowState
 from rag_hive.agents.topology import RunGraph
 from rag_hive.core.wire import WireModel
@@ -19,6 +20,7 @@ from rag_hive.events.source import RunEventSource
 from rag_hive.events.sse import format_sse
 from rag_hive.runs.documents import MissingFileError, UnknownDocumentError
 from rag_hive.runs.manager import (
+    InvalidChoiceError,
     RunManager,
     RunOverError,
     RunStatus,
@@ -34,10 +36,22 @@ from rag_hive.runs.store import UnreadableRunError
 router = APIRouter(prefix="/runs", tags=["runs"])
 
 
+class ChosenComponents(WireModel):
+    """The components switched on in the grid. The embedder comes from `Settings`."""
+
+    parsers: list[str] = Field(min_length=1)
+    chunkers: list[str] = Field(min_length=1)
+    retrievers: list[str] = Field(min_length=1)
+
+
 class StartRunRequest(WireModel):
     """Body of `POST /api/runs`."""
 
     document_id: str = Field(description="A corpus document or an uploaded PDF.")
+    components: ChosenComponents | None = Field(
+        default=None,
+        description="What the Planner may choose from. None: everything that can run here.",
+    )
 
 
 class StartRunResponse(WireModel):
@@ -54,12 +68,16 @@ async def start_run(
 
     Raises:
         HTTPException: 404 if there is no such document, 409 if its PDF is not downloaded or
-            too many runs are going on.
+            too many runs are going on, 422 if a chosen component can't be used.
     """
     try:
-        return StartRunResponse(run_id=await manager.start(body.document_id))
+        chosen = body.components
+        allowed = ComponentChoice.model_validate(chosen.model_dump()) if chosen else None
+        return StartRunResponse(run_id=await manager.start(body.document_id, allowed))
     except UnknownDocumentError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    except InvalidChoiceError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
     except (MissingFileError, TooManyRunsError) as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 

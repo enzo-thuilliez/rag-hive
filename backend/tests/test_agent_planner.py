@@ -1,7 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from rag_hive.agents.planner import PlannerInput, _Choice, planner_node, run_planner
+from rag_hive.agents.planner import (
+    ComponentChoice,
+    PlannerInput,
+    _Choice,
+    planner_node,
+    run_planner,
+)
 from rag_hive.agents.profiler import DocumentProfile
 from rag_hive.chunkers import chunker_registry
 from rag_hive.corpus.models import DocumentProperties
@@ -62,8 +68,8 @@ async def test_unregistered_names_never_reach_the_plan() -> None:
     assert {config.chunker for config in plan.configs} == set(chunker_registry.names())
     notes = [e.message for e in await published(bus) if isinstance(e, ProgressEvent)]
     assert notes == [
-        "Ignored parsers that can't run here: magic",
-        "Ignored chunkers that can't run here: nope",
+        "Ignored parsers outside the choice: magic",
+        "Ignored chunkers outside the choice: nope",
         "No usable chunker was proposed, so all of them will run",
     ]
 
@@ -81,6 +87,17 @@ async def test_only_offers_what_can_run(monkeypatch: pytest.MonkeyPatch) -> None
     assert "- dense: " not in context.llm.prompts[0]
     first = next(event for event in await published(bus) if isinstance(event, ProgressEvent))
     assert "docling parser (run `uv sync --extra docling`)" in first.message
+
+
+async def test_stays_within_the_components_switched_on() -> None:
+    allowed = ComponentChoice(parsers=["pypdf"], chunkers=["fixed", "page"], retrievers=["bm25"])
+    context, _ = fake_context(choice(parsers=["pdfplumber"], chunkers=["page", "recursive"]))
+
+    plan = await run_planner(INPUT.model_copy(update={"allowed": allowed}), context)
+
+    assert [config.components for config in plan.configs] == [["pypdf", "page", "bm25"]]
+    assert isinstance(context.llm, FakeLLM)
+    assert "- recursive: " not in context.llm.prompts[0]
 
 
 async def test_a_failure_is_an_event_with_the_reason() -> None:

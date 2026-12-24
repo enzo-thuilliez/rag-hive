@@ -15,6 +15,7 @@ from pydantic import TypeAdapter
 
 from rag_hive.agents.topology import RunGraph
 from rag_hive.api import API_PREFIX
+from rag_hive.api.components import ComponentsResponse
 from rag_hive.api.documents import DocumentsResponse, UploadResponse
 from rag_hive.api.health import HealthResponse
 from rag_hive.api.runs import RunsResponse, StartRunRequest, StartRunResponse
@@ -50,6 +51,9 @@ def render_wire_schema() -> str:
         "apiPrefix": API_PREFIX,
         "AgentEvent": agent_event_adapter.json_schema(mode="serialization", by_alias=True),
         "RunGraph": RunGraph.model_json_schema(mode="serialization", by_alias=True),
+        "ComponentsResponse": ComponentsResponse.model_json_schema(
+            mode="serialization", by_alias=True
+        ),
         "DocumentsResponse": DocumentsResponse.model_json_schema(
             mode="serialization", by_alias=True
         ),

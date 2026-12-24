@@ -128,9 +128,10 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
+| GET | `/api/components` | Registered components, and why some can't run here |
 | GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
-| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId`. Refused while `MAX_RUNNING_RUNS` runs are going on |
+| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId`. Can name the components to compare. Refused while `MAX_RUNNING_RUNS` runs are going on |
 | GET | `/api/runs` | Every run with its document, start time and status, latest first |
 | POST | `/api/runs/{run_id}/cancel` | Stops a run that is going on |
 | GET | `/api/runs/{run_id}/results?metric=&questionType=` | The finished run's ranking on a metric, with one score per question |

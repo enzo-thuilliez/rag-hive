@@ -537,6 +537,135 @@
       }
     ]
   },
+  "ComponentsResponse": {
+    "$defs": {
+      "ComponentItem": {
+        "additionalProperties": false,
+        "description": "One registered component.",
+        "properties": {
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't run here, None if it can.",
+            "title": "Missing"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "missing"
+        ],
+        "title": "ComponentItem",
+        "type": "object"
+      },
+      "RetrieverItem": {
+        "additionalProperties": false,
+        "description": "One registered retriever, and what it combines with.",
+        "properties": {
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't run here, None if it can.",
+            "title": "Missing"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "onlyWith": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one chunker it runs with, None for any.",
+            "title": "Onlywith"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "usesEmbeddings": {
+            "title": "Usesembeddings",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "missing",
+          "usesEmbeddings",
+          "onlyWith"
+        ],
+        "title": "RetrieverItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/components`.",
+    "properties": {
+      "chunkers": {
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Chunkers",
+        "type": "array"
+      },
+      "embedders": {
+        "description": "Only the one set in `Settings`.",
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Embedders",
+        "type": "array"
+      },
+      "parsers": {
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Parsers",
+        "type": "array"
+      },
+      "retrievers": {
+        "items": {
+          "$ref": "#/$defs/RetrieverItem"
+        },
+        "title": "Retrievers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "parsers",
+      "chunkers",
+      "embedders",
+      "retrievers"
+    ],
+    "title": "ComponentsResponse",
+    "type": "object"
+  },
   "DocumentsResponse": {
     "$defs": {
       "DocumentItem": {
@@ -1244,9 +1373,60 @@
     "type": "object"
   },
   "StartRunRequest": {
+    "$defs": {
+      "ChosenComponents": {
+        "additionalProperties": false,
+        "description": "The components switched on in the grid. The embedder comes from `Settings`.",
+        "properties": {
+          "chunkers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Chunkers",
+            "type": "array"
+          },
+          "parsers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Parsers",
+            "type": "array"
+          },
+          "retrievers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Retrievers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parsers",
+          "chunkers",
+          "retrievers"
+        ],
+        "title": "ChosenComponents",
+        "type": "object"
+      }
+    },
     "additionalProperties": false,
     "description": "Body of `POST /api/runs`.",
     "properties": {
+      "components": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ChosenComponents"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What the Planner may choose from. None: everything that can run here."
+      },
       "documentId": {
         "description": "A corpus document or an uploaded PDF.",
         "title": "Documentid",
@@ -1254,7 +1434,8 @@
       }
     },
     "required": [
-      "documentId"
+      "documentId",
+      "components"
     ],
     "title": "StartRunRequest",
     "type": "object"

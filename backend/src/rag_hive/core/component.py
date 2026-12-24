@@ -52,3 +52,8 @@ class Component(ABC):
             )
             raise TypeError(msg)
         self.config = config
+
+
+def summary(component: type[Component]) -> str:
+    """Return the first line of a component's docstring."""
+    return (component.__doc__ or "").strip().partition("\n")[0]

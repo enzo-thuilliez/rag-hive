@@ -119,9 +119,18 @@ export async function getDocuments(signal?: AbortSignal): Promise<DocumentItem[]
   return documents;
 }
 
+/** The components switched on for a run. Mirrors `ChosenComponents`, in the same file as below. */
+export interface ChosenComponents {
+  parsers: string[];
+  chunkers: string[];
+  retrievers: string[];
+}
+
 /** Body of `POST /api/runs`. Mirrors `StartRunRequest` in `backend/src/rag_hive/api/runs.py`. */
 export interface StartRunRequest {
   documentId: string;
+  /** What the Planner may choose from, `null` for everything that can run. */
+  components: ChosenComponents | null;
 }
 
 /** Reply of `POST /api/runs`. Mirrors `StartRunResponse` in `backend/src/rag_hive/api/runs.py`. */
@@ -142,8 +151,11 @@ function stringField(body: unknown, field: string, call: string): string {
 }
 
 /** Start the workflow on a document. Rejects with `ApiError`, whose message can be shown. */
-export async function startRun(documentId: string): Promise<StartRunResponse> {
-  const request: StartRunRequest = { documentId };
+export async function startRun(
+  documentId: string,
+  components: ChosenComponents | null = null,
+): Promise<StartRunResponse> {
+  const request: StartRunRequest = { documentId, components };
   const body = await requestJson("/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

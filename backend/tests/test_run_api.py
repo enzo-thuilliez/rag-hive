@@ -17,7 +17,7 @@ from rag_hive.agents.qa_generator import _Draft
 from rag_hive.config import Settings, get_settings
 from rag_hive.events.bus import RunEventBus, get_event_bus
 from rag_hive.events.schema import AgentName, ProgressEvent
-from rag_hive.llm import LLMMessage, LLMProvider
+from rag_hive.llm import LLMMessage, LLMProvider, OllamaProvider
 from rag_hive.runs.manager import CANCELLED, RunManager, get_run_manager
 from rag_hive.runs.source import SavedRunEventSource, get_event_source
 from rag_hive.runs.store import INTERRUPTED, RunStore, SavedRun
@@ -371,3 +371,65 @@ def wait_for(ready: Callable[[], bool]) -> None:
     while not ready() and monotonic() < deadline:
         sleep(0.01)
     assert ready()
+
+
+def test_a_run_only_compares_the_chosen_components(
+    client: TestClient, settings: Settings, pdf: bytes
+) -> None:
+    use(client, settings, *REPLIES)
+    body = {
+        "documentId": upload(client, pdf),
+        "components": {"parsers": ["pypdf"], "chunkers": ["recursive"], "retrievers": ["bm25"]},
+    }
+
+    run_id = client.post("/api/runs", json=body).json()["runId"]
+    client.get(f"/api/runs/{run_id}/events")
+
+    ranking = client.get(f"/api/runs/{run_id}/results").json()["ranking"]
+    assert [
+        (row["pipeline"]["parser"], row["pipeline"]["chunker"], row["pipeline"]["retriever"])
+        for row in ranking
+    ] == [("pypdf", "recursive", "bm25")]
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        ({"parsers": ["magic"]}, "can't use the magic parser: there is no such component"),
+        ({"retrievers": ["colpali"]}, "colpali retriever needs the page chunker"),
+        ({"chunkers": ["agentic"]}, "can't use the agentic chunker: start Ollama"),
+    ],
+)
+def test_components_that_cannot_run_are_refused(  # noqa: PLR0913, PLR0917 -- fixtures
+    client: TestClient,
+    settings: Settings,
+    pdf: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+    change: dict[str, list[str]],
+    reason: str,
+) -> None:
+    monkeypatch.setattr(OllamaProvider, "missing", classmethod(lambda _cls: "start Ollama"))
+    use(client, settings)
+    chosen = {"parsers": ["pypdf"], "chunkers": ["fixed"], "retrievers": ["bm25"], **change}
+
+    refused = client.post(
+        "/api/runs", json={"documentId": upload(client, pdf), "components": chosen}
+    )
+
+    assert refused.status_code == 422
+    assert reason in refused.json()["detail"]
+
+
+def test_the_components_say_why_they_cannot_run(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(OllamaProvider, "missing", classmethod(lambda _cls: "start Ollama"))
+
+    body = client.get("/api/components").json()
+
+    chunkers = {item["name"]: item["missing"] for item in body["chunkers"]}
+    assert (chunkers["agentic"], chunkers["fixed"]) == ("start Ollama", None)
+    retrievers = {item["name"]: item for item in body["retrievers"]}
+    assert (retrievers["dense"]["usesEmbeddings"], retrievers["dense"]["onlyWith"]) == (True, None)
+    assert retrievers["colpali"]["onlyWith"] == "page"
+    assert [item["name"] for item in body["embedders"]] == ["sentence-transformers"]

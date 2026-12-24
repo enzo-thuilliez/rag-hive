@@ -121,7 +121,7 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 | Agent | Input | Output |
 | --- | --- | --- |
 | Profiler | The PDF | Document profile: pages, text density, tables, images, layout |
-| Planner | Profile, registered components | Grid of pipeline configs (parser × chunker × embedder × retriever; no embedder for BM25) |
+| Planner | Profile, the components switched on for the run, or all those that can run | Grid of pipeline configs (parser × chunker × embedder × retriever; no embedder for BM25) |
 | QA Generator | The PDF | Questions with reference answers and source pages |
 | Worker (one per config) | One config, the PDF, the QA set | Retrieved chunks and answers per question |
 | Judge | All worker outputs | Retrieval and answer scores per config |

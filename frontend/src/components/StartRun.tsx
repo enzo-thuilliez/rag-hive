@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { getDocuments, startRun, uploadDocument, type DocumentItem } from "../api/client";
+import {
+  getDocuments,
+  startRun,
+  uploadDocument,
+  type ChosenComponents,
+  type DocumentItem,
+} from "../api/client";
 
 /** Value of the picker's option for a PDF of the person's own. */
 const OWN_PDF = "";
@@ -16,8 +22,8 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Pick a corpus document or a PDF, start the workflow on it, and open its live map. */
-export function StartRun() {
+/** Pick a corpus document or a PDF, start the workflow on it with the chosen components, and open its live map. */
+export function StartRun({ components }: { components: ChosenComponents | null }) {
   const navigate = useNavigate();
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [picked, setPicked] = useState(OWN_PDF);
@@ -47,7 +53,7 @@ export function StartRun() {
     setError(null);
     try {
       const id = picked === OWN_PDF && file ? (await uploadDocument(file)).documentId : picked;
-      const { runId } = await startRun(id);
+      const { runId } = await startRun(id, components);
       await navigate(`/runs/${encodeURIComponent(runId)}/map`);
     } catch (reason) {
       setError(messageOf(reason));

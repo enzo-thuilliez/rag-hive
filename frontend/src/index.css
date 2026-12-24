@@ -330,6 +330,24 @@ select {
 .hive-frames button[aria-disabled="true"] {
   cursor: default;
 }
+.hive-frames .hive-missing {
+  border-style: dashed;
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.hive-reasons {
+  margin-top: 16px;
+}
+.hive-reasons summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 650;
+  cursor: pointer;
+}
+.hive-reasons li {
+  padding: 5px 0;
+  overflow-wrap: anywhere;
+}
 .hive-parser :focus-visible,
 .hive-retriever :focus-visible {
   outline-color: #fff;

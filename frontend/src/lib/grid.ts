@@ -7,15 +7,18 @@ export const STAGES = ["parser", "chunker", "embedder", "retriever"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
- * Components the simulated run can combine. In a real run, the Planner picks among those
- * registered in the backend.
+ * Components the simulated run can combine. A real run uses those registered in the backend
+ * (`realGrid.ts`).
  */
-export const PLANNED_COMPONENTS: Record<Stage, readonly string[]> = {
+export const PLANNED_COMPONENTS: Catalog = {
   parser: ["pypdf", "pdfplumber", "pymupdf", "docling"],
   chunker: ["fixed", "recursive", "markdown", "parent-child"],
   embedder: ["bge-m3"],
   retriever: ["bm25", "dense", "hybrid"],
 };
+
+/** The components to choose from, by stage. */
+export type Catalog = Record<Stage, readonly string[]>;
 
 /** Components switched on for each stage. */
 export type GridSelection = Record<Stage, string[]>;
@@ -25,13 +28,13 @@ export interface Pipeline extends Record<Stage, string> {
   id: string;
 }
 
-/** Every planned component switched on. */
-export function fullSelection(): GridSelection {
+/** Every component switched on. */
+export function fullSelection(catalog: Catalog = PLANNED_COMPONENTS): GridSelection {
   return {
-    parser: [...PLANNED_COMPONENTS.parser],
-    chunker: [...PLANNED_COMPONENTS.chunker],
-    embedder: [...PLANNED_COMPONENTS.embedder],
-    retriever: [...PLANNED_COMPONENTS.retriever],
+    parser: [...catalog.parser],
+    chunker: [...catalog.chunker],
+    embedder: [...catalog.embedder],
+    retriever: [...catalog.retriever],
   };
 }
 
@@ -40,10 +43,11 @@ export function toggleComponent(
   selection: GridSelection,
   stage: Stage,
   name: string,
+  catalog: Catalog = PLANNED_COMPONENTS,
 ): GridSelection {
   const current = selection[stage];
   if (current.includes(name) && current.length === 1) return selection;
-  const next = PLANNED_COMPONENTS[stage].filter((candidate) =>
+  const next = catalog[stage].filter((candidate) =>
     candidate === name ? !current.includes(name) : current.includes(candidate),
   );
   return { ...selection, [stage]: next };
@@ -67,21 +71,27 @@ export function buildPipelines(selection: GridSelection): Pipeline[] {
 }
 
 /** Read a selection from URL parameters. Unknown names are dropped; an empty stage means all. */
-export function selectionFromParams(params: URLSearchParams): GridSelection {
-  const selection = fullSelection();
+export function selectionFromParams(
+  params: URLSearchParams,
+  catalog: Catalog = PLANNED_COMPONENTS,
+): GridSelection {
+  const selection = fullSelection(catalog);
   for (const stage of STAGES) {
     const wanted = (params.get(stage) ?? "").split(",");
-    const known = PLANNED_COMPONENTS[stage].filter((name) => wanted.includes(name));
+    const known = catalog[stage].filter((name) => wanted.includes(name));
     if (known.length > 0) selection[stage] = known;
   }
   return selection;
 }
 
 /** Write a selection as URL parameters, leaving out stages where everything is on. */
-export function selectionToSearch(selection: GridSelection): string {
-  const parts = STAGES.filter(
-    (stage) => selection[stage].length < PLANNED_COMPONENTS[stage].length,
-  ).map((stage) => `${stage}=${selection[stage].join(",")}`);
+export function selectionToSearch(
+  selection: GridSelection,
+  catalog: Catalog = PLANNED_COMPONENTS,
+): string {
+  const parts = STAGES.filter((stage) => selection[stage].length < catalog[stage].length).map(
+    (stage) => `${stage}=${selection[stage].join(",")}`,
+  );
   return parts.length > 0 ? `?${parts.join("&")}` : "";
 }
 

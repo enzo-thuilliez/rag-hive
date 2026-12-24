@@ -14,7 +14,7 @@ from rag_hive.benchmark.grid import build_grid
 from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.chunkers import chunker_registry
 from rag_hive.config import get_settings
-from rag_hive.core.component import Component
+from rag_hive.core.component import summary
 from rag_hive.core.data import DataModel
 from rag_hive.events.schema import AgentName
 from rag_hive.llm import LLMMessage
@@ -22,11 +22,22 @@ from rag_hive.parsers import parser_registry
 from rag_hive.retrievers import retriever_registry
 
 
+class ComponentChoice(DataModel):
+    """The components a person switched on for a run."""
+
+    parsers: list[str] = Field(min_length=1)
+    chunkers: list[str] = Field(min_length=1)
+    retrievers: list[str] = Field(min_length=1)
+
+
 class PlannerInput(DataModel):
     """What the Planner reads from the workflow state."""
 
     run_id: str
     profile: DocumentProfile
+    allowed: ComponentChoice | None = Field(
+        default=None, description="What the plan may use. None: everything that can run here."
+    )
 
 
 class Plan(DataModel):
@@ -66,20 +77,26 @@ async def run_planner(inp: PlannerInput, context: AgentContext) -> Plan:
 
     The LLM chooses among the registered components that can run here, and every combination of
     them runs, with default options. Other names are left out (AGENTS.md principle 1). Vectors
-    come from `Settings.embedding_provider`.
+    come from `Settings.embedding_provider`. When someone switched components on for this run, the
+    LLM only sees those.
     """
     emitter = AgentEmitter(context.events, inp.run_id, AgentName.PLANNER)
     with emitter.working("Choose the pipelines to benchmark") as emit:
         available = await asyncio.to_thread(available_components)
         embedder = get_settings().embedding_provider
         retrievers = _retrievers(available, embedder)
-        if available.left_out:
+        parsers, chunkers = available.parsers, available.chunkers
+        if inp.allowed is not None:
+            parsers = [name for name in parsers if name in inp.allowed.parsers]
+            chunkers = [name for name in chunkers if name in inp.allowed.chunkers]
+            retrievers = [name for name in retrievers if name in inp.allowed.retrievers]
+        elif available.left_out:
             emit.progress(f"Can't run here: {'; '.join(map(str, available.left_out))}")
         choice = await context.llm.complete_structured(
-            _messages(inp.profile, available, retrievers), _Choice
+            _messages(inp.profile, parsers, chunkers, retrievers), _Choice
         )
-        parsers = _usable("parser", choice.parsers, available.parsers, emit)
-        chunkers = _usable("chunker", choice.chunkers, available.chunkers, emit)
+        parsers = _usable("parser", choice.parsers, parsers, emit)
+        chunkers = _usable("chunker", choice.chunkers, chunkers, emit)
         chosen = _usable("retriever", choice.retrievers, retrievers, emit)
         configs = build_grid(parsers, chunkers, [embedder], chosen)
         plan = Plan(configs=configs, rationale=choice.rationale)
@@ -113,21 +130,24 @@ def _usable(
     known = [name for name in dict.fromkeys(names) if name in available]
     others = [name for name in names if name not in available]
     if others:
-        emit.progress(f"Ignored {kind}s that can't run here: {', '.join(others)}")
+        emit.progress(f"Ignored {kind}s outside the choice: {', '.join(others)}")
     if not known:
         emit.progress(f"No usable {kind} was proposed, so all of them will run")
     return known or list(available)
 
 
 def _messages(
-    profile: DocumentProfile, available: AvailableComponents, retrievers: Sequence[str]
+    profile: DocumentProfile,
+    parsers: Sequence[str],
+    chunkers: Sequence[str],
+    retrievers: Sequence[str],
 ) -> list[LLMMessage]:
     """Describe the document and the components that can run."""
     components = "\n".join(
-        f"{kind}:\n" + "\n".join(f"- {name}: {_summary(registry.get(name))}" for name in names)
+        f"{kind}:\n" + "\n".join(f"- {name}: {summary(registry.get(name))}" for name in names)
         for kind, registry, names in (
-            ("parsers", parser_registry, available.parsers),
-            ("chunkers", chunker_registry, available.chunkers),
+            ("parsers", parser_registry, parsers),
+            ("chunkers", chunker_registry, chunkers),
             ("retrievers", retriever_registry, retrievers),
         )
     )
@@ -145,8 +165,3 @@ def _messages(
             content=f"Document profile:\n{profile.model_dump_json(indent=2)}\n\n{components}",
         ),
     ]
-
-
-def _summary(component: type[Component]) -> str:
-    """Return the first line of a component's docstring."""
-    return (component.__doc__ or "").strip().partition("\n")[0]

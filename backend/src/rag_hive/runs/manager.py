@@ -10,11 +10,15 @@ from functools import lru_cache
 
 from rag_hive.agents.context import AgentContext
 from rag_hive.agents.graph import build_workflow
+from rag_hive.agents.planner import ComponentChoice
 from rag_hive.agents.state import WorkflowState
+from rag_hive.benchmark.available import available_components
+from rag_hive.chunkers.page import PageChunker
 from rag_hive.config import Settings, get_settings
 from rag_hive.events.bus import RunEventBus, get_event_bus
 from rag_hive.events.schema import AgentEvent, ErrorEvent
 from rag_hive.llm import LLMProvider, create_llm
+from rag_hive.retrievers import retriever_registry
 from rag_hive.runs.documents import find_document
 from rag_hive.runs.store import RunStore, SavedRun, fatal_error
 
@@ -30,6 +34,10 @@ class UnfinishedRunError(RuntimeError):
 
 CANCELLED = "cancelled from the dashboard"
 """Message of the last event of a cancelled run."""
+
+
+class InvalidChoiceError(ValueError):
+    """The components chosen for a run can't be used together, or at all."""
 
 
 class TooManyRunsError(RuntimeError):
@@ -85,15 +93,22 @@ class RunManager:
         self._savers: set[asyncio.Task[None]] = set()
         self._cancelled: set[str] = set()
 
-    async def start(self, document_id: str) -> str:
+    async def start(self, document_id: str, allowed: ComponentChoice | None = None) -> str:
         """Start a run on a document and return its id, without waiting for it.
+
+        Args:
+            document_id: A corpus document or an upload.
+            allowed: The components it may compare, or None for all those that can run here.
 
         Raises:
             UnknownDocumentError: If there is no such document.
             MissingFileError: If its PDF has not been downloaded.
+            InvalidChoiceError: If `allowed` names a component that can't run here.
             TooManyRunsError: If `Settings.max_running_runs` runs are going on.
         """
         document = await asyncio.to_thread(find_document, document_id, self._settings)
+        if allowed is not None:
+            await asyncio.to_thread(_check_choice, allowed)
         # Nothing is awaited from here to the new task, so two requests can't both take a place.
         running = sum(not task.done() for task in self._tasks.values())
         if running >= self._settings.max_running_runs:
@@ -108,6 +123,7 @@ class RunManager:
             ks=self._settings.benchmark_ks,
             token_budgets=self._settings.benchmark_token_budgets,
             golden_set=document.golden_set,
+            allowed=allowed,
         )
         self._bus.open(run_id)
         task = asyncio.create_task(self._run(state))
@@ -228,6 +244,31 @@ class RunManager:
         if isinstance(last, ErrorEvent) and not last.recoverable:
             return
         self._bus.publish(fatal_error(run_id, last, message, datetime.now(UTC)))
+
+
+def _check_choice(allowed: ComponentChoice) -> None:
+    """Check that the chosen components can run here. Blocking.
+
+    Raises:
+        InvalidChoiceError: If one can't, or lacks the chunker it needs.
+    """
+    available = available_components()
+    reasons = {(item.kind, item.name): item.reason for item in available.left_out}
+    for kind, names, usable in (
+        ("parser", allowed.parsers, available.parsers),
+        ("chunker", allowed.chunkers, available.chunkers),
+        ("retriever", allowed.retrievers, available.retrievers),
+    ):
+        for name in names:
+            if name not in usable:
+                reason = reasons.get((kind, name), "there is no such component")
+                msg = f"can't use the {name} {kind}: {reason}"
+                raise InvalidChoiceError(msg)
+    for name in allowed.retrievers:
+        needs_pages = retriever_registry.get(name).uses_page_images
+        if needs_pages and PageChunker.name not in allowed.chunkers:
+            msg = f"the {name} retriever needs the {PageChunker.name} chunker: switch it on too"
+            raise InvalidChoiceError(msg)
 
 
 def _failure(last: AgentEvent | None) -> UnfinishedRunError:

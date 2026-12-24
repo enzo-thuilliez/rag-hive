@@ -11,7 +11,7 @@ from typing import Annotated
 from pydantic import Field, PositiveInt
 
 from rag_hive.agents.judge import Scores
-from rag_hive.agents.planner import Plan
+from rag_hive.agents.planner import ComponentChoice, Plan
 from rag_hive.agents.profiler import DocumentProfile
 from rag_hive.agents.qa_generator import QuestionSet
 from rag_hive.agents.reporter import Report
@@ -23,7 +23,7 @@ from rag_hive.evaluation.golden import GoldenQuestion
 class WorkflowState(DataModel):
     """Everything a run knows, filled in agent by agent.
 
-    The fields up to `golden_set` are set when the run starts; each later field is written by
+    The fields up to `allowed` are set when the run starts; each later field is written by
     one agent and stays None (or empty) until that agent has run.
     """
 
@@ -38,6 +38,9 @@ class WorkflowState(DataModel):
         min_length=1, description="Budgets of `recall_at_tokens`. Configs are ranked on the first."
     )
     golden_set: list[GoldenQuestion] = Field(default_factory=list)
+    allowed: ComponentChoice | None = Field(
+        default=None, description="Components switched on for this run. None: no restriction."
+    )
 
     profile: DocumentProfile | None = None
     plan: Plan | None = None
