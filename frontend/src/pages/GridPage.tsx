@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { RunList } from "../components/RunList";
 import { StartRun } from "../components/StartRun";
 import { DEMO_RUN_ID } from "../demo/demoRun";
 import { useGridSelection } from "../hooks/useGridSelection";
@@ -138,6 +139,7 @@ export function GridPage() {
           <div className="hive-floor" aria-hidden="true" />
         </div>
       </section>
+      <RunList />
       <PipelineComb
         pipelines={pipelines}
         focus={focus}

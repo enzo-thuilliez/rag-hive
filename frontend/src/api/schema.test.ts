@@ -12,6 +12,7 @@ import {
   type QuestionPassage,
 } from "./questions";
 import type { PipelineResult, ResultPipeline, ResultQuestion, RunResults } from "./results";
+import { RUN_STATUSES, type RunItem } from "./runs";
 import schema from "./schema.json";
 
 describe("TS mirror matches the backend schema (make schema)", () => {
@@ -39,6 +40,13 @@ describe("TS mirror matches the backend schema (make schema)", () => {
     expect(Object.keys(request)).toEqual(Object.keys(schema.StartRunRequest.properties));
     expect(Object.keys(started)).toEqual(Object.keys(schema.StartRunResponse.properties));
     expect(Object.keys(uploaded)).toEqual(Object.keys(schema.UploadResponse.properties));
+  });
+
+  it("uses the fields and states of the list of runs", () => {
+    const item: RunItem = { runId: "", documentId: "", startedAt: "", status: "running" };
+    const { RunItem: backendItem, RunStatus } = schema.RunsResponse.$defs;
+    expect(Object.keys(item).sort()).toEqual(Object.keys(backendItem.properties).sort());
+    expect([...RUN_STATUSES].sort()).toEqual([...RunStatus.enum].sort());
   });
 
   it("uses the fields of the run results", () => {

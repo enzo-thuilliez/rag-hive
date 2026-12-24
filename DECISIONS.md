@@ -259,3 +259,27 @@ ones, supersede them instead.
 - **Consequences:** Existing configs, retrievers and results stay valid, since every new field has
   a default. The Worker gets two more steps. Whole-page chunks spend a token budget quickly, which
   is a real cost of page retrieval and should show in the ranking.
+
+## ADR-013: Runs are saved as files, one folder each
+
+- **Status:** accepted (2026-12-24). Extends ADR-011, whose event bus stays in memory.
+- **Context:** Events and results lived in memory, so a restart lost every run. `make dev`
+  restarts the backend at each code change, and a run with an LLM can take very long.
+- **Decision:**
+  - *Layout:* `RUN_DIR` (`data/runs/`, gitignored) holds a folder per run: `run.json` with its
+    document and start time, `events.jsonl` with one event per line, and `state.json`, the final
+    `WorkflowState`.
+  - *Writing:* events are appended while the run goes on. `state.json` is written once, under
+    another name first, so it is whole or absent. A write that fails is logged and the run goes on.
+  - *Reading:* the runs of the current process come from memory, older ones from their folder. The
+    event stream replays `events.jsonl` with the same `seq`, so `Last-Event-ID` still works.
+  - *Runs cut short:* a saved run without a final event failed. Reading it adds an `error` event
+    that says so.
+- **Rejected:** *SQLite*: the results are one nested document that is always read whole, and
+  nothing queries across runs yet. *LangGraph checkpoints*: they serve to resume a graph, need one
+  more package, and don't hold the events. *Only the final state*: a failed run would leave no
+  trace.
+- **Consequences:** A run can be copied, read or deleted as a folder. When `WorkflowState`
+  changes, older results may become unreadable: the API then answers 409 and asks to run again.
+  Nothing deletes old runs. Results hold every retrieved passage, so they contain text from the
+  document and stay on the machine.

@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
 from rag_hive.agents.graph import build_run_graph
 from rag_hive.agents.state import WorkflowState
@@ -15,12 +15,14 @@ from rag_hive.core.wire import WireModel
 from rag_hive.evaluation.golden import QuestionType
 from rag_hive.evaluation.ranking import UnknownMetricError
 from rag_hive.events.bus import UnknownRunError
-from rag_hive.events.source import RunEventSource, get_event_source
+from rag_hive.events.source import RunEventSource
 from rag_hive.events.sse import format_sse
 from rag_hive.runs.documents import MissingFileError, UnknownDocumentError
-from rag_hive.runs.manager import RunManager, UnfinishedRunError, get_run_manager
+from rag_hive.runs.manager import RunManager, RunStatus, UnfinishedRunError, get_run_manager
 from rag_hive.runs.questions import QuestionDetail, UnknownQuestionError, question_detail
 from rag_hive.runs.results import RunResults, build_results
+from rag_hive.runs.source import get_event_source
+from rag_hive.runs.store import UnreadableRunError
 
 router = APIRouter(prefix="/runs", tags=["runs"])
 
@@ -52,6 +54,37 @@ async def start_run(
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
     except MissingFileError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
+
+
+class RunItem(WireModel):
+    """One run, on this backend or saved by an earlier one."""
+
+    run_id: str
+    document_id: str
+    started_at: AwareDatetime
+    status: RunStatus
+
+
+class RunsResponse(WireModel):
+    """Body of `GET /api/runs`."""
+
+    runs: list[RunItem] = Field(description="Latest first.")
+
+
+@router.get("")
+async def list_runs(manager: Annotated[RunManager, Depends(get_run_manager)]) -> RunsResponse:
+    """List every run, including those saved before the backend restarted."""
+    return RunsResponse(
+        runs=[
+            RunItem(
+                run_id=run.run_id,
+                document_id=run.document_id,
+                started_at=run.started_at,
+                status=run.status,
+            )
+            for run in await manager.runs()
+        ]
+    )
 
 
 def parse_last_event_id(
@@ -97,7 +130,8 @@ async def stream_run_events(
         HTTPException: 404 if there is no such run.
     """
     try:
-        events = source.stream(run_id, after_seq)
+        # An older run is read from the disk.
+        events = await asyncio.to_thread(source.stream, run_id, after_seq)
     except UnknownRunError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
 
@@ -156,7 +190,7 @@ async def _finished(manager: RunManager, run_id: str) -> WorkflowState:
         return await manager.finished(run_id)
     except UnknownRunError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
-    except UnfinishedRunError as error:
+    except (UnfinishedRunError, UnreadableRunError) as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 

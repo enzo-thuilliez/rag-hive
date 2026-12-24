@@ -38,7 +38,7 @@ export function agentIdOf(event: AgentEvent): string {
 
 /** True when nothing can follow this event: the Reporter's result, or a fatal error. */
 export function isTerminal(event: AgentEvent): boolean {
-  if (event.type === "error") return !event.recoverable && event.agent !== "worker";
+  if (event.type === "error") return !event.recoverable;
   return event.type === "result" && event.agent === "reporter";
 }
 

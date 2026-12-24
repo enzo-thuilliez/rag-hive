@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from rag_hive.events.bus import get_event_bus
 from rag_hive.events.schema import AgentEvent, AgentName, ProgressEvent, agent_event_adapter
-from rag_hive.events.source import get_event_source
+from rag_hive.runs.source import get_event_source
 
 
 class FakeEventSource:

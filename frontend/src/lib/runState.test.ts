@@ -40,6 +40,17 @@ describe("foldEvents", () => {
     expect(state.agents.get("reporter")?.status).toBe("done");
   });
 
+  it("ends when the backend stops while a worker is busy", () => {
+    const working = script.findIndex(({ agentInstanceId }) => agentInstanceId === "worker-1");
+    const last = script[working];
+    if (!last) throw new Error("the demo has no worker");
+    const cut = { ...last, type: "error", message: "stopped", recoverable: false } as const;
+    const state = foldEvents([...script.slice(0, working + 1), { ...cut, seq: last.seq + 1 }]);
+    expect(state.ended).toBe(true);
+    expect(state.workers).toHaveLength(48);
+    expect(state.fatal?.detail).toBe("stopped");
+  });
+
   it("maps worker-n to the n-th planned pipeline", () => {
     expect(pipelineOf(foldEvents(script), "worker-3")).toEqual(buildPipelines(fullSelection())[2]);
   });

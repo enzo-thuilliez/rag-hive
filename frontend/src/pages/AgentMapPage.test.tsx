@@ -97,7 +97,7 @@ it("follows a run from its plan to its last event", async () => {
   );
 
   source.send("result", "reporter", { summary: "Best: 1", data: {} });
-  expect(screen.getByRole("status").textContent).toContain("Run finished");
+  expect(screen.getByRole("status").textContent).toContain("Run over");
   expect(screen.getByRole("link", { name: "See results" }).getAttribute("href")).toBe(
     "/runs/r1/results",
   );

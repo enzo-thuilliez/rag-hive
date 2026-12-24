@@ -46,7 +46,7 @@ describe("followRun", () => {
   it("tells an agent's error event from a dropped connection", () => {
     const { source, events, statuses } = follow();
     source.dispatchEvent(new Event("open"));
-    source.send("error", { seq: 0, agent: "worker", message: "boom", recoverable: false });
+    source.send("error", { seq: 0, agent: "worker", message: "boom", recoverable: true });
     expect(events).toHaveLength(1);
     expect(statuses).toEqual(["live"]);
   });

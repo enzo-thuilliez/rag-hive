@@ -194,7 +194,7 @@ export function scriptDemoRun(selection: GridSelection): TimedEvent[] {
     progress(0.35, `Chunking: ${pipeline.chunker}`, 0.4);
     progress(0.5, "Building the index", 0.6);
     if (error !== null) {
-      say(at(0.7), "worker", { type: "error", message: error, recoverable: false }, instance);
+      say(at(0.7), "worker", { type: "error", message: error, recoverable: true }, instance);
       lanes[lane] = at(0.7) + 200;
       return;
     }

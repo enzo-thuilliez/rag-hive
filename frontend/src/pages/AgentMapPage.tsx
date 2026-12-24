@@ -91,9 +91,9 @@ const STATUS_TEXT: Record<RunStatus, string> = {
   connecting: "Connecting to the backend",
   live: "Live",
   reconnecting: "Connection lost, reconnecting",
-  ended: "Run finished",
+  ended: "Run over",
   empty: "The backend closed the stream before the first event.",
-  unknown: "The backend doesn't know this run. It forgets its runs when it restarts.",
+  unknown: "The backend doesn't know this run.",
   offline: "Can't reach the backend. Start it with make dev, then reload.",
 };
 

@@ -1181,6 +1181,67 @@
     "title": "RunResults",
     "type": "object"
   },
+  "RunsResponse": {
+    "$defs": {
+      "RunItem": {
+        "additionalProperties": false,
+        "description": "One run, on this backend or saved by an earlier one.",
+        "properties": {
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/RunStatus"
+          }
+        },
+        "required": [
+          "runId",
+          "documentId",
+          "startedAt",
+          "status"
+        ],
+        "title": "RunItem",
+        "type": "object"
+      },
+      "RunStatus": {
+        "description": "Where a run stands.",
+        "enum": [
+          "running",
+          "finished",
+          "failed"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs`.",
+    "properties": {
+      "runs": {
+        "description": "Latest first.",
+        "items": {
+          "$ref": "#/$defs/RunItem"
+        },
+        "title": "Runs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "runs"
+    ],
+    "title": "RunsResponse",
+    "type": "object"
+  },
   "StartRunRequest": {
     "additionalProperties": false,
     "description": "Body of `POST /api/runs`.",

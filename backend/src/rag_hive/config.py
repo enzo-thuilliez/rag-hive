@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     golden_dir: Path = REPO_ROOT / "data" / "golden"
     review_dir: Path = REPO_ROOT / "data" / "reviews"
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    run_dir: Path = REPO_ROOT / "data" / "runs"
     max_upload_mb: int = Field(default=100, ge=1)
     worker_concurrency: int = Field(
         default=4, ge=1, description="Pipelines a run of the dashboard executes at once."

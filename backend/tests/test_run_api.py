@@ -2,7 +2,9 @@
 
 import json
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
+from time import monotonic, sleep
 
 import pytest
 from fastapi.testclient import TestClient
@@ -13,10 +15,13 @@ from rag_hive.agents.profiler import _Language
 from rag_hive.agents.qa_generator import _Draft
 from rag_hive.config import Settings, get_settings
 from rag_hive.events.bus import RunEventBus, get_event_bus
-from rag_hive.events.source import get_event_source
+from rag_hive.events.schema import AgentName, ProgressEvent
 from rag_hive.runs.manager import RunManager, get_run_manager
+from rag_hive.runs.source import SavedRunEventSource, get_event_source
+from rag_hive.runs.store import INTERRUPTED, RunStore, SavedRun
 from tests.documents import text_at, write_pdf
 from tests.fakes import FakeLLM
+from tests.test_runs_sse import parse_frames
 
 LINES = [" ".join(f"word{n}{letter}" for letter in "abcdefgh") for n in range(12)]
 REPLIES: list[BaseModel | str] = [
@@ -33,6 +38,7 @@ REPLIES: list[BaseModel | str] = [
 def settings(tmp_path: Path) -> Settings:
     return Settings(
         upload_dir=tmp_path / "uploads",
+        run_dir=tmp_path / "runs",
         corpus_raw_dir=tmp_path,
         golden_dir=tmp_path,
         embedding_model="none",
@@ -48,10 +54,12 @@ def pdf(tmp_path: Path) -> bytes:
 
 def use(client: TestClient, settings: Settings, *replies: BaseModel | str | Exception) -> None:
     bus = RunEventBus()
-    manager = RunManager(settings, bus, FakeLLM(*replies))
+    store = RunStore(settings.run_dir)
+    manager = RunManager(settings, bus, FakeLLM(*replies), store)
+    source = SavedRunEventSource(bus, store)
     overrides = client.app.dependency_overrides  # type: ignore[attr-defined]
     overrides[get_settings] = lambda: settings
-    overrides[get_event_source] = lambda: bus
+    overrides[get_event_source] = lambda: source
     overrides[get_run_manager] = lambda: manager
 
 
@@ -215,5 +223,105 @@ def test_lists_the_corpus_then_the_uploads(
 
 
 def test_the_app_shares_one_bus_and_manager() -> None:
-    assert get_event_source() is get_event_bus()
+    source = get_event_source()
+
+    assert isinstance(source, SavedRunEventSource)
+    assert source.bus is get_event_bus()
     assert get_run_manager() is get_run_manager()
+
+
+def saved_run(client: TestClient, settings: Settings, pdf: bytes) -> str:
+    """Run once, wait until it is saved, then act like a restarted backend."""
+    run_id = str(next(run_events(client, upload(client, pdf)))["runId"])
+    results = settings.run_dir / run_id / "state.json"
+    deadline = monotonic() + 5
+    while not results.is_file() and monotonic() < deadline:
+        sleep(0.01)
+    use(client, settings)
+    return run_id
+
+
+def test_a_run_survives_a_restart(client: TestClient, settings: Settings, pdf: bytes) -> None:
+    use(client, settings, *REPLIES)
+    document_id = upload(client, pdf)
+    run_id = saved_run(client, settings, pdf)
+    url = f"/api/runs/{run_id}"
+
+    (listed,) = client.get("/api/runs").json()["runs"]
+    results = client.get(f"{url}/results").json()
+    question = client.get(f"{url}/questions/{results['questions'][0]['id']}").json()
+    events = parse_frames(client.get(f"{url}/events").text)
+    resumed = parse_frames(client.get(f"{url}/events", headers={"Last-Event-ID": "3"}).text)
+
+    assert (listed["runId"], listed["documentId"]) == (run_id, document_id)
+    assert listed["status"] == "finished"
+    assert results["ranking"][0]["score"] == 1
+    assert question["pipelines"][0]["hits"][0]["passages"] == [0]
+    assert [frame["id"] for frame in events] == [str(n) for n in range(len(events))]
+    assert events[-1]["event"] == "result"
+    assert resumed == events[4:]
+
+
+def test_a_run_cut_short_shows_as_failed(client: TestClient, settings: Settings) -> None:
+    use(client, settings)
+    store = RunStore(settings.run_dir)
+    started = datetime(2026, 1, 1, tzinfo=UTC)
+    store.create(SavedRun(run_id="cut", document_id="doc", started_at=started))
+    (settings.run_dir / "cut" / "events.jsonl").write_text('{"runId": "cu', encoding="utf-8")
+
+    (listed,) = client.get("/api/runs").json()["runs"]
+    (event,) = parse_frames(client.get("/api/runs/cut/events").text)
+    results = client.get("/api/runs/cut/results")
+
+    assert listed["status"] == "failed"
+    assert (event["event"], json.loads(event["data"])["message"]) == ("error", INTERRUPTED)
+    assert (results.status_code, results.json()["detail"]) == (
+        409,
+        f"the run failed: {INTERRUPTED}",
+    )
+
+
+def test_a_run_cut_during_a_pipeline_blames_its_worker(settings: Settings) -> None:
+    store = RunStore(settings.run_dir)
+    started = datetime(2026, 1, 1, tzinfo=UTC)
+    store.create(SavedRun(run_id="cut", document_id="doc", started_at=started))
+    event = ProgressEvent(
+        run_id="cut",
+        seq=0,
+        timestamp=started,
+        agent=AgentName.WORKER,
+        agent_instance_id="worker-2",
+        parent_instance_id="qa_generator",
+        message="Parsing",
+    )
+    store.add_event(event)
+
+    first, last = store.events("cut")
+
+    assert first == event
+    assert (last.seq, last.agent_instance_id, last.type) == (1, "worker-2", "error")
+
+
+def test_a_run_saved_in_another_format_says_so(client: TestClient, settings: Settings) -> None:
+    use(client, settings)
+    started = datetime(2026, 1, 1, tzinfo=UTC)
+    run = SavedRun(run_id="old", document_id="doc", started_at=started)
+    RunStore(settings.run_dir).create(run)
+    (settings.run_dir / "old" / "state.json").write_text("{}", encoding="utf-8")
+
+    results = client.get("/api/runs/old/results")
+
+    assert results.status_code == 409
+    assert "another version" in results.json()["detail"]
+
+
+def test_a_run_goes_on_when_it_cannot_be_saved(
+    client: TestClient, settings: Settings, pdf: bytes
+) -> None:
+    settings.run_dir.write_text("a file where the folder should be", encoding="utf-8")
+    use(client, settings, *REPLIES)
+
+    run_id = next(run_events(client, upload(client, pdf)))["runId"]
+
+    assert client.get(f"/api/runs/{run_id}/results").status_code == 200
+    assert client.get("/api/runs").json() == {"runs": []}

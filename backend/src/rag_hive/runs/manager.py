@@ -1,19 +1,22 @@
-"""Starts workflow runs in the background and keeps their results in memory."""
+"""Starts workflow runs in the background, and saves them."""
 
 import asyncio
 import logging
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from enum import StrEnum
 from functools import lru_cache
 
 from rag_hive.agents.context import AgentContext
 from rag_hive.agents.graph import build_workflow
 from rag_hive.agents.state import WorkflowState
 from rag_hive.config import Settings, get_settings
-from rag_hive.events.bus import RunEventBus, UnknownRunError, get_event_bus
-from rag_hive.events.schema import AgentName, ErrorEvent
+from rag_hive.events.bus import RunEventBus, get_event_bus
+from rag_hive.events.schema import AgentEvent, ErrorEvent
 from rag_hive.llm import LLMProvider, create_llm
 from rag_hive.runs.documents import find_document
+from rag_hive.runs.store import RunStore, SavedRun, fatal_error
 
 logger = logging.getLogger(__name__)
 
@@ -25,22 +28,48 @@ class UnfinishedRunError(RuntimeError):
     """The run has no results: it is still running, or it failed."""
 
 
-class RunManager:
-    """Runs the workflow for the dashboard. Everything is lost when the process stops."""
+class RunStatus(StrEnum):
+    """Where a run stands."""
 
-    def __init__(self, settings: Settings, bus: RunEventBus, llm: LLMProvider) -> None:
+    RUNNING = "running"
+    FINISHED = "finished"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True, slots=True)
+class RunSummary:
+    """A run as listed on the dashboard."""
+
+    run_id: str
+    document_id: str
+    started_at: datetime
+    status: RunStatus
+
+
+class RunManager:
+    """Runs the workflow for the dashboard.
+
+    The runs of this process stay in memory. The store has them all, and is read for older ones.
+    """
+
+    def __init__(
+        self, settings: Settings, bus: RunEventBus, llm: LLMProvider, store: RunStore
+    ) -> None:
         """Prepare to start runs.
 
         Args:
             settings: Where documents are, and the metrics' cut-offs.
             bus: Where the runs publish their events.
             llm: The model the agents talk to.
+            store: Where runs are saved.
         """
         self._settings = settings
         self._bus = bus
         self._llm = llm
+        self._store = store
         self._graph = build_workflow().compile()
         self._tasks: dict[str, asyncio.Task[WorkflowState | None]] = {}
+        self._savers: set[asyncio.Task[None]] = set()
 
     async def start(self, document_id: str) -> str:
         """Start a run on a document and return its id, without waiting for it.
@@ -61,20 +90,32 @@ class RunManager:
             golden_set=document.golden_set,
         )
         self._bus.open(run_id)
-        self._tasks[run_id] = asyncio.create_task(self._run(state))
+        task = asyncio.create_task(self._run(state))
+        self._tasks[run_id] = task
+        run = SavedRun(run_id=run_id, document_id=document.id, started_at=datetime.now(UTC))
+        saver = asyncio.create_task(self._save(run, task))
+        self._savers.add(saver)
+        saver.add_done_callback(self._savers.discard)
         return run_id
+
+    async def runs(self) -> list[RunSummary]:
+        """Return every run, latest first."""
+        return [
+            RunSummary(run.run_id, run.document_id, run.started_at, self._status(run, finished))
+            for run, finished in await asyncio.to_thread(self._store.runs)
+        ]
 
     async def finished(self, run_id: str) -> WorkflowState:
         """Return everything a finished run knows.
 
         Raises:
-            UnknownRunError: If the run was not started here.
-            UnfinishedRunError: If it is still running, or an agent stopped it.
+            UnknownRunError: If there is no such run.
+            UnfinishedRunError: If it is still running, or failed.
+            UnreadableRunError: If another version of RAG Hive saved it.
         """
         task = self._tasks.get(run_id)
         if task is None:
-            msg = f"unknown run {run_id!r}"
-            raise UnknownRunError(msg)
+            return await asyncio.to_thread(self._saved, run_id)
         # The dashboard asks right after the last event, a moment before the task ends.
         await asyncio.wait({task}, timeout=_GRACE_SECONDS)
         if not task.done():
@@ -82,10 +123,36 @@ class RunManager:
             raise UnfinishedRunError(msg)
         state = task.result()
         if state is None:
-            last = self._bus.last_event(run_id)
-            msg = f"the run failed: {last.message if isinstance(last, ErrorEvent) else 'unknown'}"
-            raise UnfinishedRunError(msg)
+            raise _failure(self._bus.last_event(run_id))
         return state
+
+    def _saved(self, run_id: str) -> WorkflowState:
+        """Return the results of a run of an earlier process. See `finished`."""
+        state = self._store.state(run_id)
+        if state is None:
+            last = self._store.events(run_id)[-1]
+            raise _failure(last)
+        return state
+
+    def _status(self, run: SavedRun, has_results: bool) -> RunStatus:  # noqa: FBT001 -- private
+        """Return where a run stands. A run of an earlier process can't be running."""
+        task = self._tasks.get(run.run_id)
+        if task is not None and not task.done():
+            return RunStatus.RUNNING
+        finished = has_results if task is None else task.result() is not None
+        return RunStatus.FINISHED if finished else RunStatus.FAILED
+
+    async def _save(self, run: SavedRun, task: asyncio.Task[WorkflowState | None]) -> None:
+        """Save a run while it goes on. A full disk must not stop it, so errors are logged."""
+        try:
+            await asyncio.to_thread(self._store.create, run)
+            async for event in self._bus.stream(run.run_id, None):
+                await asyncio.to_thread(self._store.add_event, event)
+            state = await task
+            if state is not None:
+                await asyncio.to_thread(self._store.finish, state)
+        except OSError:
+            logger.exception("run %s could not be saved", run.run_id)
 
     async def _run(self, state: WorkflowState) -> WorkflowState | None:
         """Run the workflow, and close the run whatever happens."""
@@ -110,19 +177,18 @@ class RunManager:
         last = self._bus.last_event(run_id)
         if isinstance(last, ErrorEvent) and not last.recoverable:
             return
-        self._bus.publish(
-            ErrorEvent(
-                run_id=run_id,
-                seq=0,
-                timestamp=datetime.now(UTC),
-                agent=last.agent if last else AgentName.PROFILER,
-                message=str(error) or type(error).__name__,
-            )
-        )
+        message = str(error) or type(error).__name__
+        self._bus.publish(fatal_error(run_id, last, message, datetime.now(UTC)))
+
+
+def _failure(last: AgentEvent | None) -> UnfinishedRunError:
+    """Return the error that says why a run failed, from its last event."""
+    reason = last.message if isinstance(last, ErrorEvent) else "unknown"
+    return UnfinishedRunError(f"the run failed: {reason}")
 
 
 @lru_cache
 def get_run_manager() -> RunManager:
     """Return the process-wide run manager. Overridden in tests."""
     settings = get_settings()
-    return RunManager(settings, get_event_bus(), create_llm(settings))
+    return RunManager(settings, get_event_bus(), create_llm(settings), RunStore(settings.run_dir))
