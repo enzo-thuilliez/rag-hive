@@ -6,11 +6,28 @@ it contains enough of the span's normalized tokens on a nearby page. Every chunk
 against the same labels.
 """
 
+import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from rag_hive.core.models import Chunk
 from rag_hive.evaluation.golden import ExpectedPassage
+
+_HYPHENATED = re.compile(r"(?<=\w)[-\u2010\u00ad][ \t]*\n\s*(?=\w)")
+_TABLE_TAG = re.compile(r"</?(?:table|thead|tbody|tfoot|tr|th|td|caption|colgroup|col|br)\b[^>]*>")
+_TABLE_RULE = re.compile(r"(?<!\S):?-{3,}:?(?!\S)")
+_SHORTEST_MATCH = 4
+"""Fewest tokens a chunk contributes, so common words don't add up to a passage."""
+_PUNCTUATION = str.maketrans(
+    {
+        **dict.fromkeys("\u2018\u2019\u201a\u201b", "'"),
+        **dict.fromkeys("\u201c\u201d\u201e\u201f\u00ab\u00bb", '"'),
+        **dict.fromkeys("\u2010\u2011\u2012\u2013\u2014\u2015\u2212", "-"),
+        "\u00ad": "",
+        "|": " ",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,7 +55,10 @@ def normalize_text(text: str) -> str:
     whitespace, so differences between parsers' text extraction do not count as mismatches.
     The normalized tokens of a text are the words of the result, split on spaces.
     """
-    raise NotImplementedError
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = _HYPHENATED.sub("", text)
+    text = _TABLE_TAG.sub(" ", text).translate(_PUNCTUATION)
+    return " ".join(_TABLE_RULE.sub(" ", text).split())
 
 
 def match_spans(
@@ -51,9 +71,10 @@ def match_spans(
     """Decide which expected passages each retrieved chunk covers.
 
     A chunk contributes to a passage when the passage's page is within `page_tolerance` of the
-    pages the chunk spans. What it contributes is the longest common subsequence of their
-    normalized tokens: words must appear in the same order, but a parser's noise or table markup
-    between them does not break the match.
+    pages the chunk spans. What it contributes is their best local alignment, in normalized
+    tokens: the words must appear in the same order and close together, with more matches than
+    differences, so a parser's noise does not break the match but scattered common words don't
+    make one. Fewer than 4 tokens count only if they are enough to cover the passage.
 
     A passage is covered at the first rank where the contributions of the chunks retrieved so
     far, merged, reach `min_coverage` of its tokens, and by each later chunk that reaches it
@@ -71,4 +92,69 @@ def match_spans(
     Raises:
         ValueError: If `min_coverage` is not in (0, 1] or `page_tolerance` is negative.
     """
-    raise NotImplementedError
+    if not 0 < min_coverage <= 1:
+        msg = f"min_coverage must be in (0, 1], got {min_coverage}"
+        raise ValueError(msg)
+    if page_tolerance < 0:
+        msg = f"page_tolerance cannot be negative, got {page_tolerance}"
+        raise ValueError(msg)
+
+    chunk_tokens = [normalize_text(chunk.text).split() for chunk in chunks]
+    covered: list[set[int]] = [set() for _ in chunks]
+    for index, passage in enumerate(expected):
+        wanted = normalize_text(passage.text).split()
+        needed = min_coverage * len(wanted)
+        found: set[int] = set()
+        done = not wanted
+        for rank, chunk in enumerate(chunks):
+            first, last = chunk.page - page_tolerance, chunk.last_page + page_tolerance
+            if not wanted or not first <= passage.page <= last:
+                continue
+            matched = _align(wanted, chunk_tokens[rank])
+            if len(matched) < min(_SHORTEST_MATCH, needed):
+                continue
+            found |= matched
+            if len(matched) >= needed or (not done and len(found) >= needed):
+                covered[rank].add(index)
+                done = True
+    return SpanMatch(
+        expected_count=len(expected),
+        covered=tuple(frozenset(indices) for indices in covered),
+        chunk_tokens=tuple(len(tokens) for tokens in chunk_tokens),
+    )
+
+
+def _align(wanted: Sequence[str], tokens: Sequence[str]) -> set[int]:
+    """Return the positions in `wanted` matched by its best local alignment with `tokens`.
+
+    Smith-Waterman: a matching token scores 1, a different, missing or extra one costs 1. The
+    best-scoring stretch can hold some noise, but not words scattered across the chunk.
+    """
+    if not set(wanted) & set(tokens):
+        return set()
+    row = [0] * (len(wanted) + 1)
+    rows = [row]
+    best, end = 0, (0, 0)
+    for down, token in enumerate(tokens, start=1):
+        above, row = row, [0]
+        for across, word in enumerate(wanted, start=1):
+            step = above[across - 1] + (1 if word == token else -1)
+            score = max(step, above[across] - 1, row[across - 1] - 1, 0)
+            row.append(score)
+            if score > best:
+                best, end = score, (down, across)
+        rows.append(row)
+
+    matched: set[int] = set()
+    down, across = end
+    while score := rows[down][across]:
+        same = wanted[across - 1] == tokens[down - 1]
+        if score == rows[down - 1][across - 1] + (1 if same else -1):
+            down, across = down - 1, across - 1
+            if same:
+                matched.add(across)
+        elif score == rows[down - 1][across] - 1:
+            down -= 1
+        else:
+            across -= 1
+    return matched

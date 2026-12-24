@@ -180,3 +180,23 @@ ones, supersede them instead.
   permissive: a long chunk can hold a short passage's words in order by accident, so
   `min_coverage` has to be checked against hand-labelled matches before results are published.
   Small question sets will often report ties, which is the honest result.
+
+## ADR-010: A passage match must be dense, not only in order
+
+- **Status:** accepted (2026-12-24). Amends the matching rule of ADR-009.
+- **Context:** ADR-009 let a chunk contribute the longest common subsequence of its tokens and a
+  passage's, and warned that this could match by accident. Measured on three software licences
+  (dense, repetitive legal English, 400-word pages), it does: with passages of 8 to 50 words and
+  `min_coverage` 0.5, up to ten nearby chunks that do not contain the passage still covered it
+  in 50% to 92% of cases, because their common words added up. Raising `min_coverage` to 0.8
+  still left up to 23%, and would reject passages split between chunks.
+- **Decision:** A chunk contributes its best local alignment with the passage (Smith-Waterman:
+  1 per matching token, -1 per different, missing or extra one). Contributions of fewer than 4
+  tokens are ignored unless they cover the passage alone. Merging, page tolerance and the
+  default `min_coverage` of 0.5 stay as in ADR-009.
+- **Consequences:** In the same setting, false matches fall to 0% to 6% for passages of 20 to 50
+  words, and 98% to 100% of the true ones are still found when 10% to 15% of the chunk's words
+  are altered. Passages of 8 words still match by accident in 9% to 15% of cases, partly because
+  licences repeat phrases, so golden passages should be at least 15 to 20 words where the
+  document allows it. The rule has to be measured again on the corpus documents. A table read by
+  columns instead of rows still does not match.
