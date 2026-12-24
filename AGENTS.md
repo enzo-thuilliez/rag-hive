@@ -54,7 +54,7 @@ A monorepo with two independent projects:
 - `frontend/`: Vite + React + TypeScript app managed with pnpm. `src/api/` holds the typed
   client and the hand-written mirrors of backend wire types; `src/pages/` the routes.
 - `docs/`: architecture notes and generated data schemas. `data/`: local PDFs and outputs,
-  gitignored, except `data/corpus/manifest.yaml`. Never commit a PDF.
+  gitignored, except `data/corpus/manifest.yaml` and `data/golden/`. Never commit a PDF.
 
 ### Conventions
 

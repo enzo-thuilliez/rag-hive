@@ -44,7 +44,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `events/` | `AgentEvent` schema, SSE framing, `RunEventSource` | real (empty source) |
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
-| `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | model real, loader stub |
+| `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | stub |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | stub |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | stub |
@@ -68,7 +68,9 @@ writes, so agent modules never import `WorkflowState`.
 
 ### Evaluation without chunk labels
 
-The golden set stores expected passages as verbatim text with a page, not chunk ids.
+Golden sets are committed as `data/golden/<document_id>.yaml`, one list of questions per document
+(text spans only, never the PDF). They store expected passages as verbatim text with a page, not
+chunk ids.
 `span_matching.match_spans` decides which retrieved chunks cover which passages, and the
 retrieval metrics work on that coverage, so every chunker is scored against the same labels.
 
@@ -83,9 +85,9 @@ retriever that sets `uses_embeddings`. A BM25 pipeline therefore has no embedder
 
 ### Data schemas
 
-`make schema` writes `docs/schemas/corpus-entry.schema.json`, `corpus-manifest.schema.json` and
-`golden-question.schema.json` from the Pydantic models, for editors and other tools that
-validate the corpus manifest and golden sets. A test fails if they are stale.
+`make schema` writes `docs/schemas/corpus-entry.schema.json`, `corpus-manifest.schema.json`,
+`golden-question.schema.json` and `golden-set.schema.json` from the Pydantic models, for editors
+and other tools that validate the corpus manifest and golden sets. A test fails if they are stale.
 
 ### Corpus
 

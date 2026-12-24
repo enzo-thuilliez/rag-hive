@@ -16,12 +16,14 @@ frontend/.vite/
 *.tsbuildinfo
 
 # --- Local data (benchmark PDFs, indexes, results) ---
-# Only the corpus manifest is committed. PDFs (data/corpus/raw/) never are: redistribution rights.
+# Only the corpus manifest and the golden sets are committed. PDFs (data/corpus/raw/) never are:
+# redistribution rights.
 data/*
 !data/.gitkeep
 !data/corpus/
 data/corpus/*
 !data/corpus/manifest.yaml
+!data/golden/
 
 # --- Env / secrets ---
 .env
