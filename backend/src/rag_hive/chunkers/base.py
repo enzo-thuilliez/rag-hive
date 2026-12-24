@@ -22,8 +22,10 @@ class Chunker(Component):
             document: Output of a `Parser`.
 
         Returns:
-            Chunks in document order. Each one carries the page, element type, bbox and parser
-            of its source elements, and `parent_id` when the strategy is hierarchical.
+            Chunks in document order. Each one carries its first and last page, and the element
+            type, bbox and parser of its source elements. A hierarchical strategy returns only
+            the chunks to retrieve: each has a `parent_id`, and the parent's text under the
+            `parent_text` metadata key.
         """
 
 

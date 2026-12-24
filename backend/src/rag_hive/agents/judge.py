@@ -2,7 +2,7 @@
 
 from typing import TypedDict
 
-from pydantic import Field
+from pydantic import Field, PositiveInt
 
 from rag_hive.agents.qa_generator import QuestionSet
 from rag_hive.agents.worker import WorkerOutput
@@ -13,9 +13,11 @@ from rag_hive.evaluation.metrics.retrieval import RetrievalScores
 class JudgeInput(DataModel):
     """What the Judge reads from the workflow state."""
 
+    run_id: str
     question_set: QuestionSet
     worker_outputs: list[WorkerOutput]
-    ks: list[int] = Field(min_length=1)
+    ks: list[PositiveInt] = Field(min_length=1)
+    token_budgets: list[PositiveInt] = Field(min_length=1)
 
 
 class ConfigScores(DataModel):

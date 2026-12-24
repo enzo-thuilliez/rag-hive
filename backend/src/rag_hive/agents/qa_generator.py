@@ -16,8 +16,12 @@ type QuestionSource = Literal["golden", "generated", "mixed"]
 class QAGeneratorInput(DataModel):
     """What the QA Generator reads from the workflow state."""
 
+    run_id: str
     document_id: str
     pdf_path: Path
+    pages: list[int] | None = Field(
+        default=None, description="1-based pages to read. None: the whole PDF."
+    )
     profile: DocumentProfile
     golden_set: list[GoldenQuestion] = Field(
         description="Reviewed questions for this document; empty when there are none."

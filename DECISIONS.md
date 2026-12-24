@@ -146,3 +146,37 @@ ones, supersede them instead.
   so results that depend on their exact pixels name the library versions from `uv.lock`.
   pypdfium2 and Pillow become runtime dependencies (permissive licenses; PyMuPDF, AGPL, was
   avoided).
+
+## ADR-009: Pipeline interfaces that components and scoring can be built on
+
+- **Status:** accepted (2026-12-24). Amends the interfaces frozen by ADR-006.
+- **Context:** An audit before the first component found stubs that cannot be implemented as
+  frozen, or that would give misleading scores. A retriever has no way to receive vectors, so
+  dense and hybrid retrieval cannot be built. ADR-008's page range never reaches a parser.
+  Tables lose their structure and headings their level before the chunker sees them. At a fixed
+  k, a chunker with larger chunks retrieves more text and wins for that reason alone. Requiring
+  one contiguous run of tokens rejects a correctly extracted table whose cells are separated by
+  markup. Averages alone cannot tell a real difference from noise.
+- **Decision:**
+  - *Embeddings:* `Retriever.index` and `search` take optional vectors, and retrievers that need
+    them set `uses_embeddings`. The Worker does the embedding. `PipelineConfig.embedder` may be
+    None. The sentence-transformers model is loaded once per process, not once per instance.
+  - *Pages:* `Parser.parse` takes `pages`; the workflow state and the inputs of the Profiler, QA
+    Generator and Worker carry it.
+  - *Provenance:* `DocumentElement` gets `html` (tables) and `level` (headings), `Chunk` gets
+    `page_end`. Hierarchical chunkers return the chunks to retrieve, with the parent's text in
+    their metadata.
+  - *Matching:* a chunk contributes the longest common subsequence of tokens instead of one
+    contiguous run, contributions of several retrieved chunks add up, and page tolerance applies
+    to every page a chunk spans.
+  - *Scoring:* `recall_at_tokens` is the ranking metric. The @k metrics stay for comparison with
+    other work. `RetrievalScores` keeps the scores of each question. nDCG is defined per passage
+    and capped at 1. `RankedConfig.tied_with_best` marks configs that a paired bootstrap cannot
+    separate from the first.
+  - *Events:* the Planner, QA Generator and Judge inputs get `run_id`, which every event needs.
+  - *Validation:* `ks` and token budgets are at least 1, and config ids are unique in a plan.
+- **Consequences:** Every retriever in the plan can be built, and BM25 pipelines need no model.
+  Embedding outside the retriever lets workers share vectors later. Matching with gaps is more
+  permissive: a long chunk can hold a short passage's words in order by accident, so
+  `min_coverage` has to be checked against hand-labelled matches before results are published.
+  Small question sets will often report ties, which is the honest result.

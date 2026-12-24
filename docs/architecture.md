@@ -46,7 +46,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | model real, loader stub |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | stub |
-| `evaluation/metrics/retrieval.py` | recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | stub |
+| `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | stub |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | stub |
 | `api/` | the `/api` router | real |
 | `schema.py` | `make schema`: wire schema to the frontend, data schemas to `docs/schemas/` | real |
@@ -54,7 +54,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 ### Workflow data flow
 
 ```text
-WorkflowState(run_id, document_id, pdf_path, ks, golden_set)
+WorkflowState(run_id, document_id, pdf_path, pages, ks, token_budgets, golden_set)
   → profiler      reads ProfilerInput      writes profile: DocumentProfile
   → planner       reads PlannerInput       writes plan: Plan (PipelineConfig list)
   → qa_generator  reads QAGeneratorInput   writes question_set: QuestionSet (GoldenQuestion list)
@@ -71,6 +71,15 @@ writes, so agent modules never import `WorkflowState`.
 The golden set stores expected passages as verbatim text with a page, not chunk ids.
 `span_matching.match_spans` decides which retrieved chunks cover which passages, and the
 retrieval metrics work on that coverage, so every chunker is scored against the same labels.
+
+Configs are ranked on recall at a token budget: at a fixed k, larger chunks simply retrieve more
+text. Scores are kept per question, so the Reporter can say which configs the question set cannot
+tell apart ([ADR-009](../DECISIONS.md#adr-009-pipeline-interfaces-that-components-and-scoring-can-be-built-on)).
+
+### Embeddings
+
+Retrievers never embed. The Worker embeds chunks and queries, and passes the vectors to any
+retriever that sets `uses_embeddings`. A BM25 pipeline therefore has no embedder.
 
 ### Data schemas
 

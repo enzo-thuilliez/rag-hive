@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,11 @@ class FakeParser(Parser):
     name = "fake"
     config_model = FakeParserConfig
 
-    async def parse(self, path: Path) -> ParsedDocument:
+    async def parse(
+        self,
+        path: Path,
+        pages: Sequence[int] | None = None,  # noqa: ARG002
+    ) -> ParsedDocument:
         return ParsedDocument(source_path=path, parser=self.name, elements=[])
 
 
@@ -56,7 +61,7 @@ def test_duplicate_name_is_rejected(registry: Registry[Parser]) -> None:
 
 def test_class_without_name_is_rejected(registry: Registry[Parser]) -> None:
     class NamelessParser(Parser):
-        async def parse(self, path: Path) -> ParsedDocument:
+        async def parse(self, path: Path, pages: Sequence[int] | None = None) -> ParsedDocument:
             raise NotImplementedError
 
     with pytest.raises(InvalidComponentError):

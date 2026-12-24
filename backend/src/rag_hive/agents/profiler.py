@@ -14,6 +14,9 @@ class ProfilerInput(DataModel):
 
     run_id: str
     pdf_path: Path
+    pages: list[int] | None = Field(
+        default=None, description="1-based pages to read. None: the whole PDF."
+    )
 
 
 class DocumentProfile(DataModel):

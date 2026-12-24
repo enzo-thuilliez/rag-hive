@@ -25,13 +25,19 @@ class RankedConfig(DataModel):
     rank: int = Field(ge=1)
     config: PipelineConfig
     scores: ConfigScores
+    tied_with_best: bool = Field(
+        default=False,
+        description="The questions asked cannot separate this config from the first one.",
+    )
 
 
 class Report(DataModel):
     """Final result of a run."""
 
     run_id: str
-    primary_metric: str = Field(description="Metric the ranking sorts on, e.g. `recall@5`.")
+    primary_metric: str = Field(
+        description="Metric the ranking sorts on, e.g. `recall@2000 tokens`."
+    )
     ranking: list[RankedConfig] = Field(description="Best first; failed configs last.")
     summary: str = Field(description="Short prose explanation of the result.")
 
@@ -45,7 +51,9 @@ class ReporterUpdate(TypedDict):
 async def run_reporter(inp: ReporterInput) -> Report:
     """Rank configs by the primary metric and summarize why the best ones win.
 
-    The ranking comes from the scores alone; the LLM only writes `summary`.
+    The ranking comes from the scores alone; the LLM only writes `summary`. A config is tied with
+    the best one when the 95% interval of a paired bootstrap over their per-question scores
+    includes zero.
     """
     raise NotImplementedError
 
