@@ -35,7 +35,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `core/models.py` | `ParsedDocument`, `Chunk`, `ScoredChunk`: data between pipeline stages | real |
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
 | `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each; every other module is a component and registers itself | real, one module per component |
-| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default | stub |
+| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
@@ -45,6 +45,9 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
+| `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
+| `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
+| `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |

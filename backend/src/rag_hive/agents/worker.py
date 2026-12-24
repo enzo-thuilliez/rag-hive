@@ -5,9 +5,8 @@ from typing import TypedDict
 
 from pydantic import Field
 
-from rag_hive.agents.planner import PipelineConfig
+from rag_hive.benchmark.models import PipelineConfig, QuestionRetrieval
 from rag_hive.core.data import DataModel
-from rag_hive.core.models import ScoredChunk
 from rag_hive.evaluation.golden import GoldenQuestion
 
 
@@ -26,14 +25,6 @@ class WorkerInput(DataModel):
     min_tokens: int = Field(
         ge=1, description="Fewest normalized tokens to retrieve: the largest budget scored."
     )
-
-
-class QuestionRetrieval(DataModel):
-    """What the pipeline retrieved for one question."""
-
-    question_id: str
-    hits: list[ScoredChunk] = Field(description="Best first.")
-    latency_ms: float = Field(ge=0)
 
 
 class WorkerOutput(DataModel):

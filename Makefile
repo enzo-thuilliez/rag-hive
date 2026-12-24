@@ -1,6 +1,8 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus
+.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus bench
+
+DOC ?= msci-gimi-methodology
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -42,3 +44,6 @@ schema: ## Export the backend wire schema to frontend/src/api/schema.json
 
 corpus: ## Download the corpus PDFs to data/corpus/raw/ and verify their sha256
 	cd backend && uv run python -m rag_hive.corpus
+
+bench: ## Benchmark the pipelines on a document: make bench DOC=<id> ARGS="--retriever bm25"
+	cd backend && uv run python -m rag_hive.benchmark $(DOC) $(ARGS)

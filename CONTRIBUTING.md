@@ -29,7 +29,7 @@ make install
 
 | Command | What it does |
 | --- | --- |
-| `make install` | `uv sync`, `pnpm install`, `pre-commit install` (pre-commit + commit-msg) |
+| `make install` | `uv sync`, `pnpm install`, `pre-commit install` (pre-commit + commit-msg). For embeddings, also run `uv sync --extra embeddings` in `backend/` |
 | `make dev` | Backend (uvicorn, reload) and Vite dev server together |
 | `make lint` | ruff check + format check, ESLint, Prettier check |
 | `make fmt` | ruff fix + format, Prettier (writes changes) |
