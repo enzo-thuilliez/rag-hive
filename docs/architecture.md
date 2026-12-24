@@ -47,7 +47,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
-| `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | stub |
+| `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |
 | `api/` | the `/api` router | real |
 | `schema.py` | `make schema`: wire schema to the frontend, data schemas to `docs/schemas/` | real |
 
