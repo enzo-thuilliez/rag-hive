@@ -124,6 +124,8 @@ export interface ChosenComponents {
   parsers: string[];
   chunkers: string[];
   retrievers: string[];
+  /** Each pipeline runs without, then with each of these. */
+  rerankers: string[];
 }
 
 /** Body of `POST /api/runs`. Mirrors `StartRunRequest` in `backend/src/rag_hive/api/runs.py`. */

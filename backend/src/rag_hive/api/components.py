@@ -13,6 +13,7 @@ from rag_hive.core.component import summary
 from rag_hive.core.wire import WireModel
 from rag_hive.embedders import embedder_registry
 from rag_hive.parsers import parser_registry
+from rag_hive.rerankers import reranker_registry
 from rag_hive.retrievers import retriever_registry
 
 router = APIRouter(prefix="/components", tags=["components"])
@@ -40,6 +41,7 @@ class ComponentsResponse(WireModel):
     chunkers: list[ComponentItem]
     embedders: list[ComponentItem] = Field(description="Only the one set in `Settings`.")
     retrievers: list[RetrieverItem]
+    rerankers: list[ComponentItem] = Field(description="Off unless a run asks for them.")
 
 
 @router.get("")
@@ -82,6 +84,12 @@ async def list_components() -> ComponentsResponse:
             )
             for name, retriever in (
                 (name, retriever_registry.get(name)) for name in retriever_registry.names()
+            )
+        ],
+        rerankers=[
+            ComponentItem(name=name, summary=summary(reranker), missing=reranker.missing())
+            for name, reranker in (
+                (name, reranker_registry.get(name)) for name in reranker_registry.names()
             )
         ],
     )

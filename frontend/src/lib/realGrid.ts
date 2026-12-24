@@ -1,7 +1,14 @@
 /** The grid of a real run: the backend's components, and what the person switched on. */
 import type { ChosenComponents } from "../api/client";
 import type { ComponentItem, ComponentsResponse } from "../api/components";
-import { NO_EMBEDDER, STAGES, type Catalog, type GridSelection, type Pipeline } from "./grid";
+import {
+  NO_EMBEDDER,
+  NO_RERANKER,
+  STAGES,
+  type Catalog,
+  type GridSelection,
+  type Pipeline,
+} from "./grid";
 import type { Stage } from "./grid";
 
 /** The backend's components, by stage. */
@@ -31,6 +38,7 @@ export function usableCatalog(components: ComponentsResponse): Catalog {
 export function realPipelines(
   selection: GridSelection,
   { retrievers }: ComponentsResponse,
+  rerankers: readonly string[] = [],
 ): Pipeline[] {
   const on = retrievers.filter(({ name }) => selection.retriever.includes(name));
   const pipelines: Pipeline[] = [];
@@ -38,26 +46,31 @@ export function realPipelines(
     for (const chunker of selection.chunker)
       for (const { name, onlyWith, usesEmbeddings } of on) {
         if (onlyWith !== null && onlyWith !== chunker) continue;
-        pipelines.push({
-          id: `cfg-${String(pipelines.length + 1)}`,
-          parser,
-          chunker,
-          embedder: usesEmbeddings ? (selection.embedder[0] ?? NO_EMBEDDER) : NO_EMBEDDER,
-          retriever: name,
-        });
+        for (const reranker of [NO_RERANKER, ...rerankers])
+          pipelines.push({
+            id: `cfg-${String(pipelines.length + 1)}`,
+            parser,
+            chunker,
+            embedder: usesEmbeddings ? (selection.embedder[0] ?? NO_EMBEDDER) : NO_EMBEDDER,
+            retriever: name,
+            reranker,
+          });
       }
   return pipelines;
 }
 
-/** What to send to the backend, or `null` when everything that can run is on. */
+/** What to send to the backend, or `null` for the default: everything that can run, no reranker. */
 export function chosenComponents(
   selection: GridSelection,
   catalog: Catalog,
+  rerankers: string[],
 ): ChosenComponents | null {
-  if (STAGES.every((stage) => selection[stage].length === catalog[stage].length)) return null;
+  const everything = STAGES.every((stage) => selection[stage].length === catalog[stage].length);
+  if (everything && rerankers.length === 0) return null;
   return {
     parsers: selection.parser,
     chunkers: selection.chunker,
     retrievers: selection.retriever,
+    rerankers,
   };
 }

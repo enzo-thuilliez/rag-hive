@@ -1,7 +1,7 @@
 /** Folds a run's event stream into what the live map shows. Pure, so any moment can be replayed. */
 import type { AgentEvent, AgentName } from "../api/events";
 import type { JsonValue } from "../api/json";
-import { NO_EMBEDDER, STAGES, type Pipeline } from "./grid";
+import { NO_EMBEDDER, NO_RERANKER, STAGES, type Pipeline } from "./grid";
 
 /** Where an agent stands. */
 export type AgentStatus = "waiting" | "working" | "done" | "failed";
@@ -50,15 +50,17 @@ export function pipelinesFromPlan(data: Record<string, JsonValue>): Pipeline[] {
     if (typeof config !== "object" || config === null || Array.isArray(config)) return [];
     const { id, parser, chunker, retriever } = config;
     const embedder = config.embedder ?? NO_EMBEDDER;
+    const reranker = config.reranker ?? NO_RERANKER;
     if (
       typeof id !== "string" ||
       typeof parser !== "string" ||
       typeof chunker !== "string" ||
       typeof embedder !== "string" ||
-      typeof retriever !== "string"
+      typeof retriever !== "string" ||
+      typeof reranker !== "string"
     )
       return [];
-    return [{ id, parser, chunker, embedder, retriever }];
+    return [{ id, parser, chunker, embedder, retriever, reranker }];
   });
 }
 

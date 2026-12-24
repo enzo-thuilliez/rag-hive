@@ -8,6 +8,7 @@ import { useWidth } from "../hooks/useWidth";
 import {
   buildPipelines,
   PLANNED_COMPONENTS,
+  PARTS,
   pipelineLabel,
   selectionFromParams,
   selectionToSearch,
@@ -15,6 +16,7 @@ import {
   toggleComponent,
   type Catalog,
   type GridSelection,
+  type Part,
   type Pipeline,
   type Stage,
 } from "../lib/grid";
@@ -29,7 +31,7 @@ const STAGE_TEXT: Record<Stage, string> = {
 };
 
 /** Components shown in the hive that can't be switched on, and why. */
-type Missing = { stage: Stage; name: string; reason: string }[];
+type Missing = { stage: Part; name: string; reason: string }[];
 
 interface PipelineCombProps {
   pipelines: Pipeline[];
@@ -94,10 +96,34 @@ interface HiveProps {
   selection: GridSelection;
   onChange: (selection: GridSelection) => void;
   onFocus: (name: string | null) => void;
+  /** The optional rerankers. Empty for the simulated run, which has none. */
+  rerankers: readonly string[];
+  chosenRerankers: readonly string[];
+  onRerankersChange: (names: string[]) => void;
+}
+
+/** The dashed frames of components that can't run. */
+function MissingFrames({ missing, part }: { missing: Missing; part: Part }) {
+  return missing
+    .filter(({ stage }) => stage === part)
+    .map(({ name, reason }) => (
+      <button key={name} type="button" className="hive-missing" disabled title={reason}>
+        {name}
+      </button>
+    ));
 }
 
 /** The hive: one box per stage, one frame per component. */
-function Hive({ catalog, missing, selection, onChange, onFocus }: HiveProps) {
+function Hive({
+  catalog,
+  missing,
+  selection,
+  onChange,
+  onFocus,
+  rerankers,
+  chosenRerankers,
+  onRerankersChange,
+}: HiveProps) {
   return (
     <div className="hive">
       <div className="hive-roof" aria-hidden="true" />
@@ -129,16 +155,35 @@ function Hive({ catalog, missing, selection, onChange, onFocus }: HiveProps) {
                 </button>
               );
             })}
-            {missing
-              .filter((item) => item.stage === stage)
-              .map(({ name, reason }) => (
-                <button key={name} type="button" className="hive-missing" disabled title={reason}>
-                  {name}
-                </button>
-              ))}
+            <MissingFrames missing={missing} part={stage} />
           </div>
         </fieldset>
       ))}
+      {(rerankers.length > 0 || missing.some(({ stage }) => stage === "reranker")) && (
+        <fieldset className="hive-box hive-reranker">
+          <legend>Rerank</legend>
+          <div className="hive-frames">
+            {rerankers.map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={chosenRerankers.includes(name)}
+                title="Optional: each pipeline then runs without it and with it"
+                onClick={() => {
+                  onRerankersChange(
+                    rerankers.filter(
+                      (other) => chosenRerankers.includes(other) !== (other === name),
+                    ),
+                  );
+                }}
+              >
+                {name}
+              </button>
+            ))}
+            <MissingFrames missing={missing} part="reranker" />
+          </div>
+        </fieldset>
+      )}
       <div className="hive-floor" aria-hidden="true" />
       {missing.length > 0 && (
         <details className="hive-reasons">
@@ -163,8 +208,8 @@ function count(pipelines: readonly Pipeline[]): string {
 }
 
 function missingFrom(components: ComponentsResponse): Missing {
-  const items = byStage(components);
-  return STAGES.flatMap((stage) =>
+  const items = { ...byStage(components), reranker: components.rerankers };
+  return PARTS.flatMap((stage) =>
     items[stage].flatMap(({ name, missing }) =>
       missing === null ? [] : [{ stage, name, reason: missing }],
     ),
@@ -191,7 +236,19 @@ export function GridPage() {
 
   const catalog = components ? usableCatalog(components) : PLANNED_COMPONENTS;
   const selection = selectionFromParams(params, catalog);
-  const pipelines = components ? realPipelines(selection, components) : buildPipelines(selection);
+  const rerankers = (components?.rerankers ?? [])
+    .filter(({ missing }) => missing === null)
+    .map(({ name }) => name);
+  const wanted = (params.get("reranker") ?? "").split(",");
+  const chosenRerankers = rerankers.filter((name) => wanted.includes(name));
+  const update = (next: GridSelection, names: string[]) => {
+    const search = new URLSearchParams(selectionToSearch(next, catalog));
+    if (names.length > 0) search.set("reranker", names.join(","));
+    setParams(search, { replace: true });
+  };
+  const pipelines = components
+    ? realPipelines(selection, components, chosenRerankers)
+    : buildPipelines(selection);
   const simulation = `/runs/${DEMO_RUN_ID}/map`;
 
   return (
@@ -204,16 +261,23 @@ export function GridPage() {
             A RAG system rests on four choices: how to parse, chunk, embed and retrieve. Give the
             hive a document and it tests the combinations against the same questions.
           </p>
-          <StartRun components={components && chosenComponents(selection, catalog)} />
+          <StartRun
+            components={components && chosenComponents(selection, catalog, chosenRerankers)}
+          />
         </div>
         <Hive
           catalog={catalog}
           missing={components ? missingFrom(components) : []}
           selection={selection}
           onChange={(next) => {
-            setParams(new URLSearchParams(selectionToSearch(next, catalog)), { replace: true });
+            update(next, chosenRerankers);
           }}
           onFocus={setFocus}
+          rerankers={rerankers}
+          chosenRerankers={chosenRerankers}
+          onRerankersChange={(names) => {
+            update(selection, names);
+          }}
         />
       </section>
       <RunList />

@@ -42,6 +42,9 @@ class ChosenComponents(WireModel):
     parsers: list[str] = Field(min_length=1)
     chunkers: list[str] = Field(min_length=1)
     retrievers: list[str] = Field(min_length=1)
+    rerankers: list[str] = Field(
+        default_factory=list, description="Each pipeline runs without, then with each of these."
+    )
 
 
 class StartRunRequest(WireModel):

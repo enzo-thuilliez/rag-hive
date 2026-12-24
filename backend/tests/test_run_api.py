@@ -15,9 +15,11 @@ from rag_hive.agents.planner import _Choice
 from rag_hive.agents.profiler import _Language
 from rag_hive.agents.qa_generator import _Draft
 from rag_hive.config import Settings, get_settings
+from rag_hive.core.models import ScoredChunk
 from rag_hive.events.bus import RunEventBus, get_event_bus
 from rag_hive.events.schema import AgentName, ProgressEvent
 from rag_hive.llm import LLMMessage, LLMProvider, OllamaProvider
+from rag_hive.rerankers.cross_encoder import CrossEncoderReranker
 from rag_hive.runs.manager import CANCELLED, RunManager, get_run_manager
 from rag_hive.runs.source import SavedRunEventSource, get_event_source
 from rag_hive.runs.store import INTERRUPTED, RunStore, SavedRun
@@ -397,6 +399,8 @@ def test_a_run_only_compares_the_chosen_components(
     [
         ({"parsers": ["magic"]}, "can't use the magic parser: there is no such component"),
         ({"retrievers": ["colpali"]}, "colpali retriever needs the page chunker"),
+        ({"rerankers": ["magic"]}, "can't use the magic reranker: there is no such component"),
+        ({"rerankers": ["cross-encoder"]}, "can't use the cross-encoder reranker: install it"),
         ({"chunkers": ["agentic"]}, "can't use the agentic chunker: start Ollama"),
     ],
 )
@@ -409,6 +413,7 @@ def test_components_that_cannot_run_are_refused(  # noqa: PLR0913, PLR0917 -- fi
     reason: str,
 ) -> None:
     monkeypatch.setattr(OllamaProvider, "missing", classmethod(lambda _cls: "start Ollama"))
+    monkeypatch.setattr(CrossEncoderReranker, "missing", classmethod(lambda _cls: "install it"))
     use(client, settings)
     chosen = {"parsers": ["pypdf"], "chunkers": ["fixed"], "retrievers": ["bm25"], **change}
 
@@ -433,3 +438,31 @@ def test_the_components_say_why_they_cannot_run(
     assert (retrievers["dense"]["usesEmbeddings"], retrievers["dense"]["onlyWith"]) == (True, None)
     assert retrievers["colpali"]["onlyWith"] == "page"
     assert [item["name"] for item in body["embedders"]] == ["sentence-transformers"]
+    assert [item["name"] for item in body["rerankers"]] == ["cross-encoder"]
+
+
+def test_a_run_compares_pipelines_with_and_without_a_reranker(
+    client: TestClient, settings: Settings, pdf: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def reverse(
+        _self: CrossEncoderReranker, _query: str, hits: Sequence[ScoredChunk]
+    ) -> list[ScoredChunk]:
+        return list(reversed(hits))
+
+    monkeypatch.setattr(CrossEncoderReranker, "missing", classmethod(lambda _cls: None))
+    monkeypatch.setattr(CrossEncoderReranker, "rerank", reverse)
+    use(client, settings, *REPLIES)
+    components = {
+        "parsers": ["pypdf"],
+        "chunkers": ["recursive"],
+        "retrievers": ["bm25"],
+        "rerankers": ["cross-encoder"],
+    }
+    body = {"documentId": upload(client, pdf), "components": components}
+
+    run_id = client.post("/api/runs", json=body).json()["runId"]
+    client.get(f"/api/runs/{run_id}/events")
+
+    ranking = client.get(f"/api/runs/{run_id}/results").json()["ranking"]
+    assert {row["pipeline"]["reranker"] for row in ranking} == {None, "cross-encoder"}
+    assert [row["error"] for row in ranking] == [None, None]

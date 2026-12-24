@@ -649,6 +649,14 @@
         "title": "Parsers",
         "type": "array"
       },
+      "rerankers": {
+        "description": "Off unless a run asks for them.",
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Rerankers",
+        "type": "array"
+      },
       "retrievers": {
         "items": {
           "$ref": "#/$defs/RetrieverItem"
@@ -661,7 +669,8 @@
       "parsers",
       "chunkers",
       "embedders",
-      "retrievers"
+      "retrievers",
+      "rerankers"
     ],
     "title": "ComponentsResponse",
     "type": "object"
@@ -1205,6 +1214,17 @@
             "title": "Parser",
             "type": "string"
           },
+          "reranker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reranker"
+          },
           "retriever": {
             "title": "Retriever",
             "type": "string"
@@ -1215,7 +1235,8 @@
           "parser",
           "chunker",
           "embedder",
-          "retriever"
+          "retriever",
+          "reranker"
         ],
         "title": "ResultPipeline",
         "type": "object"
@@ -1394,6 +1415,14 @@
             "title": "Parsers",
             "type": "array"
           },
+          "rerankers": {
+            "description": "Each pipeline runs without, then with each of these.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Rerankers",
+            "type": "array"
+          },
           "retrievers": {
             "items": {
               "type": "string"
@@ -1406,7 +1435,8 @@
         "required": [
           "parsers",
           "chunkers",
-          "retrievers"
+          "retrievers",
+          "rerankers"
         ],
         "title": "ChosenComponents",
         "type": "object"

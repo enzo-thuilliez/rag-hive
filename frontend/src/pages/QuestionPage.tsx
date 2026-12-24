@@ -8,7 +8,8 @@ import {
 } from "../api/questions";
 import { getRunResults, type ResultPipeline } from "../api/results";
 import { PdfPage } from "../components/PdfPage";
-import { NO_EMBEDDER, pipelineLabel } from "../lib/grid";
+import { pipelineLabel } from "../lib/grid";
+import { toPipeline } from "../lib/ranking";
 
 const EXCERPT_LENGTH = 260;
 
@@ -63,9 +64,7 @@ function QuestionView({ runId, detail, pipelines }: QuestionViewProps) {
   const finders = running.filter((pipeline) => firstFound(pipeline) !== null).length;
   const nameOf = (id: string) => {
     const pipeline = pipelines.get(id);
-    return pipeline
-      ? pipelineLabel({ ...pipeline, embedder: pipeline.embedder ?? NO_EMBEDDER })
-      : id;
+    return pipeline ? pipelineLabel(toPipeline(pipeline)) : id;
   };
 
   return (

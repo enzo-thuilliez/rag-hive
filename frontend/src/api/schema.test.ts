@@ -38,7 +38,12 @@ describe("TS mirror matches the backend schema (make schema)", () => {
 
   it("uses the fields of the run and upload endpoints", () => {
     const item: DocumentItem = { id: "", title: "", pages: 1, ready: true, goldenQuestions: 0 };
-    const components: ChosenComponents = { parsers: [], chunkers: [], retrievers: [] };
+    const components: ChosenComponents = {
+      parsers: [],
+      chunkers: [],
+      retrievers: [],
+      rerankers: [],
+    };
     const request: StartRunRequest = { documentId: "doc", components };
     const started: StartRunResponse = { runId: "run" };
     const uploaded: UploadResponse = { documentId: "doc" };
@@ -68,6 +73,7 @@ describe("TS mirror matches the backend schema (make schema)", () => {
       chunkers: [],
       embedders: [],
       retrievers: [item],
+      rerankers: [],
     };
     const { $defs, properties } = schema.ComponentsResponse;
     expect(Object.keys(item).sort()).toEqual(Object.keys($defs.RetrieverItem.properties).sort());
@@ -88,6 +94,7 @@ describe("TS mirror matches the backend schema (make schema)", () => {
       chunker: "",
       embedder: null,
       retriever: "",
+      reranker: null,
     };
     const row: PipelineResult = {
       pipeline,

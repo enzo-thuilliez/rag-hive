@@ -18,6 +18,7 @@ const COMPONENTS: ComponentsResponse = {
   chunkers: [item("fixed"), item("page")],
   embedders: [item("bge", "run `uv sync --extra embeddings`")],
   retrievers: [retriever("bm25"), retriever("colpali", "page")],
+  rerankers: [item("cross-encoder")],
 };
 const DOCUMENTS = [{ id: "ecb", title: "ECB", pages: 30, ready: true, goldenQuestions: 12 }];
 
@@ -74,7 +75,12 @@ it("starts a run on the components switched on", async () => {
   await screen.findByText("The map");
   expect(sent).toEqual({
     documentId: "ecb",
-    components: { parsers: ["pypdf"], chunkers: ["page"], retrievers: ["bm25", "colpali"] },
+    components: {
+      parsers: ["pypdf"],
+      chunkers: ["page"],
+      retrievers: ["bm25", "colpali"],
+      rerankers: [],
+    },
   });
 });
 
@@ -87,6 +93,21 @@ it("leaves the choice to the Planner when everything is on", async () => {
 
   await screen.findByText("The map");
   expect(sent).toEqual({ documentId: "ecb", components: null });
+});
+
+it("runs every pipeline with and without a reranker once it is switched on", async () => {
+  show(COMPONENTS);
+  await screen.findByText(/holds 3 pipelines/);
+  await screen.findByText(/12 reviewed/);
+
+  const reranker = screen.getByRole("button", { name: "cross-encoder" });
+  expect(reranker.getAttribute("aria-pressed")).toBe("false");
+  fireEvent.click(reranker);
+  expect(screen.getByText(/holds 6 pipelines/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Start the run" }));
+
+  await screen.findByText("The map");
+  expect(sent).toMatchObject({ components: { rerankers: ["cross-encoder"] } });
 });
 
 it("says why some components can't be used", async () => {

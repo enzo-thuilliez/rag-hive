@@ -9,7 +9,7 @@ const DOCUMENTS = [
   { id: "ecb", title: "ECB Bulletin", pages: 30, ready: true, goldenQuestions: 12 },
 ];
 
-const CHOSEN = { parsers: ["pypdf"], chunkers: ["fixed"], retrievers: ["bm25"] };
+const CHOSEN = { parsers: ["pypdf"], chunkers: ["fixed"], retrievers: ["bm25"], rerankers: [] };
 
 function Map() {
   return <p>Map of {useParams().runId}</p>;

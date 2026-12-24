@@ -18,6 +18,7 @@ from rag_hive.config import Settings, get_settings
 from rag_hive.events.bus import RunEventBus, get_event_bus
 from rag_hive.events.schema import AgentEvent, ErrorEvent
 from rag_hive.llm import LLMProvider, create_llm
+from rag_hive.rerankers import reranker_registry
 from rag_hive.retrievers import retriever_registry
 from rag_hive.runs.documents import find_document
 from rag_hive.runs.store import RunStore, SavedRun, fatal_error
@@ -264,6 +265,13 @@ def _check_choice(allowed: ComponentChoice) -> None:
                 reason = reasons.get((kind, name), "there is no such component")
                 msg = f"can't use the {name} {kind}: {reason}"
                 raise InvalidChoiceError(msg)
+    for name in allowed.rerankers:
+        problem: str | None = "there is no such component"
+        if name in reranker_registry.names():
+            problem = reranker_registry.get(name).missing()
+        if problem is not None:
+            msg = f"can't use the {name} reranker: {problem}"
+            raise InvalidChoiceError(msg)
     for name in allowed.retrievers:
         needs_pages = retriever_registry.get(name).uses_page_images
         if needs_pages and PageChunker.name not in allowed.chunkers:

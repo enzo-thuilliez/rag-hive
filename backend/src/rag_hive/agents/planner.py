@@ -28,6 +28,10 @@ class ComponentChoice(DataModel):
     parsers: list[str] = Field(min_length=1)
     chunkers: list[str] = Field(min_length=1)
     retrievers: list[str] = Field(min_length=1)
+    rerankers: list[str] = Field(
+        default_factory=list,
+        description="Each pipeline also runs with each of these. None are used unless asked for.",
+    )
 
 
 class PlannerInput(DataModel):
@@ -78,7 +82,8 @@ async def run_planner(inp: PlannerInput, context: AgentContext) -> Plan:
     The LLM chooses among the registered components that can run here, and every combination of
     them runs, with default options. Other names are left out (AGENTS.md principle 1). Vectors
     come from `Settings.embedding_provider`. When someone switched components on for this run, the
-    LLM only sees those.
+    LLM only sees those. Rerankers are not its choice: each pipeline runs without one, then with
+    each reranker switched on.
     """
     emitter = AgentEmitter(context.events, inp.run_id, AgentName.PLANNER)
     with emitter.working("Choose the pipelines to benchmark") as emit:
@@ -98,7 +103,8 @@ async def run_planner(inp: PlannerInput, context: AgentContext) -> Plan:
         parsers = _usable("parser", choice.parsers, parsers, emit)
         chunkers = _usable("chunker", choice.chunkers, chunkers, emit)
         chosen = _usable("retriever", choice.retrievers, retrievers, emit)
-        configs = build_grid(parsers, chunkers, [embedder], chosen)
+        rerankers = [None, *(inp.allowed.rerankers if inp.allowed else [])]
+        configs = build_grid(parsers, chunkers, [embedder], chosen, rerankers)
         plan = Plan(configs=configs, rationale=choice.rationale)
         emit.handoff(AgentName.QA_GENERATOR, "The pipelines are chosen")
         emit.result(f"{len(configs)} pipelines to run", plan.model_dump(mode="json"))

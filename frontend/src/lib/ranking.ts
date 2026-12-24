@@ -1,7 +1,7 @@
 /** Rows of the results page, from the backend's ranking or from simulated outcomes. */
-import type { PipelineResult } from "../api/results";
+import type { PipelineResult, ResultPipeline } from "../api/results";
 import type { DemoOutcome, DemoQuestion, QuestionKind } from "../demo/demoRun";
-import { NO_EMBEDDER, STAGES, type Pipeline, type Stage } from "./grid";
+import { NO_EMBEDDER, NO_RERANKER, PARTS, type Part, type Pipeline } from "./grid";
 import { isClearlyBetter, mean, questionScore, type Metric } from "./scoring";
 
 /** One pipeline in the ranking, simulated or real. */
@@ -20,10 +20,19 @@ export interface RankedOutcome {
   error: string | null;
 }
 
+/** Name the parts a backend pipeline does without. */
+export function toPipeline(pipeline: ResultPipeline): Pipeline {
+  return {
+    ...pipeline,
+    embedder: pipeline.embedder ?? NO_EMBEDDER,
+    reranker: pipeline.reranker ?? NO_RERANKER,
+  };
+}
+
 /** Turn the backend's ranking, already sorted and with its ties, into rows. */
 export function rankResults(ranking: readonly PipelineResult[]): RankedOutcome[] {
   return ranking.map((result, index) => ({
-    pipeline: { ...result.pipeline, embedder: result.pipeline.embedder ?? NO_EMBEDDER },
+    pipeline: toPipeline(result.pipeline),
     score: result.score,
     standing:
       result.score === null
@@ -78,24 +87,25 @@ export interface ComponentMean {
   score: number;
 }
 
-/** For each stage, its components with the mean score of the pipelines using them, best first. */
-export function componentMeans(ranking: readonly RankedOutcome[]): Record<Stage, ComponentMean[]> {
-  const forStage = (stage: Stage): ComponentMean[] => {
+/** For each part, its components with the mean score of the pipelines using them, best first. */
+export function componentMeans(ranking: readonly RankedOutcome[]): Record<Part, ComponentMean[]> {
+  const forPart = (part: Part): ComponentMean[] => {
     const scores = new Map<string, number[]>();
     for (const { pipeline, score } of ranking) {
       if (score === null) continue;
-      const name = pipeline[stage];
+      const name = pipeline[part];
       scores.set(name, [...(scores.get(name) ?? []), score]);
     }
     return [...scores]
       .map(([name, values]) => ({ name, score: mean(values) }))
       .sort((a, b) => b.score - a.score);
   };
-  const [parser, chunker, embedder, retriever] = STAGES.map(forStage);
+  const [parser, chunker, embedder, retriever, reranker] = PARTS.map(forPart);
   return {
     parser: parser ?? [],
     chunker: chunker ?? [],
     embedder: embedder ?? [],
     retriever: retriever ?? [],
+    reranker: reranker ?? [],
   };
 }

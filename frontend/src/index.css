@@ -292,6 +292,11 @@ select {
   --paint: var(--lilac);
   --shade: #a287ec;
 }
+.hive-reranker {
+  --paint: var(--violet);
+  --shade: #4d17cf;
+  color: #fff;
+}
 .hive-retriever {
   --paint: var(--night);
   --shade: #1a0750;
@@ -349,6 +354,7 @@ select {
   overflow-wrap: anywhere;
 }
 .hive-parser :focus-visible,
+.hive-reranker :focus-visible,
 .hive-retriever :focus-visible {
   outline-color: #fff;
 }

@@ -22,6 +22,8 @@ export interface ComponentsResponse {
   chunkers: ComponentItem[];
   embedders: ComponentItem[];
   retrievers: RetrieverItem[];
+  /** Off unless a run asks for them. */
+  rerankers: ComponentItem[];
 }
 
 function isItem(value: unknown): value is ComponentItem {
@@ -33,7 +35,7 @@ function isItem(value: unknown): value is ComponentItem {
 function isComponentsResponse(value: unknown): value is ComponentsResponse {
   if (typeof value !== "object" || value === null) return false;
   const body = value as Record<string, unknown>;
-  return [body.parsers, body.chunkers, body.embedders, body.retrievers].every(
+  return [body.parsers, body.chunkers, body.embedders, body.retrievers, body.rerankers].every(
     (items) => Array.isArray(items) && items.every(isItem),
   );
 }

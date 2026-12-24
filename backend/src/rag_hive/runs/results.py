@@ -31,6 +31,7 @@ class ResultPipeline(WireModel):
     chunker: str
     embedder: str | None
     retriever: str
+    reranker: str | None
 
 
 class PipelineResult(WireModel):
@@ -109,6 +110,7 @@ def build_results(
                     chunker=config.chunker,
                     embedder=config.embedder,
                     retriever=config.retriever,
+                    reranker=config.reranker,
                 ),
                 score=standing.score,
                 values=values[config.id],

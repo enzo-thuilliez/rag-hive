@@ -21,6 +21,8 @@ export interface ResultPipeline {
   /** `null` when the retriever uses no embeddings. */
   embedder: string | null;
   retriever: string;
+  /** `null` when the results are kept as retrieved. */
+  reranker: string | null;
 }
 
 /** One pipeline's place in the ranking. */

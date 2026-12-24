@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useWidth } from "../hooks/useWidth";
-import { pipelineLabel, STAGES, type Stage } from "../lib/grid";
+import { pipelineLabel, PARTS, type Part } from "../lib/grid";
 import { componentMeans, type RankedOutcome } from "../lib/ranking";
 
 interface Point {
@@ -33,7 +33,7 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
   const vertical = width < 640;
   const height = vertical ? 520 : 440;
   const means = componentMeans(ranking);
-  const stages = STAGES.filter((stage) => means[stage].length > 1);
+  const stages = PARTS.filter((stage) => means[stage].length > 1);
   const scored = ranking.filter((entry) => entry.score !== null);
   const scores = scored.map(({ score }) => score ?? 0);
   const low = Math.max(0, Math.floor(Math.min(...scores, 1) * 10 - 0.3) / 10);
@@ -45,7 +45,7 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
       ? { x: across * width, y: 44 + along * (height - 100) }
       : { x: 80 + along * (width - 150), y: 34 + across * (height - 50) };
   const stageAt = (index: number) => index / Math.max(1, stages.length);
-  const nodeAt = (stage: Stage, name: string, index: number) => {
+  const nodeAt = (stage: Part, name: string, index: number) => {
     const nodes = means[stage];
     const slot = nodes.findIndex((node) => node.name === name);
     return place(stageAt(index), (slot + 0.5) / nodes.length);
@@ -76,7 +76,7 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
   };
 
   const dimmed = ({ pipeline }: RankedOutcome) =>
-    picked !== null && !STAGES.some((stage) => pipeline[stage] === picked);
+    picked !== null && !PARTS.some((stage) => `${stage}-${pipeline[stage]}` === picked);
   // Paint the best last, so it stays on top.
   const drawn = scored.map((entry, order) => ({ entry, order })).reverse();
   const front = drawn.find(({ entry }) => entry.pipeline.id === selectedId);
@@ -129,11 +129,12 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
                   key={`${stage}-${name}`}
                   type="button"
                   className="thread-node"
-                  aria-pressed={picked === name}
+                  aria-pressed={picked === `${stage}-${name}`}
                   aria-label={`${name}, average score ${percent(score)}`}
                   style={{ left: x, top: y }}
                   onClick={() => {
-                    setPicked(picked === name ? null : name);
+                    const node = `${stage}-${name}`;
+                    setPicked(picked === node ? null : node);
                   }}
                 >
                   <span>{name}</span> <b>{percent(score)}</b>
