@@ -36,7 +36,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
 | `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each | interfaces, no implementation |
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default | stub |
-| `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | stub |
+| `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real, except `fan_out_workers` |

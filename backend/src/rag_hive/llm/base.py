@@ -86,4 +86,12 @@ def create_llm(settings: Settings) -> LLMProvider:
     Raises:
         UnknownComponentError: If no provider is registered under that name.
     """
-    raise NotImplementedError
+    # Ollama is the only provider `Settings` accepts (ADR-005), so its options are built here.
+    return llm_registry.create(
+        settings.llm_provider,
+        {
+            "model": settings.llm_model,
+            "base_url": settings.ollama_base_url,
+            "timeout_seconds": settings.llm_timeout_seconds,
+        },
+    )
