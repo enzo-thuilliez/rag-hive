@@ -204,6 +204,9 @@ data: <event JSON>
 A client that reconnects sends `Last-Event-ID: <seq>` and receives only later events. A
 non-integer `Last-Event-ID` returns 400, an unknown run 404.
 
+After `SSE_KEEPALIVE_SECONDS` without an event, the stream sends a comment, `: keepalive`, so
+that proxies don't close it. It has no `id`, and clients ignore it.
+
 ## Workflow for coding agents
 
 - **Never commit or push to `main`.** One issue → one branch (`<type>/<issue>-<short-slug>`,

@@ -1,7 +1,6 @@
 """Run endpoints: starting a run, its live event stream, its results and the workflow graph."""
 
 import asyncio
-from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -11,12 +10,13 @@ from pydantic import Field
 from rag_hive.agents.graph import build_run_graph
 from rag_hive.agents.state import WorkflowState
 from rag_hive.agents.topology import RunGraph
+from rag_hive.config import Settings, get_settings
 from rag_hive.core.wire import WireModel
 from rag_hive.evaluation.golden import QuestionType
 from rag_hive.evaluation.ranking import UnknownMetricError
 from rag_hive.events.bus import UnknownRunError
 from rag_hive.events.source import RunEventSource, get_event_source
-from rag_hive.events.sse import format_sse
+from rag_hive.events.sse import sse_frames
 from rag_hive.runs.documents import MissingFileError, UnknownDocumentError
 from rag_hive.runs.manager import RunManager, UnfinishedRunError, get_run_manager
 from rag_hive.runs.questions import QuestionDetail, UnknownQuestionError, question_detail
@@ -88,9 +88,11 @@ async def stream_run_events(
     run_id: str,
     after_seq: Annotated[int | None, Depends(parse_last_event_id)],
     source: Annotated[RunEventSource, Depends(get_event_source)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> StreamingResponse:
     """Stream the run's agent events as SSE, resuming after `Last-Event-ID` when sent.
 
+    A comment line is sent when nothing happens for a while, so proxies keep the stream open.
     The stream ends after the run's last event.
 
     Raises:
@@ -101,14 +103,9 @@ async def stream_run_events(
     except UnknownRunError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
 
-    async def frames() -> AsyncIterator[str]:
-        async for event in events:
-            if after_seq is not None and event.seq <= after_seq:
-                continue
-            yield format_sse(event)
-
+    fresh = (event async for event in events if after_seq is None or event.seq > after_seq)
     return StreamingResponse(
-        frames(),
+        sse_frames(fresh, settings.sse_keepalive_seconds),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

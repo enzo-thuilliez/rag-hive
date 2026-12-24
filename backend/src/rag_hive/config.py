@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     backend_reload: bool = False
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     log_level: LogLevel = "info"
+    sse_keepalive_seconds: float = Field(
+        default=15.0, gt=0, description="Longest silence on a run's event stream."
+    )
 
     llm_provider: LLMProviderName = "ollama"
     llm_model: str = "qwen3:8b"
