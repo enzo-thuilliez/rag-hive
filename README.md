@@ -117,7 +117,7 @@ with no text layer, into `data/corpus/derived/` (gitignored too).
 backend/     FastAPI app, LangGraph agents, pipeline components (Python, uv)
 frontend/    React dashboard (Vite, pnpm)
 docs/        architecture notes, generated data schemas
-data/        corpus manifest; local PDFs and results (gitignored)
+data/        corpus manifest, golden sets; local PDFs and results (gitignored)
 ```
 
 ## Development

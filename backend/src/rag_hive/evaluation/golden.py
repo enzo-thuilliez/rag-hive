@@ -7,9 +7,12 @@ scores every chunker (see `rag_hive.evaluation.span_matching`).
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, model_validator
+import yaml
+from pydantic import Field, ValidationError, model_validator
 
+from rag_hive.config import get_settings
 from rag_hive.core.data import DataModel
+from rag_hive.corpus.manifest import load_manifest
 
 type QuestionType = Literal[
     "factual", "table", "definition", "multi_hop", "procedural", "unanswerable"
@@ -61,14 +64,44 @@ def load_golden_set(path: Path) -> list[GoldenQuestion]:
     """Read and validate a golden set file.
 
     Args:
-        path: A YAML file holding a list of questions.
+        path: A YAML file holding a list of questions about one document, named
+            `<document_id>.yaml`.
 
     Returns:
         The questions in file order.
 
     Raises:
         FileNotFoundError: If `path` does not exist.
-        pydantic.ValidationError: If a question does not match `GoldenQuestion`.
-        ValueError: If two questions share an `id`.
+        yaml.YAMLError: If the file is not valid YAML.
+        pydantic.ValidationError: If a question does not match `GoldenQuestion`. A note on the
+            exception names the file and the question.
+        ValueError: If the file is not a non-empty list, two questions share an `id`, or a
+            question's `document_id` is not in the corpus manifest or not the file's name.
     """
-    raise NotImplementedError
+    with path.open(encoding="utf-8") as file:
+        raw: object = yaml.safe_load(file)
+    if not isinstance(raw, list) or not raw:
+        msg = f"{path}: expected a non-empty list of questions"
+        raise ValueError(msg)
+
+    known = {entry.id for entry in load_manifest(get_settings().corpus_manifest_path)}
+    questions: dict[str, GoldenQuestion] = {}
+    for position, item in enumerate(raw, start=1):
+        try:
+            question = GoldenQuestion.model_validate(item)
+        except ValidationError as error:
+            label = item.get("id") if isinstance(item, dict) else None
+            error.add_note(f"in {path}, question {label or f'number {position}'}")
+            raise
+        where = f"{path}: question {question.id!r}"
+        if question.id in questions:
+            msg = f"{where} appears twice"
+            raise ValueError(msg)
+        if question.document_id not in known:
+            msg = f"{where} is about {question.document_id!r}, which is not in the corpus manifest"
+            raise ValueError(msg)
+        if question.document_id != path.stem:
+            msg = f"{where} is about {question.document_id!r}, so it belongs in another file"
+            raise ValueError(msg)
+        questions[question.id] = question
+    return list(questions.values())
