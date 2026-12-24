@@ -128,6 +128,7 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
 | POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
+| GET | `/api/runs/{run_id}/results?metric=&questionType=` | The finished run's ranking on a metric, with one score per question |
 | GET | `/api/runs/{run_id}/events` | SSE stream of `AgentEvent` ([AGENTS.md](../AGENTS.md#sse-transport)) |
 | GET | `/api/runs/{run_id}/graph` | `RunGraph` (static topology for now) |
 | GET | `/api/docs`, `/api/openapi.json` | Swagger UI and the OpenAPI schema |

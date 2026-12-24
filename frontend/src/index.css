@@ -812,6 +812,15 @@ main a:not([class]) {
   background: var(--ink);
   color: #fff;
 }
+.summary {
+  padding: clamp(28px, 4vw, 64px) var(--gutter) 0;
+}
+.summary p {
+  max-width: 44rem;
+  margin-top: 12px;
+  font-size: 1.1rem;
+  white-space: pre-line;
+}
 .threads-section,
 .ranking {
   padding: clamp(28px, 4vw, 64px) var(--gutter);
@@ -906,6 +915,8 @@ main a:not([class]) {
 }
 .ranking {
   background: #fff;
+}
+.threads-section + .ranking {
   padding-top: 0;
 }
 .ranking-head {
@@ -1075,6 +1086,9 @@ main a:not([class]) {
   }
   .thread-node {
     display: grid;
+    width: max-content;
+    max-width: 22vw;
+    white-space: normal;
     padding: 2px 5px;
     font-size: 13px;
     line-height: 1.2;

@@ -60,7 +60,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
 }
 
 /** GET `API_PREFIX + path` and return the parsed JSON body. */
-function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
+export function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
   return requestJson(path, signal ? { signal } : {});
 }
 

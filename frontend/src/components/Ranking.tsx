@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { DemoQuestion } from "../demo/demoRun";
 import { pipelineLabel } from "../lib/grid";
 import type { RankedOutcome } from "../lib/ranking";
 
@@ -17,33 +16,38 @@ const ORDER_KEYS = Object.keys(ORDERS) as readonly Order[];
 
 function inOrder(ranking: readonly RankedOutcome[], order: Order): readonly RankedOutcome[] {
   if (order === "score") return ranking;
-  const cost = ({ outcome }: RankedOutcome) =>
-    outcome.error !== null ? Infinity : order === "index" ? outcome.indexSeconds : outcome.queryMs;
+  const cost = ({ error, indexSeconds, queryMs }: RankedOutcome) =>
+    error !== null ? Infinity : order === "index" ? indexSeconds : queryMs;
   return [...ranking].sort((a, b) => cost(a) - cost(b));
+}
+
+/** One decimal under 10, none above: 0.4, 7.2, 58. */
+function amount(value: number): string {
+  return value.toLocaleString("en", { maximumFractionDigits: value < 10 ? 1 : 0 });
 }
 
 const TICK = 10;
 
 interface MissMapProps {
-  ranks: readonly (number | null)[];
+  values: readonly number[];
   /** Whether each question counts under the current filter. */
   counted: readonly boolean[];
   hovered: number | null;
   onHover: (question: number | null) => void;
 }
 
-/** One tick per question: tall when its passage came first, short in the top 5, flat when missed. */
-function MissMap({ ranks, counted, hovered, onHover }: MissMapProps) {
+/** One tick per question: tall for a full score, short for a partial one, flat when missed. */
+function MissMap({ values, counted, hovered, onHover }: MissMapProps) {
   return (
     <svg
       className="misses"
-      viewBox={`0 0 ${String(ranks.length * TICK)} 24`}
+      viewBox={`0 0 ${String(values.length * TICK)} 24`}
       preserveAspectRatio="none"
       aria-hidden="true"
       onPointerMove={(event) => {
         const box = event.currentTarget.getBoundingClientRect();
         const share = (event.clientX - box.left) / box.width;
-        onHover(Math.min(ranks.length - 1, Math.max(0, Math.floor(share * ranks.length))));
+        onHover(Math.min(values.length - 1, Math.max(0, Math.floor(share * values.length))));
       }}
       onPointerLeave={() => {
         onHover(null);
@@ -52,8 +56,8 @@ function MissMap({ ranks, counted, hovered, onHover }: MissMapProps) {
       {hovered !== null && (
         <rect className="misses-hover" x={hovered * TICK} width={TICK} height={24} />
       )}
-      {ranks.map((rank, index) => {
-        const level = rank === 1 ? "first" : rank !== null && rank <= 5 ? "found" : "missed";
+      {values.map((value, index) => {
+        const level = value === 1 ? "first" : value > 0 ? "found" : "missed";
         const height = { first: 22, found: 13, missed: 3 }[level];
         return (
           <rect
@@ -73,9 +77,16 @@ function MissMap({ ranks, counted, hovered, onHover }: MissMapProps) {
 
 const STANDING_TEXT = { leader: "Leader", tied: "Tied", behind: "", failed: "Failed" } as const;
 
+/** A question as named in the ranking. */
+export interface RankingQuestion {
+  id: string;
+  /** The question itself, when there is one to show. */
+  text?: string;
+}
+
 interface RankingProps {
   ranking: readonly RankedOutcome[];
-  questions: readonly DemoQuestion[];
+  questions: readonly RankingQuestion[];
   counted: readonly boolean[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
@@ -90,11 +101,8 @@ export function Ranking({ ranking, questions, counted, selectedId, onSelect }: R
   const rows = expanded ? ordered : ordered.slice(0, FIRST_ROWS);
 
   const question = hovered === null ? undefined : questions[hovered];
-  const running = ranking.filter(({ outcome }) => outcome.error === null);
-  const missedBy = running.filter(({ outcome }) => {
-    const rank = hovered === null ? null : (outcome.ranks[hovered] ?? null);
-    return rank === null || rank > 5;
-  }).length;
+  const running = ranking.filter(({ error }) => error === null);
+  const missedBy = running.filter(({ values }) => !values[hovered ?? 0]).length;
 
   return (
     <section className="ranking">
@@ -120,19 +128,20 @@ export function Ranking({ ranking, questions, counted, selectedId, onSelect }: R
       <p className="ranking-legend">
         {question ? (
           <>
-            Question {question.id}: missed by {missedBy} of {running.length} pipelines
+            {question.text ?? `Question ${question.id}`} Missed by {missedBy} of {running.length}{" "}
+            pipelines.
           </>
         ) : (
           <>
-            One tick per question: <i className="miss-key miss-first" /> passage ranked first{" "}
-            <i className="miss-key miss-found" /> in the top 5{" "}
-            <i className="miss-key miss-missed" /> missed
+            One tick per question: <i className="miss-key miss-first" /> full score{" "}
+            <i className="miss-key miss-found" /> partial <i className="miss-key miss-missed" />{" "}
+            missed
           </>
         )}
       </p>
       <ol>
-        {rows.map(({ outcome, score, standing }) => {
-          const { pipeline, ranks, error, indexSeconds, queryMs } = outcome;
+        {rows.map((row) => {
+          const { pipeline, score, standing, values, error, indexSeconds, queryMs } = row;
           const selected = selectedId === pipeline.id;
           return (
             <li key={pipeline.id} className={`row row-${standing}`}>
@@ -156,10 +165,15 @@ export function Ranking({ ranking, questions, counted, selectedId, onSelect }: R
                     </span>
                     {(score * 100).toFixed(0)}%
                   </span>
-                  <MissMap ranks={ranks} counted={counted} hovered={hovered} onHover={setHovered} />
+                  <MissMap
+                    values={values}
+                    counted={counted}
+                    hovered={hovered}
+                    onHover={setHovered}
+                  />
                   <span className="row-cost">
-                    <span>{indexSeconds} s to index</span>
-                    <span>{queryMs} ms per question</span>
+                    <span>{amount(indexSeconds)} s to index</span>
+                    <span>{amount(queryMs)} ms per question</span>
                   </span>
                 </>
               )}

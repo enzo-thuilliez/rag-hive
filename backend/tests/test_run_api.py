@@ -89,6 +89,40 @@ def test_an_uploaded_pdf_runs_to_the_final_event(
     assert events[-1]["data"]["bestConfigId"] == "cfg-1"  # type: ignore[index]
 
 
+def test_a_finished_run_can_be_ranked_on_any_metric(
+    client: TestClient, settings: Settings, pdf: bytes
+) -> None:
+    use(client, settings, *REPLIES)
+    run_id = next(run_events(client, upload(client, pdf)))["runId"]
+    url = f"/api/runs/{run_id}/results"
+
+    results = client.get(url).json()
+
+    assert (results["questionSource"], results["summary"]) == ("generated", "Use bm25.")
+    assert results["metric"] == results["metrics"][0] == "recall@2000 tokens"
+    assert [question["text"] for question in results["questions"]] == ["What is word3a?"]
+    best, failed = results["ranking"]
+    assert best["pipeline"]["embedder"] is None
+    assert (best["score"], best["values"], best["error"]) == (1, [1], None)
+    assert (failed["score"], failed["values"]) == (None, [])
+    assert failed["error"]
+    assert client.get(url, params={"metric": "mrr"}).json()["metric"] == "mrr"
+    other_type = client.get(url, params={"questionType": "table"}).json()
+    assert other_type["questions"] == []
+    assert client.get(url, params={"metric": "nope"}).status_code == 422
+
+
+def test_runs_without_results_say_why(client: TestClient, settings: Settings, pdf: bytes) -> None:
+    use(client, settings, RuntimeError("Ollama is not running"))
+    run_id = next(run_events(client, upload(client, pdf)))["runId"]
+
+    failed = client.get(f"/api/runs/{run_id}/results")
+
+    assert failed.status_code == 409
+    assert failed.json()["detail"] == "the run failed: Ollama is not running"
+    assert client.get("/api/runs/nope/results").status_code == 404
+
+
 def test_a_failing_agent_ends_the_run_with_its_reason(
     client: TestClient, settings: Settings, pdf: bytes
 ) -> None:

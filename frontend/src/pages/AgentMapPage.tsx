@@ -137,6 +137,14 @@ function BackendRun({ runId }: { runId: string }) {
       controls={
         <p className="stream-status" role="status">
           {STATUS_TEXT[status]}
+          {status === "ended" && events.at(-1)?.type === "result" && (
+            <Link
+              className="player-button player-next"
+              to={`/runs/${encodeURIComponent(runId)}/results`}
+            >
+              See results
+            </Link>
+          )}
           {["empty", "offline", "unknown"].includes(status) && (
             <Link to={`/runs/${DEMO_RUN_ID}/map`}>Watch the simulated run</Link>
           )}

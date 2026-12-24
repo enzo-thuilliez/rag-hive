@@ -1,7 +1,8 @@
 """Ranks scores on one metric, and tells which differences the questions can support."""
 
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from statistics import fmean
 
 from rag_hive.evaluation.metrics.retrieval import QuestionScores, RetrievalScores
@@ -74,3 +75,43 @@ def is_tied(best: Sequence[float], other: Sequence[float]) -> bool:
     )
     margin = _RESAMPLES // 40
     return means[margin] <= 0 <= means[-margin - 1]
+
+
+@dataclass(frozen=True, slots=True)
+class Standing:
+    """One config's place in a ranking.
+
+    Attributes:
+        config_id: The config.
+        rank: 1 for the best.
+        score: Mean of its values, None if it has none.
+        tied_with_best: The questions asked cannot separate it from the first one.
+    """
+
+    config_id: str
+    rank: int
+    score: float | None
+    tied_with_best: bool
+
+
+def rank_configs(values: Mapping[str, Sequence[float]]) -> list[Standing]:
+    """Rank configs by the mean of their values, best first.
+
+    Args:
+        values: Scores by config id, one per question, for the same questions in the same order.
+            Configs without any come last, in the order given.
+    """
+    scored = {config_id: scores for config_id, scores in values.items() if scores}
+    ordered = sorted(scored, key=lambda config_id: -fmean(scored[config_id]))
+    unscored = [config_id for config_id in values if config_id not in scored]
+    return [
+        Standing(
+            config_id=config_id,
+            rank=rank,
+            score=fmean(scored[config_id]) if config_id in scored else None,
+            tied_with_best=rank > 1
+            and config_id in scored
+            and is_tied(scored[ordered[0]], scored[config_id]),
+        )
+        for rank, config_id in enumerate([*ordered, *unscored], start=1)
+    ]

@@ -1,15 +1,43 @@
-/** Ranks simulated outcomes and groups the pipelines the questions can't tell apart. */
+/** Rows of the results page, from the backend's ranking or from simulated outcomes. */
+import type { PipelineResult } from "../api/results";
 import type { DemoOutcome, DemoQuestion, QuestionKind } from "../demo/demoRun";
-import { STAGES, type Stage } from "./grid";
+import { NO_EMBEDDER, STAGES, type Pipeline, type Stage } from "./grid";
 import { isClearlyBetter, mean, questionScore, type Metric } from "./scoring";
 
-/** One pipeline in the ranking. */
+/** One pipeline in the ranking, simulated or real. */
 export interface RankedOutcome {
-  outcome: DemoOutcome;
+  pipeline: Pipeline;
   /** Mean score over the questions in play; null when the pipeline failed. */
   score: number | null;
   /** `leader` has the best score, `tied` can't be told apart from it. */
   standing: "leader" | "tied" | "behind" | "failed";
+  /** Score of each question, between 0 and 1. Empty when the pipeline failed. */
+  values: readonly number[];
+  /** Seconds from the PDF to a searchable index. */
+  indexSeconds: number;
+  /** Milliseconds to retrieve for one question. */
+  queryMs: number;
+  error: string | null;
+}
+
+/** Turn the backend's ranking, already sorted and with its ties, into rows. */
+export function rankResults(ranking: readonly PipelineResult[]): RankedOutcome[] {
+  return ranking.map((result, index) => ({
+    pipeline: { ...result.pipeline, embedder: result.pipeline.embedder ?? NO_EMBEDDER },
+    score: result.score,
+    standing:
+      result.score === null
+        ? "failed"
+        : index === 0
+          ? "leader"
+          : result.tiedWithBest
+            ? "tied"
+            : "behind",
+    values: result.values,
+    indexSeconds: result.indexSeconds,
+    queryMs: result.queryMs,
+    error: result.score === null ? (result.error ?? "No question to score it on") : null,
+  }));
 }
 
 /** Rank outcomes on `metric`, best first and failures last, over one kind of question or all. */
@@ -20,19 +48,27 @@ export function rankOutcomes(
   kind: QuestionKind | "all",
 ): RankedOutcome[] {
   const scored = outcomes.map((outcome) => {
-    const perQuestion = outcome.ranks
-      .filter((_, index) => kind === "all" || questions[index]?.kind === kind)
-      .map((rank) => questionScore(rank, metric));
-    return { outcome, perQuestion, score: outcome.error === null ? mean(perQuestion) : null };
+    const values = outcome.ranks.map((rank) => questionScore(rank, metric));
+    const perQuestion = values.filter(
+      (_, index) => kind === "all" || questions[index]?.kind === kind,
+    );
+    return {
+      outcome,
+      values,
+      perQuestion,
+      score: outcome.error === null ? mean(perQuestion) : null,
+    };
   });
   scored.sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
   const best = scored[0];
   return scored.map((entry) => {
-    const { outcome, score, perQuestion } = entry;
-    if (score === null) return { outcome, score, standing: "failed" };
-    if (entry === best) return { outcome, score, standing: "leader" };
+    const { score, perQuestion, values } = entry;
+    const { pipeline, indexSeconds, queryMs, error } = entry.outcome;
+    const row = { pipeline, score, values, indexSeconds, queryMs, error };
+    if (score === null) return { ...row, standing: "failed" };
+    if (entry === best) return { ...row, standing: "leader" };
     const behind = best !== undefined && isClearlyBetter(best.perQuestion, perQuestion);
-    return { outcome, score, standing: behind ? "behind" : "tied" };
+    return { ...row, standing: behind ? "behind" : "tied" };
   });
 }
 
@@ -46,9 +82,9 @@ export interface ComponentMean {
 export function componentMeans(ranking: readonly RankedOutcome[]): Record<Stage, ComponentMean[]> {
   const forStage = (stage: Stage): ComponentMean[] => {
     const scores = new Map<string, number[]>();
-    for (const { outcome, score } of ranking) {
+    for (const { pipeline, score } of ranking) {
       if (score === null) continue;
-      const name = outcome.pipeline[stage];
+      const name = pipeline[stage];
       scores.set(name, [...(scores.get(name) ?? []), score]);
     }
     return [...scores]

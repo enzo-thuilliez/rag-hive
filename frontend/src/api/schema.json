@@ -738,6 +738,226 @@
     "title": "RunGraph",
     "type": "object"
   },
+  "RunResults": {
+    "$defs": {
+      "PipelineResult": {
+        "additionalProperties": false,
+        "description": "One pipeline's place in the ranking.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, None if it ran.",
+            "title": "Error"
+          },
+          "indexSeconds": {
+            "description": "From the PDF to a searchable index.",
+            "title": "Indexseconds",
+            "type": "number"
+          },
+          "pipeline": {
+            "$ref": "#/$defs/ResultPipeline"
+          },
+          "queryMs": {
+            "description": "Mean time to search for one question.",
+            "title": "Queryms",
+            "type": "number"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean of `values`. None if it could not be scored.",
+            "title": "Score"
+          },
+          "tiedWithBest": {
+            "description": "The questions asked cannot separate it from the first pipeline.",
+            "title": "Tiedwithbest",
+            "type": "boolean"
+          },
+          "values": {
+            "description": "The metric for each of `RunResults.questions`.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pipeline",
+          "score",
+          "values",
+          "tiedWithBest",
+          "error",
+          "indexSeconds",
+          "queryMs"
+        ],
+        "title": "PipelineResult",
+        "type": "object"
+      },
+      "QuestionSource": {
+        "enum": [
+          "golden",
+          "generated",
+          "mixed"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ResultPipeline": {
+        "additionalProperties": false,
+        "description": "The components of a pipeline.",
+        "properties": {
+          "chunker": {
+            "title": "Chunker",
+            "type": "string"
+          },
+          "embedder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedder"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "parser": {
+            "title": "Parser",
+            "type": "string"
+          },
+          "retriever": {
+            "title": "Retriever",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parser",
+          "chunker",
+          "embedder",
+          "retriever"
+        ],
+        "title": "ResultPipeline",
+        "type": "object"
+      },
+      "ResultQuestion": {
+        "additionalProperties": false,
+        "description": "A question the pipelines were scored on.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/$defs/QuestionType"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "type"
+        ],
+        "title": "ResultQuestion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs/{run_id}/results`.",
+    "properties": {
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "metric": {
+        "description": "What `ranking` sorts on, one of `metrics`.",
+        "title": "Metric",
+        "type": "string"
+      },
+      "metrics": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Metrics",
+        "type": "array"
+      },
+      "questionSource": {
+        "$ref": "#/$defs/QuestionSource",
+        "description": "`golden`: reviewed by a person. `generated`: written by the LLM."
+      },
+      "questionTypes": {
+        "description": "Those with a question to score.",
+        "items": {
+          "$ref": "#/$defs/QuestionType"
+        },
+        "title": "Questiontypes",
+        "type": "array"
+      },
+      "questions": {
+        "items": {
+          "$ref": "#/$defs/ResultQuestion"
+        },
+        "title": "Questions",
+        "type": "array"
+      },
+      "ranking": {
+        "description": "Best first; pipelines without score last.",
+        "items": {
+          "$ref": "#/$defs/PipelineResult"
+        },
+        "title": "Ranking",
+        "type": "array"
+      },
+      "summary": {
+        "description": "The Reporter's text.",
+        "title": "Summary",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId",
+      "questionSource",
+      "summary",
+      "metric",
+      "metrics",
+      "questionTypes",
+      "questions",
+      "ranking"
+    ],
+    "title": "RunResults",
+    "type": "object"
+  },
   "StartRunRequest": {
     "additionalProperties": false,
     "description": "Body of `POST /api/runs`.",

@@ -97,7 +97,10 @@ it("follows a run from its plan to its last event", async () => {
   );
 
   source.send("result", "reporter", { summary: "Best: 1", data: {} });
-  expect(screen.getByRole("status").textContent).toBe("Run finished");
+  expect(screen.getByRole("status").textContent).toContain("Run finished");
+  expect(screen.getByRole("link", { name: "See results" }).getAttribute("href")).toBe(
+    "/runs/r1/results",
+  );
   expect(source.readyState).toBe(2);
 });
 
@@ -133,6 +136,7 @@ it("says which agent stopped the run, and why", () => {
 
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The run stopped");
   expect(screen.getByRole("alert").textContent).toBe("Planner: Ollama is not running");
+  expect(screen.queryByRole("link", { name: "See results" })).toBeNull();
 });
 
 it("says when the connection drops and comes back", () => {

@@ -13,7 +13,7 @@ from rag_hive.agents.planner import Plan
 from rag_hive.agents.profiler import DocumentProfile
 from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.core.data import DataModel
-from rag_hive.evaluation.ranking import is_tied, metric_names, question_values
+from rag_hive.evaluation.ranking import metric_names, question_values, rank_configs
 from rag_hive.events.schema import AgentName
 from rag_hive.llm import LLMMessage
 
@@ -106,23 +106,20 @@ def _rank(inp: ReporterInput) -> tuple[str, list[RankedConfig]]:
     metric = next(
         (metric_names(item.retrieval)[0] for item in by_id.values() if item.retrieval), _NO_METRIC
     )
-    scored: list[tuple[PipelineConfig, ConfigScores, list[float]]] = []
-    unscored: list[tuple[PipelineConfig, ConfigScores, list[float]]] = []
-    for config in inp.plan.configs:
-        scores = by_id.get(config.id) or ConfigScores(config_id=config.id, error="never ran")
-        if scores.retrieval is None:
-            unscored.append((config, scores, []))
-        else:
-            scored.append((config, scores, question_values(scores.retrieval, metric)))
-    scored.sort(key=lambda entry: -fmean(entry[2]))
+    configs = {config.id: config for config in inp.plan.configs}
+    values: dict[str, list[float]] = {}
+    for config_id in configs:
+        by_id.setdefault(config_id, ConfigScores(config_id=config_id, error="never ran"))
+        retrieval = by_id[config_id].retrieval
+        values[config_id] = question_values(retrieval, metric) if retrieval else []
     return metric, [
         RankedConfig(
-            rank=rank,
-            config=config,
-            scores=scores,
-            tied_with_best=rank > 1 and bool(values) and is_tied(scored[0][2], values),
+            rank=standing.rank,
+            config=configs[standing.config_id],
+            scores=by_id[standing.config_id],
+            tied_with_best=standing.tied_with_best,
         )
-        for rank, (config, scores, values) in enumerate([*scored, *unscored], start=1)
+        for standing in rank_configs(values)
     ]
 
 
