@@ -202,7 +202,7 @@ data: <event JSON>
 ```
 
 A client that reconnects sends `Last-Event-ID: <seq>` and receives only later events. A
-non-integer `Last-Event-ID` returns 400.
+non-integer `Last-Event-ID` returns 400, an unknown run 404.
 
 ## Workflow for coding agents
 

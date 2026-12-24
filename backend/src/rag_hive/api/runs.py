@@ -8,6 +8,7 @@ from fastapi.responses import StreamingResponse
 
 from rag_hive.agents.graph import build_run_graph
 from rag_hive.agents.topology import RunGraph
+from rag_hive.events.bus import UnknownRunError
 from rag_hive.events.source import RunEventSource, get_event_source
 from rag_hive.events.sse import format_sse
 
@@ -39,17 +40,30 @@ def parse_last_event_id(
 @router.get(
     "/{run_id}/events",
     response_class=StreamingResponse,
-    responses={200: {"content": {"text/event-stream": {}}}},
+    responses={
+        200: {"content": {"text/event-stream": {}}},
+        404: {"description": "No such run"},
+    },
 )
 async def stream_run_events(
     run_id: str,
     after_seq: Annotated[int | None, Depends(parse_last_event_id)],
     source: Annotated[RunEventSource, Depends(get_event_source)],
 ) -> StreamingResponse:
-    """Stream the run's agent events as SSE, resuming after `Last-Event-ID` when sent."""
+    """Stream the run's agent events as SSE, resuming after `Last-Event-ID` when sent.
+
+    The stream ends after the run's last event.
+
+    Raises:
+        HTTPException: 404 if there is no such run.
+    """
+    try:
+        events = source.stream(run_id, after_seq)
+    except UnknownRunError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
 
     async def frames() -> AsyncIterator[str]:
-        async for event in source.stream(run_id, after_seq):
+        async for event in events:
             if after_seq is not None and event.seq <= after_seq:
                 continue
             yield format_sse(event)

@@ -41,7 +41,8 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real, except `fan_out_workers` |
 | `agents/topology.py` | `RunGraph` wire types | real |
-| `events/` | `AgentEvent` schema, SSE framing, `RunEventSource` | real (empty source) |
+| `events/` | `AgentEvent` schema, SSE framing, `RunEventBus` (in memory) | real |
+| `agents/context.py` | `AgentContext` (LLM and event publisher), `AgentEmitter` | real |
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
@@ -125,9 +126,10 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 
 ## Event stream
 
-The endpoint reads from a `RunEventSource` (a FastAPI dependency). The default
-`EmptyEventSource` yields nothing, so the stream closes immediately. The agents step replaces it with
-an event bus the agents publish to, which must replay events after a given `seq`. See
+The endpoint reads from a `RunEventSource` (a FastAPI dependency): `RunEventBus`, the in-memory
+bus agents publish to. It numbers events per run, replays those after a given `seq`, and ends the
+stream once the run is closed. An unknown run returns 404. Events are lost when the backend stops.
+See
 [ADR-002](../DECISIONS.md#adr-002-sse-with-seq-ids-for-the-event-stream).
 
 ## Pipeline components
