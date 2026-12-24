@@ -283,3 +283,31 @@ ones, supersede them instead.
   changes, older results may become unreadable: the API then answers 409 and asks to run again.
   Nothing deletes old runs. Results hold every retrieved passage, so they contain text from the
   document and stay on the machine.
+
+## ADR-014: A table is matched by its numbers, in any order
+
+- **Status:** accepted (2026-12-24). Extends the matching rule of ADR-010.
+- **Context:** ADR-010 needs the words of a passage in the same order. Parsers read a scanned
+  table by rows or by columns, so on the tables of the 1920 Federal Reserve report a passage
+  taken from one parser was found in the other's text in 0% of cases. A question on such a
+  table would reward the parser its passage was copied from, not the pipeline that found it.
+- **Decision:** A passage is a table when a quarter of its tokens are precise numbers, with at
+  least 4 distinct ones. It is then also covered when the chunks hold 80% of those numbers
+  (or `min_coverage` if higher), in any order. A chunk contributes when it holds at least 4. A
+  precise number has 3 significant digits or more and is not a year. The page tolerance and
+  the way chunks add up do not change, and the rule of ADR-010 still applies to every passage.
+- **Consequences:** Measured on 300 passages of 25 words per document, chunks of 150 words, pypdf
+  against pdfplumber:
+
+  | Tables of | Found before | Found after | False matches before | After |
+  | --- | --- | --- | --- | --- |
+  | 1920 Federal Reserve report (scan) | 0% | 90% | 0.3% | 0.3% |
+  | ECB bulletin | 98% | 100% | 0.7% | 0.7% |
+
+  False matches are counted on up to 10 nearby chunks that do not contain the passage. Text
+  passages are matched as before. Tables of small or round numbers, or of words, still need the
+  same reading order.
+- **Rejected:** *Every word in any order*: common words add up to a passage, which ADR-010 fixed.
+  *70% of the numbers*: finds 96% on the scan, but tables of similar rates start to match by
+  accident. *Rebuilding rows from cell positions*: scans often have none. *Marking tables in the
+  golden set*: the numbers already tell, and questions written by the LLM would need it too.
