@@ -85,7 +85,12 @@ export function selectionToSearch(selection: GridSelection): string {
   return parts.length > 0 ? `?${parts.join("&")}` : "";
 }
 
+/** Stands for the embedder of a pipeline that has none, such as BM25 alone. */
+export const NO_EMBEDDER = "none";
+
 /** The pipeline as one readable line. */
 export function pipelineLabel(pipeline: Record<Stage, string>): string {
-  return STAGES.map((stage) => pipeline[stage]).join(" → ");
+  return STAGES.map((stage) => pipeline[stage])
+    .filter((name) => name !== NO_EMBEDDER)
+    .join(" → ");
 }

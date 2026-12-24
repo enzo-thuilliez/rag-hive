@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { AgentEvent } from "../api/events";
 import type { GraphNode, RunGraph } from "../api/graph";
 import { useWidth } from "../hooks/useWidth";
-import { STAGES } from "../lib/grid";
+import { pipelineLabel, STAGES } from "../lib/grid";
 import { hexLayout } from "../lib/hexLayout";
 import { agentIdOf, foldEvents, pipelineOf, type RunState } from "../lib/runState";
 import { HexButton } from "./HexButton";
@@ -87,7 +87,7 @@ function Workers({ state, selected, onSelect }: Omit<AgentColumnProps, "nodes">)
         const worker = state.workers[index];
         if (!worker) return null;
         const pipeline = pipelineOf(state, worker.id);
-        const name = pipeline ? STAGES.map((stage) => pipeline[stage]).join(", ") : "";
+        const name = pipeline ? pipelineLabel(pipeline) : "";
         return (
           <HexButton
             key={worker.id}
