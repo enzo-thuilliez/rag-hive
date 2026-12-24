@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEMO_GRAPH } from "../demo/demoRun";
@@ -99,6 +99,40 @@ it("follows a run from its plan to its last event", async () => {
   source.send("result", "reporter", { summary: "Best: 1", data: {} });
   expect(screen.getByRole("status").textContent).toBe("Run finished");
   expect(source.readyState).toBe(2);
+});
+
+it("shows the progress of a working agent", () => {
+  const source = FakeSource.last;
+  source.send("agent_started", "profiler", { task: "Read" });
+  source.send("progress", "profiler", { message: "Looking for tables", fraction: 0.6 });
+
+  fireEvent.click(screen.getByRole("button", { name: /^Profiler: Working. Looking for tables/ }));
+
+  expect(screen.getByRole<HTMLProgressElement>("progressbar").value).toBe(0.6);
+  source.send("result", "profiler", { summary: "3 pages", data: {} });
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});
+
+it("groups failed workers by reason and leads to each one", () => {
+  const source = FakeSource.last;
+  source.send("result", "planner", { summary: "2 pipelines", data: PLAN });
+  for (const agentInstanceId of ["worker-1", "worker-2"])
+    source.send("error", "worker", { agentInstanceId, message: "no space", recoverable: true });
+
+  expect(screen.getByRole("region", { name: "Failures" }).textContent).toContain(
+    "2 failed: no space",
+  );
+  fireEvent.click(screen.getByText("pypdf → fixed → bm25"));
+  expect(screen.getByRole("heading", { name: "worker-1" })).toBeTruthy();
+  expect(screen.getByText("Failed. no space")).toBeTruthy();
+});
+
+it("says which agent stopped the run, and why", () => {
+  const source = FakeSource.last;
+  source.send("error", "planner", { message: "Ollama is not running", recoverable: false });
+
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The run stopped");
+  expect(screen.getByRole("alert").textContent).toBe("Planner: Ollama is not running");
 });
 
 it("says when the connection drops and comes back", () => {

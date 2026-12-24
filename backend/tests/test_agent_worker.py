@@ -10,7 +10,7 @@ from rag_hive.agents.state import WorkflowState
 from rag_hive.agents.worker import WorkerInput, run_worker
 from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.evaluation.golden import ExpectedPassage, GoldenQuestion
-from rag_hive.events.schema import ErrorEvent
+from rag_hive.events.schema import ErrorEvent, ProgressEvent
 from tests.documents import text_at, write_pdf
 from tests.fakes import RUN_ID, fake_context, published, types
 
@@ -58,8 +58,15 @@ async def test_runs_the_pipeline_and_reports_it(pdf: Path) -> None:
     assert output.config_id == "cfg-1"
     assert "0.35" in output.retrievals[0].hits[0].chunk.text
     events = await published(bus)
-    expected = ["agent_started", "tool_call", "tool_call", "tool_call", "handoff", "result"]
-    assert types(events) == expected
+    assert types(events) == [
+        "agent_started",
+        *["tool_call"] * 3,
+        *["progress"] * 4,
+        "handoff",
+        "result",
+    ]
+    steps = [event.message for event in events if isinstance(event, ProgressEvent)]
+    assert steps == ["Parsing", "Chunking", "Indexing", "Searching"]
     assert {event.agent_instance_id for event in events} == {"worker-1"}
     assert {event.parent_instance_id for event in events} == {"qa_generator"}
 

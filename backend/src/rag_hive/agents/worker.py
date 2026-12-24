@@ -78,7 +78,11 @@ async def run_worker(inp: WorkerInput, context: AgentContext) -> WorkerOutput:
                 if tool is not None:
                     emit.tool_call(tool, options)
             run = await context.runner(inp.pdf_path, inp.pages).run(
-                config, inp.questions, top_k=inp.top_k, min_tokens=inp.min_tokens
+                config,
+                inp.questions,
+                top_k=inp.top_k,
+                min_tokens=inp.min_tokens,
+                on_progress=emit.progress,
             )
             output = WorkerOutput(config_id=config.id, worker_id=inp.worker_id, **dict(run))
             emit.handoff(AgentName.JUDGE, "Every question was searched")

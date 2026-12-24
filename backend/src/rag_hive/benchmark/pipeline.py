@@ -28,6 +28,10 @@ class _Timed[T]:
     seconds: float
 
 
+def _ignore(_message: str, _fraction: float) -> None:
+    """Tell nobody about the progress."""
+
+
 class PipelineRunner:
     """Runs configs on one document and keeps each stage's output for the next configs.
 
@@ -55,6 +59,7 @@ class PipelineRunner:
         *,
         top_k: int,
         min_tokens: int,
+        on_progress: Callable[[str, float], None] | None = None,
     ) -> PipelineRun:
         """Run one config and retrieve chunks for every question.
 
@@ -64,6 +69,9 @@ class PipelineRunner:
             top_k: Fewest chunks to retrieve per question.
             min_tokens: Fewest normalized tokens to retrieve per question. Fewer chunks or tokens
                 come back only when the document has no more.
+            on_progress: Called before each stage with what starts and the share already done,
+                from 0 to 1. The shares are rough: how long a stage takes depends on the
+                components.
 
         Raises:
             ValueError: If the retriever needs an embedder and the config has none.
@@ -72,12 +80,19 @@ class PipelineRunner:
         if retriever.uses_embeddings and config.embedder is None:
             msg = f"{config.id}: the {config.retriever} retriever needs an embedder"
             raise ValueError(msg)
+        tell = on_progress or _ignore
+        tell("Parsing", 0.05)
         document = await self._parse(config)
+        tell("Chunking", 0.4)
         chunks = await self._chunk(config)
+        if retriever.uses_embeddings:
+            tell("Embedding", 0.45)
         vectors = await self._embed(config) if retriever.uses_embeddings else None
+        tell("Indexing", 0.7)
         start = perf_counter()
         await retriever.index(chunks.value, vectors.value if vectors else None)
         indexing = perf_counter() - start
+        tell("Searching", 0.8)
         return PipelineRun(
             retrievals=[
                 await self._retrieve(config, retriever, question, top_k, min_tokens)
