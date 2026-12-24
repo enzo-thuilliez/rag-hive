@@ -1,5 +1,6 @@
 /** Typed HTTP client for the RAG Hive backend. */
 import { config } from "../config";
+import type { RunGraph } from "./graph";
 
 /** Prefix of every backend route (`API_PREFIX` in `backend/src/rag_hive/api/__init__.py`). */
 export const API_PREFIX = "/api";
@@ -51,5 +52,20 @@ export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   const body = await getJson("/health", signal);
   if (!isHealthResponse(body))
     throw new ApiError(`GET ${API_PREFIX}/health returned an unexpected body`);
+  return body;
+}
+
+/** Narrow an unknown JSON body to a `RunGraph`. Checks the envelope, not every node. */
+export function isRunGraph(value: unknown): value is RunGraph {
+  if (typeof value !== "object" || value === null) return false;
+  const body = value as Record<string, unknown>;
+  return typeof body.runId === "string" && Array.isArray(body.nodes) && Array.isArray(body.edges);
+}
+
+/** Fetch the workflow graph of a run. Rejects with `ApiError` when it can't. */
+export async function getRunGraph(runId: string, signal?: AbortSignal): Promise<RunGraph> {
+  const path = `/runs/${encodeURIComponent(runId)}/graph`;
+  const body = await getJson(path, signal);
+  if (!isRunGraph(body)) throw new ApiError(`GET ${API_PREFIX}${path} returned an unexpected body`);
   return body;
 }
