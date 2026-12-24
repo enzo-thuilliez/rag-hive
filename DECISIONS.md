@@ -198,5 +198,12 @@ ones, supersede them instead.
   words, and 98% to 100% of the true ones are still found when 10% to 15% of the chunk's words
   are altered. Passages of 8 words still match by accident in 9% to 15% of cases, partly because
   licences repeat phrases, so golden passages should be at least 15 to 20 words where the
-  document allows it. The rule has to be measured again on the corpus documents. A table read by
-  columns instead of rows still does not match.
+  document allows it.
+
+  On three corpus documents (ECB bulletin, 1920 Federal Reserve report, NVIDIA slides) other
+  chunks matched more often: 0% to 27% for passages of 20 to 40 words. The ECB and NVIDIA
+  matches inspected were text the document repeats, such as running headers and footnotes, so
+  golden passages should avoid those. Passages taken from pypdf's text were found in
+  pdfplumber's in at least 97% of cases for ECB and NVIDIA, but only 32% to 51% for the 1920
+  report: its scanned tables come out by columns in one parser and by rows in the other, and
+  this rule does not match those.
