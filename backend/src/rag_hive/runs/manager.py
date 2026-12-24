@@ -28,12 +28,25 @@ class UnfinishedRunError(RuntimeError):
     """The run has no results: it is still running, or it failed."""
 
 
+CANCELLED = "cancelled from the dashboard"
+"""Message of the last event of a cancelled run."""
+
+
+class TooManyRunsError(RuntimeError):
+    """`Settings.max_running_runs` runs are already going on."""
+
+
+class RunOverError(RuntimeError):
+    """The run has ended: there is nothing to cancel."""
+
+
 class RunStatus(StrEnum):
     """Where a run stands."""
 
     RUNNING = "running"
     FINISHED = "finished"
     FAILED = "failed"
+    CANCELLED = "cancelled"
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +83,7 @@ class RunManager:
         self._graph = build_workflow().compile()
         self._tasks: dict[str, asyncio.Task[WorkflowState | None]] = {}
         self._savers: set[asyncio.Task[None]] = set()
+        self._cancelled: set[str] = set()
 
     async def start(self, document_id: str) -> str:
         """Start a run on a document and return its id, without waiting for it.
@@ -77,8 +91,14 @@ class RunManager:
         Raises:
             UnknownDocumentError: If there is no such document.
             MissingFileError: If its PDF has not been downloaded.
+            TooManyRunsError: If `Settings.max_running_runs` runs are going on.
         """
         document = await asyncio.to_thread(find_document, document_id, self._settings)
+        # Nothing is awaited from here to the new task, so two requests can't both take a place.
+        running = sum(not task.done() for task in self._tasks.values())
+        if running >= self._settings.max_running_runs:
+            msg = "another run is going on: wait for its end, or cancel it from its live map"
+            raise TooManyRunsError(msg)
         run_id = uuid.uuid4().hex
         state = WorkflowState(
             run_id=run_id,
@@ -97,6 +117,25 @@ class RunManager:
         self._savers.add(saver)
         saver.add_done_callback(self._savers.discard)
         return run_id
+
+    async def cancel(self, run_id: str) -> None:
+        """Stop a run and wait until it has stopped.
+
+        What already runs in a thread, such as parsing, ends on its own and is thrown away.
+
+        Raises:
+            UnknownRunError: If there is no such run.
+            RunOverError: If it has ended.
+        """
+        task = self._tasks.get(run_id)
+        if task is None:
+            await asyncio.to_thread(self._store.events, run_id)
+        if task is None or task.done():
+            msg = "the run is already over"
+            raise RunOverError(msg)
+        self._cancelled.add(run_id)
+        task.cancel()
+        await asyncio.wait({task})
 
     async def runs(self) -> list[RunSummary]:
         """Return every run, latest first."""
@@ -139,8 +178,10 @@ class RunManager:
         task = self._tasks.get(run.run_id)
         if task is not None and not task.done():
             return RunStatus.RUNNING
-        finished = has_results if task is None else task.result() is not None
-        return RunStatus.FINISHED if finished else RunStatus.FAILED
+        if has_results if task is None else task.result() is not None:
+            return RunStatus.FINISHED
+        cancelled = run.cancelled or run.run_id in self._cancelled
+        return RunStatus.CANCELLED if cancelled else RunStatus.FAILED
 
     async def _save(self, run: SavedRun, task: asyncio.Task[WorkflowState | None]) -> None:
         """Save a run while it goes on. A full disk must not stop it, so errors are logged."""
@@ -151,6 +192,8 @@ class RunManager:
             state = await task
             if state is not None:
                 await asyncio.to_thread(self._store.finish, state)
+            elif run.run_id in self._cancelled:
+                await asyncio.to_thread(self._store.mark_cancelled, run)
         except OSError:
             logger.exception("run %s could not be saved", run.run_id)
 
@@ -163,21 +206,27 @@ class RunManager:
                 config={"max_concurrency": self._settings.worker_concurrency},
                 context=context,
             )
+        except asyncio.CancelledError:
+            if state.run_id not in self._cancelled:
+                raise  # The backend is stopping.
+            for runner in context.runners.values():
+                runner.cancel()
+            self._report_failure(state.run_id, CANCELLED)
+            return None
         except Exception as error:
             logger.exception("run %s failed", state.run_id)
-            await self._report_failure(state.run_id, error)
+            self._report_failure(state.run_id, str(error) or type(error).__name__)
             return None
         else:
             return WorkflowState.model_validate(result)
         finally:
             self._bus.close(state.run_id)
 
-    async def _report_failure(self, run_id: str, error: Exception) -> None:
+    def _report_failure(self, run_id: str, message: str) -> None:
         """Publish the error if no agent did, so the last event always says how the run ended."""
         last = self._bus.last_event(run_id)
         if isinstance(last, ErrorEvent) and not last.recoverable:
             return
-        message = str(error) or type(error).__name__
         self._bus.publish(fatal_error(run_id, last, message, datetime.now(UTC)))
 
 

@@ -29,6 +29,7 @@ class SavedRun(DataModel):
     run_id: str
     document_id: str
     started_at: AwareDatetime
+    cancelled: bool = False
 
 
 class RunStore:
@@ -42,7 +43,12 @@ class RunStore:
         """Save the start of a run."""
         folder = self._folder / run.run_id
         folder.mkdir(parents=True)
-        (folder / "run.json").write_text(run.model_dump_json(), encoding="utf-8")
+        _replace(folder / "run.json", run.model_dump_json())
+
+    def mark_cancelled(self, run: SavedRun) -> None:
+        """Save that someone stopped the run."""
+        cancelled = run.model_copy(update={"cancelled": True})
+        _replace(self._folder / run.run_id / "run.json", cancelled.model_dump_json())
 
     def add_event(self, event: AgentEvent) -> None:
         """Save one more event of a run."""
@@ -51,11 +57,8 @@ class RunStore:
             file.write(f"{line}\n")
 
     def finish(self, state: WorkflowState) -> None:
-        """Save the results of a run. The file appears whole or not at all."""
-        path = self._folder / state.run_id / "state.json"
-        partial = path.with_suffix(".tmp")
-        partial.write_text(state.model_dump_json(), encoding="utf-8")
-        partial.replace(path)
+        """Save the results of a run."""
+        _replace(self._folder / state.run_id / "state.json", state.model_dump_json())
 
     def runs(self) -> list[tuple[SavedRun, bool]]:
         """Return every saved run and whether it has results, latest first."""
@@ -118,6 +121,13 @@ class RunStore:
                 return path.parent
         msg = f"unknown run {run_id!r}"
         raise UnknownRunError(msg)
+
+
+def _replace(path: Path, content: str) -> None:
+    """Write a file that is whole or not there at all, even if the backend stops."""
+    partial = path.with_suffix(".tmp")
+    partial.write_text(content, encoding="utf-8")
+    partial.replace(path)
 
 
 def fatal_error(

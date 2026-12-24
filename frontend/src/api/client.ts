@@ -41,8 +41,8 @@ async function errorDetail(response: Response): Promise<string | null> {
   }
 }
 
-/** Call `API_PREFIX + path` and return the parsed JSON body. */
-async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
+/** Call `API_PREFIX + path` and return the parsed JSON body, or `null` when it has none. */
+export async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
   const url = `${config.apiBaseUrl}${API_PREFIX}${path}`;
   const call = `${init.method ?? "GET"} ${url}`;
   let response: Response;
@@ -56,7 +56,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
     const detail = await errorDetail(response);
     throw new ApiError(detail ?? `${call} returned ${String(response.status)}`, response.status);
   }
-  return (await response.json()) as unknown;
+  return response.status === 204 ? null : ((await response.json()) as unknown);
 }
 
 /** GET `API_PREFIX + path` and return the parsed JSON body. */

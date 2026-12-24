@@ -1218,7 +1218,8 @@
         "enum": [
           "running",
           "finished",
-          "failed"
+          "failed",
+          "cancelled"
         ],
         "title": "RunStatus",
         "type": "string"

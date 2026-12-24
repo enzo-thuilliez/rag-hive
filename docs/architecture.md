@@ -130,8 +130,9 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
 | GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
-| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
+| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId`. Refused while `MAX_RUNNING_RUNS` runs are going on |
 | GET | `/api/runs` | Every run with its document, start time and status, latest first |
+| POST | `/api/runs/{run_id}/cancel` | Stops a run that is going on |
 | GET | `/api/runs/{run_id}/results?metric=&questionType=` | The finished run's ranking on a metric, with one score per question |
 | GET | `/api/runs/{run_id}/questions/{question_id}` | A question's passages, located on their page, and what each pipeline retrieved |
 | GET | `/api/documents/{document_id}/pages/{number}` | A page as a PNG, 2 pixels per PDF point |

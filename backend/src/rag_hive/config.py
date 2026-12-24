@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
     run_dir: Path = REPO_ROOT / "data" / "runs"
     max_upload_mb: int = Field(default=100, ge=1)
+    max_running_runs: int = Field(
+        default=1, ge=1, description="Runs of the dashboard going on at once."
+    )
     worker_concurrency: int = Field(
         default=4, ge=1, description="Pipelines a run of the dashboard executes at once."
     )

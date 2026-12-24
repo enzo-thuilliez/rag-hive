@@ -9,6 +9,7 @@ const STATUS_LABEL: Record<RunStatus, string> = {
   running: "Running",
   finished: "Finished",
   failed: "Failed",
+  cancelled: "Cancelled",
 };
 
 const DATE = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });

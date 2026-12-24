@@ -187,7 +187,7 @@ Invariants:
   `handoff` comes before the `result`.
 - A failing worker emits a `recoverable` error; any other agent's error is not recoverable.
 - A run's last event is the Reporter's `result` or an `error` that is not recoverable. The
-  stream then ends.
+  stream then ends. A cancelled run ends with such an `error`, sent for the agent that was busy.
 - Adding a field or an event type is a contract change: update the schema, run `make schema`,
   update the TS mirror and this table in the same PR.
 

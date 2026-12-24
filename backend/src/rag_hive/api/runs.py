@@ -18,7 +18,14 @@ from rag_hive.events.bus import UnknownRunError
 from rag_hive.events.source import RunEventSource
 from rag_hive.events.sse import format_sse
 from rag_hive.runs.documents import MissingFileError, UnknownDocumentError
-from rag_hive.runs.manager import RunManager, RunStatus, UnfinishedRunError, get_run_manager
+from rag_hive.runs.manager import (
+    RunManager,
+    RunOverError,
+    RunStatus,
+    TooManyRunsError,
+    UnfinishedRunError,
+    get_run_manager,
+)
 from rag_hive.runs.questions import QuestionDetail, UnknownQuestionError, question_detail
 from rag_hive.runs.results import RunResults, build_results
 from rag_hive.runs.source import get_event_source
@@ -46,13 +53,29 @@ async def start_run(
     """Start the workflow on a document, in the background.
 
     Raises:
-        HTTPException: 404 if there is no such document, 409 if its PDF is not downloaded.
+        HTTPException: 404 if there is no such document, 409 if its PDF is not downloaded or
+            too many runs are going on.
     """
     try:
         return StartRunResponse(run_id=await manager.start(body.document_id))
     except UnknownDocumentError as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
-    except MissingFileError as error:
+    except (MissingFileError, TooManyRunsError) as error:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
+
+
+@router.post("/{run_id}/cancel", status_code=status.HTTP_204_NO_CONTENT)
+async def cancel_run(run_id: str, manager: Annotated[RunManager, Depends(get_run_manager)]) -> None:
+    """Stop a run. Its last event is then an `error` that says so.
+
+    Raises:
+        HTTPException: 404 if there is no such run, 409 if it is over.
+    """
+    try:
+        await manager.cancel(run_id)
+    except UnknownRunError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    except RunOverError as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error
 
 

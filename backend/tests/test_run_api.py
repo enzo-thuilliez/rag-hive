@@ -1,7 +1,8 @@
 """A whole run through the API, with the real workflow and a fake LLM."""
 
+import asyncio
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from time import monotonic, sleep
@@ -16,7 +17,8 @@ from rag_hive.agents.qa_generator import _Draft
 from rag_hive.config import Settings, get_settings
 from rag_hive.events.bus import RunEventBus, get_event_bus
 from rag_hive.events.schema import AgentName, ProgressEvent
-from rag_hive.runs.manager import RunManager, get_run_manager
+from rag_hive.llm import LLMMessage, LLMProvider
+from rag_hive.runs.manager import CANCELLED, RunManager, get_run_manager
 from rag_hive.runs.source import SavedRunEventSource, get_event_source
 from rag_hive.runs.store import INTERRUPTED, RunStore, SavedRun
 from tests.documents import text_at, write_pdf
@@ -52,10 +54,15 @@ def pdf(tmp_path: Path) -> bytes:
     return write_pdf(tmp_path / "source.pdf", [page]).read_bytes()
 
 
-def use(client: TestClient, settings: Settings, *replies: BaseModel | str | Exception) -> None:
+def use(
+    client: TestClient,
+    settings: Settings,
+    *replies: BaseModel | str | Exception,
+    llm: LLMProvider | None = None,
+) -> None:
     bus = RunEventBus()
     store = RunStore(settings.run_dir)
-    manager = RunManager(settings, bus, FakeLLM(*replies), store)
+    manager = RunManager(settings, bus, llm or FakeLLM(*replies), store)
     source = SavedRunEventSource(bus, store)
     overrides = client.app.dependency_overrides  # type: ignore[attr-defined]
     overrides[get_settings] = lambda: settings
@@ -233,10 +240,7 @@ def test_the_app_shares_one_bus_and_manager() -> None:
 def saved_run(client: TestClient, settings: Settings, pdf: bytes) -> str:
     """Run once, wait until it is saved, then act like a restarted backend."""
     run_id = str(next(run_events(client, upload(client, pdf)))["runId"])
-    results = settings.run_dir / run_id / "state.json"
-    deadline = monotonic() + 5
-    while not results.is_file() and monotonic() < deadline:
-        sleep(0.01)
+    wait_for((settings.run_dir / run_id / "state.json").is_file)
     use(client, settings)
     return run_id
 
@@ -325,3 +329,45 @@ def test_a_run_goes_on_when_it_cannot_be_saved(
 
     assert client.get(f"/api/runs/{run_id}/results").status_code == 200
     assert client.get("/api/runs").json() == {"runs": []}
+
+
+class HangingLLM(FakeLLM):
+    """Never answers."""
+
+    async def complete_structured[M: BaseModel](
+        self, messages: Sequence[LLMMessage], schema: type[M], *, temperature: float = 0.0
+    ) -> M:
+        await asyncio.Event().wait()
+        return await super().complete_structured(messages, schema, temperature=temperature)
+
+
+def test_a_run_can_be_cancelled(client: TestClient, settings: Settings, pdf: bytes) -> None:
+    use(client, settings, llm=HangingLLM())
+    document = {"documentId": upload(client, pdf)}
+    run_id = client.post("/api/runs", json=document).json()["runId"]
+    refused = client.post("/api/runs", json=document)
+
+    cancelled = client.post(f"/api/runs/{run_id}/cancel")
+    events = parse_frames(client.get(f"/api/runs/{run_id}/events").text)
+    again = client.post(f"/api/runs/{run_id}/cancel")
+    accepted = client.post("/api/runs", json=document)
+
+    assert (refused.status_code, accepted.status_code) == (409, 202)
+    assert "another run is going on" in refused.json()["detail"]
+    assert cancelled.status_code == 204
+    last = json.loads(events[-1]["data"])
+    assert (last["type"], last["message"], last["recoverable"]) == ("error", CANCELLED, False)
+    assert (again.status_code, again.json()["detail"]) == (409, "the run is already over")
+    assert client.post("/api/runs/nope/cancel").status_code == 404
+    wait_for(lambda: '"cancelled":true' in (settings.run_dir / run_id / "run.json").read_text())
+    client.post(f"/api/runs/{accepted.json()['runId']}/cancel")
+    use(client, settings)
+    listed = {run["runId"]: run["status"] for run in client.get("/api/runs").json()["runs"]}
+    assert listed[run_id] == "cancelled"
+
+
+def wait_for(ready: Callable[[], bool]) -> None:
+    deadline = monotonic() + 5
+    while not ready() and monotonic() < deadline:
+        sleep(0.01)
+    assert ready()
