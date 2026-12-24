@@ -1,39 +1,13 @@
-"""Pages of a PDF for the dashboard: their image, and where a passage sits on them."""
+"""Finds where a passage sits on a page of a PDF, for the dashboard."""
 
-import io
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
-from threading import Lock
 
 import pypdfium2  # type: ignore[import-untyped]  # no type information; wrapped below
 import pypdfium2.raw as pdfium  # type: ignore[import-untyped]  # same
 
 from rag_hive.core.models import BoundingBox
+from rag_hive.core.pages import open_page
 from rag_hive.evaluation.span_matching import align_tokens, normalize_text
-
-PAGE_IMAGE_SCALE = 2
-"""Pixels per PDF point in `render_page`, so the dashboard can place boxes on the image."""
-
-_pdfium = Lock()
-"""PDFium must not be called from two threads at once."""
-
-
-class UnknownPageError(LookupError):
-    """The document has no such page."""
-
-
-def render_page(path: Path, number: int) -> bytes:
-    """Return a page as a PNG image, at `PAGE_IMAGE_SCALE` pixels per point. Blocking.
-
-    Raises:
-        UnknownPageError: If the document has no page `number` (1-based).
-    """
-    with _open_page(path, number) as page:
-        image = page.render(scale=PAGE_IMAGE_SCALE).to_pil()
-    output = io.BytesIO()
-    image.save(output, format="PNG")
-    return output.getvalue()
 
 
 def locate_passage(path: Path, number: int, text: str) -> list[BoundingBox]:
@@ -53,7 +27,7 @@ def locate_passage(path: Path, number: int, text: str) -> list[BoundingBox]:
     Raises:
         UnknownPageError: If the document has no page `number`.
     """
-    with _open_page(path, number) as page:
+    with open_page(path, number) as page:
         if page.get_rotation() != 0:
             return []
         words = _words(page)
@@ -61,24 +35,6 @@ def locate_passage(path: Path, number: int, text: str) -> list[BoundingBox]:
     if not matched:
         return []
     return _lines([box for _, box in words[min(matched) : max(matched) + 1]])
-
-
-@contextmanager
-def _open_page(path: Path, number: int) -> Iterator[pypdfium2.PdfPage]:
-    """Open one page, alone in PDFium."""
-    with _pdfium:
-        document = pypdfium2.PdfDocument(path)
-        try:
-            if not 1 <= number <= len(document):
-                msg = f"{path.name} has {len(document)} pages, not {number}"
-                raise UnknownPageError(msg)
-            page = document[number - 1]
-            try:
-                yield page
-            finally:
-                page.close()
-        finally:
-            document.close()
 
 
 def _words(page: pypdfium2.PdfPage) -> list[tuple[str, BoundingBox]]:

@@ -19,10 +19,10 @@ from rag_hive.api.documents import DocumentsResponse, UploadResponse
 from rag_hive.api.health import HealthResponse
 from rag_hive.api.runs import StartRunRequest, StartRunResponse
 from rag_hive.config import REPO_ROOT
+from rag_hive.core.pages import PAGE_IMAGE_SCALE
 from rag_hive.corpus.models import CorpusEntry, CorpusManifest
 from rag_hive.evaluation.golden import GoldenQuestion
 from rag_hive.events.schema import agent_event_adapter
-from rag_hive.runs.pages import PAGE_IMAGE_SCALE
 from rag_hive.runs.questions import QuestionDetail
 from rag_hive.runs.results import RunResults
 

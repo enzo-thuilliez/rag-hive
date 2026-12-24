@@ -6,10 +6,11 @@ from pydantic import Field
 
 from rag_hive.agents.state import WorkflowState
 from rag_hive.core.models import BoundingBox, ElementType
+from rag_hive.core.pages import UnknownPageError
 from rag_hive.core.wire import WireModel
 from rag_hive.evaluation.golden import GoldenQuestion, QuestionType
 from rag_hive.evaluation.span_matching import match_spans
-from rag_hive.runs.pages import UnknownPageError, locate_passage
+from rag_hive.runs.pages import locate_passage
 
 
 class UnknownQuestionError(LookupError):

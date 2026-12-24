@@ -5,6 +5,7 @@ from itertools import product
 
 from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.chunkers import chunker_registry
+from rag_hive.chunkers.page import PageChunker
 from rag_hive.embedders import embedder_registry
 from rag_hive.parsers import parser_registry
 from rag_hive.rerankers import reranker_registry
@@ -21,7 +22,8 @@ def build_grid(
     """Return every combination of the given components, with their default options.
 
     A retriever that doesn't use embeddings appears once per parser and chunker, without an
-    embedder.
+    embedder. One that reads page images appears once per parser, with the `page` chunker,
+    whatever the chunkers chosen.
 
     Args:
         parsers: Registered names, or None for all of them. The same goes for the others.
@@ -42,13 +44,17 @@ def build_grid(
         embedder_registry.get(name).name for name in embedders or embedder_registry.names()
     ]
     searches: list[tuple[str | None, str]] = []
+    image_searches: list[tuple[str, tuple[str | None, str]]] = []
     for name in retrievers or retriever_registry.names():
-        if retriever_registry.get(name).uses_embeddings:
+        if retriever_registry.get(name).uses_page_images:
+            image_searches.append((PageChunker.name, (None, name)))
+        elif retriever_registry.get(name).uses_embeddings:
             searches += [(embedder, name) for embedder in chosen_embedders]
         else:
             searches.append((None, name))
     chosen_rerankers = [name and reranker_registry.get(name).name for name in rerankers]
-    combinations = product(chosen_parsers, chosen_chunkers, searches, chosen_rerankers)
+    pairs = [*product(chosen_chunkers, searches), *image_searches]
+    combinations = product(chosen_parsers, pairs, chosen_rerankers)
     return [
         PipelineConfig(
             id=f"cfg-{number}",
@@ -58,7 +64,7 @@ def build_grid(
             retriever=retriever,
             reranker=reranker,
         )
-        for number, (parser, chunker, (embedder, retriever), reranker) in enumerate(
+        for number, (parser, (chunker, (embedder, retriever)), reranker) in enumerate(
             combinations, start=1
         )
     ]

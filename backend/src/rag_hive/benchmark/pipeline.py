@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from collections.abc import Awaitable, Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
@@ -13,6 +13,7 @@ from pydantic import JsonValue
 from rag_hive.benchmark.models import PipelineConfig, PipelineRun, QuestionRetrieval
 from rag_hive.chunkers import chunker_registry
 from rag_hive.core.models import Chunk, ParsedDocument, ScoredChunk
+from rag_hive.core.pages import render_page
 from rag_hive.embedders import embedder_registry
 from rag_hive.evaluation.golden import GoldenQuestion
 from rag_hive.evaluation.span_matching import normalize_text
@@ -87,6 +88,7 @@ class PipelineRunner:
             else None
         )
         tell = on_progress or _ignore
+        drawing = 0.0
         tell("Parsing", 0.05)
         document = await self._parse(config)
         tell("Chunking", 0.4)
@@ -94,6 +96,11 @@ class PipelineRunner:
         if retriever.uses_embeddings:
             tell("Embedding", 0.45)
         vectors = await self._embed(config) if retriever.uses_embeddings else None
+        if retriever.uses_page_images:
+            tell("Drawing the pages", 0.45)
+            images = await self._draw({chunk.page for chunk in chunks.value})
+            retriever.set_page_images(images.value)
+            drawing = images.seconds
         tell("Indexing", 0.7)
         start = perf_counter()
         await retriever.index(chunks.value, vectors.value if vectors else None)
@@ -106,7 +113,7 @@ class PipelineRunner:
             ],
             chunk_count=len(chunks.value),
             parse_seconds=document.seconds,
-            index_seconds=chunks.seconds + (vectors.seconds if vectors else 0) + indexing,
+            index_seconds=chunks.seconds + (vectors.seconds if vectors else 0) + drawing + indexing,
         )
 
     async def parsed(self, config: PipelineConfig) -> ParsedDocument:
@@ -164,6 +171,18 @@ class PipelineRunner:
             return await chunker.chunk(document)
 
         return await self._stage(_chunks_key(config), work)
+
+    async def _draw(self, pages: Collection[int]) -> _Timed[dict[int, bytes]]:
+        """Draw pages as images. Parsers don't all find text on the same ones."""
+        numbers = sorted(pages)
+
+        async def work() -> dict[int, bytes]:
+            return {
+                number: await asyncio.to_thread(render_page, self._pdf_path, number)
+                for number in numbers
+            }
+
+        return await self._stage(json.dumps(["draw", numbers]), work)
 
     async def _embed(self, config: PipelineConfig) -> _Timed[list[list[float]]]:
         chunks = (await self._chunk(config)).value

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from pydantic import Field
 
 from rag_hive.config import Settings, get_settings
+from rag_hive.core.pages import UnknownPageError, render_page
 from rag_hive.core.wire import WireModel
 from rag_hive.runs.documents import (
     InvalidUploadError,
@@ -17,7 +18,6 @@ from rag_hive.runs.documents import (
     list_documents,
     save_upload,
 )
-from rag_hive.runs.pages import UnknownPageError, render_page
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 

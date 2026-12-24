@@ -34,6 +34,7 @@ Interfaces are frozen
 | `core/models.py` | `ParsedDocument`, `Chunk`, `ScoredChunk`: data between pipeline stages | real |
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
 | `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each; every other module is a component and registers itself | real, one module per component |
+| `retrievers/colpali.py` | searches page images, on `page` chunks only (ADR-012); needs the `embeddings` extra | real |
 | `rerankers/` | `Reranker` ABC + registry (ADR-012); `cross_encoder.py`, needs the `embeddings` extra. Only runs when a config asks for it | real |
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |

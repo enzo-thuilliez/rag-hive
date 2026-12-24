@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     embedding_provider: EmbeddingProviderName = "sentence-transformers"
     embedding_model: str = "BAAI/bge-m3"
     reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    page_image_model: str = "ModernVBERT/colmodernvbert-hf"
 
     corpus_manifest_path: Path = REPO_ROOT / "data" / "corpus" / "manifest.yaml"
     corpus_raw_dir: Path = REPO_ROOT / "data" / "corpus" / "raw"

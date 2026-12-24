@@ -20,6 +20,7 @@ from rag_hive.embedders import Embedder, embedder_registry
 from rag_hive.evaluation.golden import ExpectedPassage, GoldenQuestion
 from rag_hive.evaluation.scoring import extracted_share, score_questions
 from rag_hive.parsers.pypdf import PypdfParser
+from rag_hive.retrievers import retriever_registry
 from tests.documents import text_at, write_pdf
 
 pytestmark = pytest.mark.anyio
@@ -104,7 +105,8 @@ def test_grid_rejects_unknown_names() -> None:
 
 @pytest.mark.usefixtures("letters")
 async def test_every_local_pipeline_runs_end_to_end(pdf: Path, tmp_path: Path) -> None:
-    grid = build_grid(embedders=["letters"])
+    local = [name for name in retriever_registry.names() if name != "colpali"]  # needs a model
+    grid = build_grid(embedders=["letters"], retrievers=local)
 
     results = await run_grid(
         PipelineRunner(pdf), grid, QUESTIONS, ks=[1, 3], token_budgets=[100], raw_dir=tmp_path
@@ -132,7 +134,7 @@ async def test_configs_share_their_stages(
 
     monkeypatch.setattr(PypdfParser, "parse", counting)
     runner = PipelineRunner(pdf)
-    grid = build_grid(["pypdf"], ["fixed"], ["letters"])
+    grid = build_grid(["pypdf"], ["fixed"], ["letters"], ["bm25", "dense", "hybrid"])
 
     runs = [runner.run(config, QUESTIONS, top_k=1, min_tokens=1) for config in grid]
     await asyncio.gather(*runs)
