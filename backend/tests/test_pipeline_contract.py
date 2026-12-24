@@ -3,8 +3,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from rag_hive.agents.planner import PipelineConfig, Plan
+from rag_hive.agents.planner import Plan
 from rag_hive.agents.state import WorkflowState
+from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.core.models import Chunk
 
 

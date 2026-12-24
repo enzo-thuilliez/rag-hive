@@ -45,6 +45,8 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
+| `benchmark/` | config grid, `PipelineRunner`, grid scoring, `make bench` | real |
+| `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |

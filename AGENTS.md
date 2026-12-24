@@ -47,7 +47,9 @@ A monorepo with two independent projects:
   - `corpus/`: `CorpusEntry` / `CorpusManifest`, manifest loading, the checksum-verified
     downloader, image-only derived files (`derive.py`) and `python -m rag_hive.corpus`
     (`make corpus`).
-  - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `metrics/retrieval.py`,
+  - `benchmark/`: the config grid, `PipelineRunner` (runs a config, shares stages between
+    configs), scoring of a grid and `python -m rag_hive.benchmark` (`make bench`).
+  - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `scoring.py`, `metrics/retrieval.py`,
     `metrics/parsing.py`.
   - `schema.py`: `make schema` exports wire types to `frontend/src/api/schema.json` and the
     `CorpusEntry` / `GoldenQuestion` schemas to `docs/schemas/`.
@@ -86,6 +88,7 @@ make typecheck    # mypy --strict, tsc -b
 make test         # pytest, vitest
 make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
+make bench        # score every pipeline on a document: DOC=<id> ARGS="--retriever bm25"
 make help
 ```
 

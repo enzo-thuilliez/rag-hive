@@ -5,8 +5,9 @@ from typing import TypedDict
 from pydantic import Field
 
 from rag_hive.agents.judge import ConfigScores, Scores
-from rag_hive.agents.planner import PipelineConfig, Plan
+from rag_hive.agents.planner import Plan
 from rag_hive.agents.profiler import DocumentProfile
+from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.core.data import DataModel
 
 

@@ -2,30 +2,11 @@
 
 from typing import Self, TypedDict
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import Field, model_validator
 
 from rag_hive.agents.profiler import DocumentProfile
+from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.core.data import DataModel
-
-
-class PipelineConfig(DataModel):
-    """One pipeline to benchmark: a registered component name and options per stage.
-
-    Every name is a key of its registry (`parser_registry`...), and every options mapping is
-    validated by that component's `config_model` when the Worker builds it.
-    """
-
-    id: str = Field(description="Unique within the run, e.g. `cfg-3`; workers report under it.")
-    parser: str
-    chunker: str
-    embedder: str | None = Field(
-        default=None, description="None when the retriever does not use embeddings, e.g. BM25."
-    )
-    retriever: str
-    parser_options: dict[str, JsonValue] = Field(default_factory=dict)
-    chunker_options: dict[str, JsonValue] = Field(default_factory=dict)
-    embedder_options: dict[str, JsonValue] = Field(default_factory=dict)
-    retriever_options: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class PlannerInput(DataModel):
