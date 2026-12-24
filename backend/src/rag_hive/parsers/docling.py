@@ -15,6 +15,7 @@ from typing import Protocol, cast
 from pydantic import Field
 from pypdf import PdfReader
 
+from rag_hive.core.component import missing_extra
 from rag_hive.core.models import BoundingBox, DocumentElement, ElementType, ParsedDocument
 from rag_hive.parsers._pages import select_pages
 from rag_hive.parsers.base import Parser, ParserConfig, parser_registry
@@ -154,6 +155,11 @@ class DoclingParser(Parser):
     name = "docling"
     config_model = DoclingConfig
     config: DoclingConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return how to install Docling, if it is missing."""
+        return missing_extra("docling", "docling")
 
     async def parse(self, path: Path, pages: Sequence[int] | None = None) -> ParsedDocument:
         """Parse the file in a worker thread. See `Parser.parse`.

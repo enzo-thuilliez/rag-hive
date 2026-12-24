@@ -14,6 +14,7 @@ from typing import Protocol, cast
 from pydantic import Field
 
 from rag_hive.config import get_settings
+from rag_hive.core.component import missing_extra
 from rag_hive.embedders.base import Embedder, EmbedderConfig, embedder_registry
 
 _lock = Lock()
@@ -78,6 +79,11 @@ class SentenceTransformerEmbedder(Embedder):
     name = "sentence-transformers"
     config_model = SentenceTransformerConfig
     config: SentenceTransformerConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return how to install sentence-transformers, if it is missing."""
+        return missing_extra("sentence_transformers", "embeddings")
 
     @property
     def dimension(self) -> int:

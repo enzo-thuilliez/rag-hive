@@ -39,7 +39,7 @@ Interfaces are frozen
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` | document profile: measured layout, language from the LLM | real |
-| `agents/planner.py` | grid of registered components chosen by the LLM | real |
+| `agents/planner.py` | grid of components chosen by the LLM among those that can run here | real |
 | `agents/qa_generator.py` | golden set, or questions from the LLM with checked passages | real |
 | `agents/worker.py` | one pipeline run end to end with `PipelineRunner` | real |
 | `agents/judge.py` | scores from `evaluation/`, no LLM | real |
@@ -52,6 +52,7 @@ Interfaces are frozen
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
+| `benchmark/available.py` | which registered components can run here, and what the others need | real |
 | `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
 | `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
 | `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |

@@ -1,9 +1,15 @@
 """Common base for parsers, chunkers, embedders, retrievers and LLM providers."""
 
 from abc import ABC
+from importlib.util import find_spec
 from typing import ClassVar
 
 from pydantic import BaseModel, ConfigDict
+
+
+def missing_extra(module: str, extra: str) -> str | None:
+    """Return the command that installs `extra` if its top-level `module` is missing."""
+    return None if find_spec(module) else f"run `uv sync --extra {extra}`"
 
 
 class ComponentConfig(BaseModel):
@@ -21,6 +27,15 @@ class Component(ABC):
 
     name: ClassVar[str]
     config_model: ClassVar[type[ComponentConfig]] = ComponentConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return what to do before this component can run here, or None if it can.
+
+        It is quick and loads nothing. Components that need an extra or a server override it.
+        May block for a moment.
+        """
+        return None
 
     def __init__(self, config: ComponentConfig | None = None) -> None:
         """Store the validated config, or the defaults of `config_model` when none is given.

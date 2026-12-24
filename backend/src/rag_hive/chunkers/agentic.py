@@ -15,7 +15,7 @@ from rag_hive.chunkers._words import (
 from rag_hive.chunkers.base import Chunker, chunker_registry
 from rag_hive.config import get_settings
 from rag_hive.core.models import Chunk, ParsedDocument
-from rag_hive.llm import LLMMessage, create_llm
+from rag_hive.llm import LLMMessage, create_llm, llm_registry
 
 _INSTRUCTIONS = (
     "You split a document into passages for a search engine. You get consecutive sentences, each "
@@ -54,6 +54,11 @@ class AgenticChunker(Chunker):
     name = "agentic"
     config_model = AgenticChunkerConfig
     config: AgenticChunkerConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return what the LLM needs."""
+        return llm_registry.get(get_settings().llm_provider).missing()
 
     async def chunk(self, document: ParsedDocument) -> list[Chunk]:
         """Split `document` by subject. See `Chunker.chunk`."""

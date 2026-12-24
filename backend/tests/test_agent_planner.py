@@ -62,10 +62,25 @@ async def test_unregistered_names_never_reach_the_plan() -> None:
     assert {config.chunker for config in plan.configs} == set(chunker_registry.names())
     notes = [e.message for e in await published(bus) if isinstance(e, ProgressEvent)]
     assert notes == [
-        "Ignored unknown parsers: magic",
-        "Ignored unknown chunkers: nope",
+        "Ignored parsers that can't run here: magic",
+        "Ignored chunkers that can't run here: nope",
         "No usable chunker was proposed, so all of them will run",
     ]
+
+
+async def test_only_offers_what_can_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("rag_hive.core.component.find_spec", lambda _name: None)
+    context, bus = fake_context(choice(parsers=["docling"], retrievers=["dense", "bm25"]))
+
+    plan = await run_planner(INPUT, context)
+
+    assert {config.parser for config in plan.configs} == {"pdfplumber", "pypdf"}
+    assert {config.retriever for config in plan.configs} == {"bm25"}
+    assert isinstance(context.llm, FakeLLM)
+    assert "- docling: " not in context.llm.prompts[0]
+    assert "- dense: " not in context.llm.prompts[0]
+    first = next(event for event in await published(bus) if isinstance(event, ProgressEvent))
+    assert "docling parser (run `uv sync --extra docling`)" in first.message
 
 
 async def test_a_failure_is_an_event_with_the_reason() -> None:

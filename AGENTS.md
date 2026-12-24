@@ -143,7 +143,8 @@ actual workers are created at runtime.
 ### Design principles
 
 1. **Components come from registries.** The Planner only proposes names that are registered in
-   `parser_registry`, `chunker_registry`, `embedder_registry` and `retriever_registry`, and
+   `parser_registry`, `chunker_registry`, `embedder_registry` and `retriever_registry` and can run
+   here (`Component.missing`), and
    builds them with `registry.create(name, config)`. No agent instantiates a component class
    directly. Rerankers will get their own registry
    ([ADR-012](DECISIONS.md#adr-012-rerankers-are-a-component-kind-page-image-retrieval-is-a-retriever)).

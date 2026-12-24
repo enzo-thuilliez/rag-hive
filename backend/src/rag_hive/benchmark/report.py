@@ -31,6 +31,9 @@ class BenchmarkReport(DataModel):
     token_budgets: list[PositiveInt]
     started_at: AwareDatetime
     packages: dict[str, str] = Field(description="Versions of the packages that change results.")
+    left_out: list[str] = Field(
+        default=[], description="Components not benchmarked because they can't run here, and why."
+    )
     results: list[ConfigResult]
 
 
@@ -113,6 +116,8 @@ def render_markdown(report: BenchmarkReport, metric: str) -> str:
             "95%). *Extracted*: share of the expected passages present in the parser's text."
         ),
     ]
+    if report.left_out:
+        lines += ["", "## Left out", "", *(f"- {item}" for item in report.left_out)]
     failed = [result for result in report.results if result.error is not None]
     if failed:
         lines += ["", "## Failed", ""]

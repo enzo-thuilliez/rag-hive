@@ -54,6 +54,11 @@ class SemanticChunker(Chunker):
     config_model = SemanticChunkerConfig
     config: SemanticChunkerConfig
 
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return what the default embedder needs."""
+        return embedder_registry.get(get_settings().embedding_provider).missing()
+
     async def chunk(self, document: ParsedDocument) -> list[Chunk]:
         """Split `document` by meaning. See `Chunker.chunk`."""
         words = split_words(document.elements)
