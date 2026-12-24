@@ -8,7 +8,9 @@ Unanswerable questions have no expected passage, so these metrics are undefined 
 functions raise `ValueError` and the Judge scores those questions separately.
 """
 
+import math
 from collections.abc import Mapping, Sequence
+from statistics import fmean
 
 from pydantic import Field
 
@@ -48,7 +50,14 @@ def recall_at_tokens(match: SpanMatch, budget: int) -> float:
     Raises:
         ValueError: If `budget < 1` or the question has no expected passage.
     """
-    raise NotImplementedError
+    _check(match, budget, "budget")
+    used, kept = 0, 0
+    for tokens in match.chunk_tokens:
+        used += tokens
+        if kept and used > budget:
+            break
+        kept += 1
+    return len(_covered(match, kept)) / match.expected_count
 
 
 def recall_at_k(match: SpanMatch, k: int) -> float:
@@ -57,7 +66,8 @@ def recall_at_k(match: SpanMatch, k: int) -> float:
     Raises:
         ValueError: If `k < 1` or the question has no expected passage.
     """
-    raise NotImplementedError
+    _check(match, k)
+    return len(_covered(match, k)) / match.expected_count
 
 
 def hit_rate_at_k(match: SpanMatch, k: int) -> float:
@@ -68,7 +78,8 @@ def hit_rate_at_k(match: SpanMatch, k: int) -> float:
     Raises:
         ValueError: If `k < 1` or the question has no expected passage.
     """
-    raise NotImplementedError
+    _check(match, k)
+    return 1.0 if _covered(match, k) else 0.0
 
 
 def reciprocal_rank(match: SpanMatch) -> float:
@@ -77,7 +88,9 @@ def reciprocal_rank(match: SpanMatch) -> float:
     Raises:
         ValueError: If the question has no expected passage.
     """
-    raise NotImplementedError
+    _check(match)
+    ranks = (rank for rank, covered in enumerate(match.covered, start=1) if covered)
+    return 1 / next(ranks, math.inf)
 
 
 def mean_reciprocal_rank(matches: Sequence[SpanMatch]) -> float:
@@ -86,7 +99,10 @@ def mean_reciprocal_rank(matches: Sequence[SpanMatch]) -> float:
     Raises:
         ValueError: If `matches` is empty or a question has no expected passage.
     """
-    raise NotImplementedError
+    if not matches:
+        msg = "cannot average over no question"
+        raise ValueError(msg)
+    return fmean(reciprocal_rank(match) for match in matches)
 
 
 def ndcg_at_k(match: SpanMatch, k: int) -> float:
@@ -100,7 +116,13 @@ def ndcg_at_k(match: SpanMatch, k: int) -> float:
     Raises:
         ValueError: If `k < 1` or the question has no expected passage.
     """
-    raise NotImplementedError
+    _check(match, k)
+    gain, seen = 0.0, frozenset[int]()
+    for rank, covered in enumerate(match.covered[:k], start=1):
+        gain += len(covered - seen) / math.log2(rank + 1)
+        seen |= covered
+    ideal = sum(1 / math.log2(rank + 1) for rank in range(1, min(k, match.expected_count) + 1))
+    return min(gain / ideal, 1.0)
 
 
 def score_retrieval(
@@ -117,4 +139,46 @@ def score_retrieval(
         ValueError: If `matches`, `ks` or `token_budgets` is empty, or a question has no
             expected passage.
     """
-    raise NotImplementedError
+    if not (matches and ks and token_budgets):
+        msg = "scoring needs at least one question, one k and one token budget"
+        raise ValueError(msg)
+    questions = [
+        QuestionScores(
+            question_id=question_id,
+            recall_at_tokens={budget: recall_at_tokens(match, budget) for budget in token_budgets},
+            recall_at_k={k: recall_at_k(match, k) for k in ks},
+            hit_rate_at_k={k: hit_rate_at_k(match, k) for k in ks},
+            ndcg_at_k={k: ndcg_at_k(match, k) for k in ks},
+            reciprocal_rank=reciprocal_rank(match),
+        )
+        for question_id, match in matches.items()
+    ]
+    return RetrievalScores(
+        question_count=len(questions),
+        questions=questions,
+        recall_at_tokens=_averages([question.recall_at_tokens for question in questions]),
+        recall_at_k=_averages([question.recall_at_k for question in questions]),
+        hit_rate_at_k=_averages([question.hit_rate_at_k for question in questions]),
+        ndcg_at_k=_averages([question.ndcg_at_k for question in questions]),
+        mrr=mean_reciprocal_rank(list(matches.values())),
+    )
+
+
+def _check(match: SpanMatch, cut_off: int = 1, name: str = "k") -> None:
+    """Reject cut-offs below 1 and questions these metrics are undefined for."""
+    if cut_off < 1:
+        msg = f"{name} must be at least 1, got {cut_off}"
+        raise ValueError(msg)
+    if match.expected_count < 1:
+        msg = "retrieval metrics need a question with an expected passage"
+        raise ValueError(msg)
+
+
+def _covered(match: SpanMatch, count: int) -> frozenset[int]:
+    """Return the passages covered by the first `count` chunks."""
+    return frozenset[int]().union(*match.covered[:count])
+
+
+def _averages(scores: Sequence[dict[int, float]]) -> dict[int, float]:
+    """Average each cut-off over the questions."""
+    return {cut_off: fmean(score[cut_off] for score in scores) for cut_off in scores[0]}
