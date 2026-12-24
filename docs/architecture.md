@@ -38,7 +38,8 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` | document profile: measured layout, language from the LLM | real |
-| `agents/planner.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
+| `agents/planner.py` | grid of registered components chosen by the LLM | real |
+| `agents/qa_generator.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real, except `fan_out_workers` |
 | `agents/topology.py` | `RunGraph` wire types | real |

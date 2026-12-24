@@ -1,12 +1,24 @@
 """Planner: picks the grid of pipeline configs to benchmark, from registered components only."""
 
+from collections.abc import Sequence
 from typing import Self, TypedDict
 
+from langgraph.runtime import get_runtime
 from pydantic import Field, model_validator
 
+from rag_hive.agents.context import AgentContext, AgentEmitter
 from rag_hive.agents.profiler import DocumentProfile
+from rag_hive.benchmark.grid import build_grid
 from rag_hive.benchmark.models import PipelineConfig
+from rag_hive.chunkers import chunker_registry
+from rag_hive.config import get_settings
+from rag_hive.core.component import Component
 from rag_hive.core.data import DataModel
+from rag_hive.core.registry import Registry
+from rag_hive.events.schema import AgentName
+from rag_hive.llm import LLMMessage
+from rag_hive.parsers import parser_registry
+from rag_hive.retrievers import retriever_registry
 
 
 class PlannerInput(DataModel):
@@ -33,20 +45,90 @@ class Plan(DataModel):
         return self
 
 
+class _Choice(DataModel):
+    """The LLM's answer."""
+
+    parsers: list[str]
+    chunkers: list[str]
+    retrievers: list[str]
+    rationale: str = Field(min_length=1)
+
+
 class PlannerUpdate(TypedDict):
     """State keys the Planner node writes."""
 
     plan: Plan
 
 
-async def run_planner(inp: PlannerInput) -> Plan:
+async def run_planner(inp: PlannerInput, context: AgentContext) -> Plan:
     """Choose pipeline configs suited to the profile (e.g. an OCR parser for scanned pages).
 
-    Proposes only names registered in the component registries (AGENTS.md principle 1).
+    The LLM chooses components and every combination of them runs, with default options. Names
+    that are not registered are left out (AGENTS.md principle 1). Vectors come from
+    `Settings.embedding_provider`.
     """
-    raise NotImplementedError
+    emitter = AgentEmitter(context.events, inp.run_id, AgentName.PLANNER)
+    with emitter.working("Choose the pipelines to benchmark") as emit:
+        choice = await context.llm.complete_structured(_messages(inp.profile), _Choice)
+        parsers = _registered("parser", choice.parsers, parser_registry, emit)
+        chunkers = _registered("chunker", choice.chunkers, chunker_registry, emit)
+        retrievers = _registered("retriever", choice.retrievers, retriever_registry, emit)
+        embedder = get_settings().embedding_provider
+        configs = build_grid(parsers, chunkers, [embedder], retrievers)
+        plan = Plan(configs=configs, rationale=choice.rationale)
+        emit.handoff(AgentName.QA_GENERATOR, "The pipelines are chosen")
+        emit.result(f"{len(configs)} pipelines to run", plan.model_dump(mode="json"))
+    return plan
 
 
 async def planner_node(state: PlannerInput) -> PlannerUpdate:
     """LangGraph node: plan the configs from the state's `profile` and store `plan`."""
-    raise NotImplementedError
+    context = get_runtime(AgentContext).context
+    return {"plan": await run_planner(state, context)}
+
+
+def _registered[T: Component](
+    kind: str, names: Sequence[str], registry: Registry[T], emit: AgentEmitter
+) -> list[str]:
+    """Keep the names that are registered, or take all of them if none is.
+
+    What was left out is published, so the dashboard shows it.
+    """
+    known = [name for name in dict.fromkeys(names) if name in registry]
+    unknown = [name for name in names if name not in registry]
+    if unknown:
+        emit.progress(f"Ignored unknown {kind}s: {', '.join(unknown)}")
+    if not known:
+        emit.progress(f"No usable {kind} was proposed, so all of them will run")
+    return known or registry.names()
+
+
+def _messages(profile: DocumentProfile) -> list[LLMMessage]:
+    """Describe the document and the registered components."""
+    components = "\n".join(
+        f"{kind}:\n" + "\n".join(f"- {name}: {_summary(registry.get(name))}" for name in names)
+        for kind, registry, names in (
+            ("parsers", parser_registry, parser_registry.names()),
+            ("chunkers", chunker_registry, chunker_registry.names()),
+            ("retrievers", retriever_registry, retriever_registry.names()),
+        )
+    )
+    return [
+        LLMMessage(
+            role="system",
+            content="You plan a benchmark of retrieval pipelines on one document. Choose the "
+            "parsers, chunkers and retrievers worth comparing, only from the list, by exact "
+            "name. Every combination will run, so leave out what clearly does not fit the "
+            "document, but keep at least two options where you are unsure. Explain the choice "
+            "in two or three plain sentences.",
+        ),
+        LLMMessage(
+            role="user",
+            content=f"Document profile:\n{profile.model_dump_json(indent=2)}\n\n{components}",
+        ),
+    ]
+
+
+def _summary(component: type[Component]) -> str:
+    """Return the first line of a component's docstring."""
+    return (component.__doc__ or "").strip().partition("\n")[0]
