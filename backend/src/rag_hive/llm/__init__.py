@@ -12,7 +12,13 @@ from rag_hive.llm.base import (
     create_llm,
     llm_registry,
 )
-from rag_hive.llm.ollama import OllamaConfig, OllamaProvider
+from rag_hive.llm.ollama import (
+    OllamaConfig,
+    OllamaError,
+    OllamaProvider,
+    OllamaResponseError,
+    OllamaUnavailableError,
+)
 
 __all__ = [
     "LLMConfig",
@@ -20,7 +26,10 @@ __all__ = [
     "LLMProvider",
     "LLMResponse",
     "OllamaConfig",
+    "OllamaError",
     "OllamaProvider",
+    "OllamaResponseError",
+    "OllamaUnavailableError",
     "create_llm",
     "llm_registry",
 ]
