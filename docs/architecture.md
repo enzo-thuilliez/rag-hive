@@ -5,7 +5,7 @@
 ```text
 frontend (Vite dev server :5173)          backend (uvicorn :8000)
 ┌──────────────────────────────┐          ┌───────────────────────────────────────┐
-│ pages: Upload, Agent Map,    │          │ api/ (router, prefix /api)            │
+│ pages: Grid, Live map,       │          │ api/ (router, prefix /api)            │
 │        Results               │  /api/*  │   health.py                           │
 │ api/client.ts                │ ───────► │   runs.py ── events/source.py         │
 │ api/events.ts, api/graph.ts  │          │    │         (RunEventSource)         │

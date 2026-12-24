@@ -1,8 +1,8 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Link, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout";
 import { AgentMapPage } from "./pages/AgentMapPage";
+import { GridPage } from "./pages/GridPage";
 import { ResultsPage } from "./pages/ResultsPage";
-import { UploadPage } from "./pages/UploadPage";
 
 /** Root component: routes inside the app shell. */
 export function App() {
@@ -10,9 +10,19 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<UploadPage />} />
+          <Route index element={<GridPage />} />
           <Route path="runs/:runId/map" element={<AgentMapPage />} />
           <Route path="runs/:runId/results" element={<ResultsPage />} />
+          <Route
+            path="*"
+            element={
+              <section className="results-empty">
+                <h1>Empty cell</h1>
+                <p>There is no page at this address.</p>
+                <Link to="/">Back to the grid</Link>
+              </section>
+            }
+          />
         </Route>
       </Routes>
     </BrowserRouter>
