@@ -84,6 +84,7 @@ corepack), and `make`.
 git clone https://github.com/enzo-thuilliez/rag-hive.git && cd rag-hive
 cp .env.example .env   # local defaults, no API keys
 make install           # uv sync, pnpm install, git hooks
+# optional, for dense and hybrid search (brings PyTorch): cd backend && uv sync --extra embeddings
 make dev               # backend on :8000 + frontend on :5173
 make corpus            # download and verify the benchmark PDFs
 ```

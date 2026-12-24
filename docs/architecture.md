@@ -35,7 +35,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `core/models.py` | `ParsedDocument`, `Chunk`, `ScoredChunk`: data between pipeline stages | real |
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
 | `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each; every other module is a component and registers itself | real, one module per component |
-| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default | stub |
+| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
