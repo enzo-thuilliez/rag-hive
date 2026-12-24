@@ -235,3 +235,27 @@ ones, supersede them instead.
 - **Consequences:** The graph is built once and serves every run. Agents can be tested without
   LangGraph. `build_run_graph` is unaffected. Calling a node outside a graph fails, so tests
   use `run_*` or a compiled graph.
+
+## ADR-012: Rerankers are a component kind, page-image retrieval is a retriever
+
+- **Status:** accepted (2026-12-24). Extends the component model of ADR-003 and ADR-006.
+- **Context:** Two additions do not fit the four component kinds. A cross-encoder reranker
+  reorders another retriever's results. ColPali retrieves page images, while retrievers receive
+  text `Chunk`s.
+- **Decision:**
+  - *Rerankers* get their own package and registry, `rerankers/` and `reranker_registry`, with one
+    async method: `rerank(query, hits)` returns the same hits, rescored and best first.
+    `PipelineConfig` gets `reranker` (None by default), `reranker_options` and
+    `rerank_candidates`, the number of hits retrieved for it.
+  - *Page images:* ColPali is a `Retriever` that sets `uses_page_images`. The Worker then renders
+    the document's pages once and passes them with `set_page_images` before `index`. It runs on
+    chunks that hold one page each, from a `page` chunker, so its hits have text and a page and
+    are matched and scored like any other.
+  - *Planner grid:* rerankers multiply the grid only when asked for; the default is None alone.
+    A retriever with `uses_page_images` is only paired with the `page` chunker.
+- **Rejected:** *A reranker as a retriever wrapper*: every reranker and retriever pair would need
+  a name, or a retriever nested in another's options, which the registries cannot validate.
+  *Images inside `Chunk`*: every chunker would have to carry them for one retriever.
+- **Consequences:** Existing configs, retrievers and results stay valid, since every new field has
+  a default. The Worker gets two more steps. Whole-page chunks spend a token budget quickly, which
+  is a real cost of page retrieval and should show in the ranking.
