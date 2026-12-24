@@ -48,7 +48,7 @@ def question(slug: str, text: str, page: int, passage: str) -> GoldenQuestion:
     )
 
 
-NEED_A_MODEL = {"semantic"}
+NEED_A_MODEL = {"agentic", "semantic"}
 """Chunkers tested with a fake model in their own file."""
 
 QUESTIONS = [
