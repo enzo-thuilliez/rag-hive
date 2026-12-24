@@ -119,7 +119,7 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 | Agent | Input | Output |
 | --- | --- | --- |
 | Profiler | The PDF | Document profile: pages, text density, tables, images, layout |
-| Planner | Profile, registered components | Grid of pipeline configs (parser × chunker × embedder × retriever) |
+| Planner | Profile, registered components | Grid of pipeline configs (parser × chunker × embedder × retriever; no embedder for BM25) |
 | QA Generator | The PDF | Questions with reference answers and source pages |
 | Worker (one per config) | One config, the PDF, the QA set | Retrieved chunks and answers per question |
 | Judge | All worker outputs | Retrieval and answer scores per config |
@@ -128,7 +128,8 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 Each agent module in [`agents/`](backend/src/rag_hive/agents/) defines its input model (the
 `WorkflowState` keys it reads), its output model, a `run_*` function and a LangGraph node that
 returns only the keys it writes. Workers get their `WorkerInput` through LangGraph's `Send`, one
-per config, and append to `worker_outputs`. Questions use the golden-set format
+per config, and append to `worker_outputs`. The Worker embeds; retrievers only receive vectors
+(ADR-009). Questions use the golden-set format
 (`GoldenQuestion`) whether they come from the golden set or the LLM.
 
 The topology is declared once in [`agents/graph.py`](backend/src/rag_hive/agents/graph.py):
@@ -144,6 +145,7 @@ actual workers are created at runtime.
    directly.
 2. **Scores come from evaluation code.** The Judge may use an LLM as a grader, but every number
    on the dashboard traces back to a metric in `rag_hive.evaluation`, never to free text.
+   Configs are ranked on recall at a token budget, and ties are reported as ties (ADR-009).
 3. **Provenance is kept end to end.** A `Chunk` keeps its page, element type, parent, bbox and
    parser, so any retrieved passage can be shown in the PDF.
 4. **Local-first, provider-agnostic.** Agents and embedders go through the provider set in

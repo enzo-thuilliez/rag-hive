@@ -25,8 +25,8 @@ class SentenceTransformerEmbedder(Embedder):
     """Dense embeddings from a local sentence-transformers model.
 
     BGE-M3 (the default) returns 1024-dimension vectors and needs no query prefix. The model is
-    downloaded on first use and loaded once per instance; encoding runs in a worker thread so
-    it does not block the event loop.
+    downloaded on first use and loaded once per process for each (model, device) pair, so
+    parallel workers share it. Encoding runs in a worker thread, one batch of texts at a time.
     """
 
     name = "sentence-transformers"

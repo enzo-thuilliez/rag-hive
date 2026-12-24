@@ -43,8 +43,9 @@ WORKFLOW_EDGES: tuple[tuple[AgentName, AgentName, EdgeKind], ...] = (
 def fan_out_workers(state: WorkflowState) -> list[Send]:
     """Conditional edge after the QA Generator: one `Send` to the worker node per config.
 
-    Each `Send` carries a `WorkerInput` with the config, the PDF, the question set's questions
-    and `top_k = max(state.ks)`, and a worker id `worker-<n>` (1-based, in plan order).
+    Each `Send` carries a `WorkerInput` with the config, the PDF and its pages, the question
+    set's questions, `top_k = max(state.ks)`, `min_tokens = max(state.token_budgets)`, and a
+    worker id `worker-<n>` (1-based, in plan order).
     """
     raise NotImplementedError
 

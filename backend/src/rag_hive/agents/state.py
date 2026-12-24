@@ -8,7 +8,7 @@ import operator
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import Field
+from pydantic import Field, PositiveInt
 
 from rag_hive.agents.judge import Scores
 from rag_hive.agents.planner import Plan
@@ -23,14 +23,20 @@ from rag_hive.evaluation.golden import GoldenQuestion
 class WorkflowState(DataModel):
     """Everything a run knows, filled in agent by agent.
 
-    The first four fields are set when the run starts; each later field is written by one
-    agent and stays None (or empty) until that agent has run.
+    The fields up to `golden_set` are set when the run starts; each later field is written by
+    one agent and stays None (or empty) until that agent has run.
     """
 
     run_id: str
     document_id: str = Field(description="`CorpusEntry.id`, or a slug of the uploaded file.")
     pdf_path: Path
-    ks: list[int] = Field(min_length=1, description="Cut-offs the retrieval metrics use.")
+    pages: list[int] | None = Field(
+        default=None, description="1-based pages to read. None: the whole PDF."
+    )
+    ks: list[PositiveInt] = Field(min_length=1, description="Cut-offs the retrieval metrics use.")
+    token_budgets: list[PositiveInt] = Field(
+        min_length=1, description="Budgets of `recall_at_tokens`. Configs are ranked on the first."
+    )
     golden_set: list[GoldenQuestion] = Field(default_factory=list)
 
     profile: DocumentProfile | None = None

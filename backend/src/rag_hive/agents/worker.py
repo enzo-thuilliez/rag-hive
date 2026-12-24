@@ -18,15 +18,21 @@ class WorkerInput(DataModel):
     worker_id: str = Field(description="Instance id in events, e.g. `worker-3`.")
     config: PipelineConfig
     pdf_path: Path
+    pages: list[int] | None = Field(
+        default=None, description="1-based pages to read. None: the whole PDF."
+    )
     questions: list[GoldenQuestion]
-    top_k: int = Field(ge=1, description="Chunks to retrieve per question: the largest k scored.")
+    top_k: int = Field(ge=1, description="Fewest chunks to retrieve: the largest k scored.")
+    min_tokens: int = Field(
+        ge=1, description="Fewest normalized tokens to retrieve: the largest budget scored."
+    )
 
 
 class QuestionRetrieval(DataModel):
     """What the pipeline retrieved for one question."""
 
     question_id: str
-    hits: list[ScoredChunk] = Field(description="Best first, at most `top_k`.")
+    hits: list[ScoredChunk] = Field(description="Best first.")
     latency_ms: float = Field(ge=0)
 
 
@@ -51,7 +57,11 @@ class WorkerUpdate(TypedDict):
 
 
 async def run_worker(inp: WorkerInput) -> WorkerOutput:
-    """Parse, chunk, embed, index, then retrieve `top_k` chunks for every question.
+    """Parse, chunk, embed, index, then retrieve chunks for every question.
+
+    Embeds chunks and queries only when the retriever sets `uses_embeddings`. Retrieves at least
+    `top_k` chunks per question, and more until they hold `min_tokens` tokens or the index is
+    exhausted, so small chunks can fill a token budget too.
 
     Builds each component with `registry.create(name, options)`. A failure is caught, emitted
     as an `error` event and returned in `WorkerOutput.error` (AGENTS.md principle 5).

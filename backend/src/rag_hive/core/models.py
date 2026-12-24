@@ -5,9 +5,9 @@ and the dashboard can trace every retrieved passage back to where it came from i
 """
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, JsonValue
+from pydantic import Field, JsonValue, model_validator
 
 from rag_hive.core.wire import WireModel
 
@@ -33,6 +33,12 @@ class DocumentElement(WireModel):
     page: int = Field(ge=1, description="1-based page number.")
     element_type: ElementType
     bbox: BoundingBox | None = None
+    html: str | None = Field(
+        default=None, description="A table as an HTML `<table>`, when the parser keeps structure."
+    )
+    level: int | None = Field(
+        default=None, ge=1, description="Depth of a heading: 1 for the top level."
+    )
 
 
 class ParsedDocument(WireModel):
@@ -50,6 +56,9 @@ class Chunk(WireModel):
     id: str
     text: str
     page: int = Field(ge=1, description="1-based page the chunk starts on.")
+    page_end: int | None = Field(
+        default=None, description="Page the chunk ends on. None: the page it starts on."
+    )
     element_type: ElementType
     parent_id: str | None = Field(
         default=None, description="Id of the enclosing chunk, for hierarchical chunking."
@@ -57,6 +66,19 @@ class Chunk(WireModel):
     bbox: BoundingBox | None = None
     parser: str = Field(description="Registry name of the parser the text came from.")
     metadata: dict[str, JsonValue] = Field(default_factory=dict)
+
+    @property
+    def last_page(self) -> int:
+        """Page the chunk ends on."""
+        return self.page if self.page_end is None else self.page_end
+
+    @model_validator(mode="after")
+    def _check_page_order(self) -> Self:
+        """A chunk cannot end before it starts."""
+        if self.last_page < self.page:
+            msg = f"chunk {self.id} ends on page {self.page_end}, before page {self.page}"
+            raise ValueError(msg)
+        return self
 
 
 class ScoredChunk(WireModel):
