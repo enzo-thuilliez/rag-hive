@@ -66,8 +66,7 @@ async def run_grid(  # noqa: PLR0913 -- the scoring settings are keyword-only
     await asyncio.to_thread(raw_dir.mkdir, parents=True, exist_ok=True)
     results = []
     for config in grid:
-        label = " / ".join(filter(None, [config.parser, config.chunker, config.embedder]))
-        label = f"{config.id}: {label} / {config.retriever}"
+        label = f"{config.id}: {' / '.join(config.components)}"
         try:
             run = await runner.run(config, questions, top_k=max(ks), min_tokens=max(token_budgets))
             result = await _score(runner, config, run, questions, ks, token_budgets)

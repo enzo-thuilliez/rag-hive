@@ -24,6 +24,19 @@ class PipelineConfig(DataModel):
     chunker_options: dict[str, JsonValue] = Field(default_factory=dict)
     embedder_options: dict[str, JsonValue] = Field(default_factory=dict)
     retriever_options: dict[str, JsonValue] = Field(default_factory=dict)
+    reranker: str | None = Field(
+        default=None, description="Reorders the retriever's first results. None: no reranking."
+    )
+    reranker_options: dict[str, JsonValue] = Field(default_factory=dict)
+    rerank_candidates: int = Field(
+        default=50, ge=1, description="How many of the first results are reranked."
+    )
+
+    @property
+    def components(self) -> list[str]:
+        """The names of the components, in the order they run."""
+        names = [self.parser, self.chunker, self.embedder, self.retriever, self.reranker]
+        return [name for name in names if name is not None]
 
 
 class QuestionRetrieval(DataModel):

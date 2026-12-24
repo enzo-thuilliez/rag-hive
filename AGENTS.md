@@ -6,7 +6,7 @@ Hive's own agents and events, then the issue → branch → PR workflow. Humans:
 is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > **Current stage: the backend works end to end, the dashboard is next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
-> Parsers, chunkers, embedder, retrievers, metrics, benchmark command and agents are real (module
+> Parsers, chunkers, embedder, retrievers, reranker, metrics, benchmark command and agents are real (module
 > map in [docs/architecture.md](docs/architecture.md#module-map)). Interfaces are frozen:
 > changing one needs an ADR (ADR-006).
 
@@ -33,7 +33,7 @@ A monorepo with two independent projects:
   - `core/`: `WireModel` (camelCase JSON base), `DataModel` (snake_case base for repo files
     and agent state), data models (`ParsedDocument`, `Chunk`, `ScoredChunk`), `Component` base
     and the generic `Registry`.
-  - `parsers/`, `chunkers/`, `embedders/`, `retrievers/`: one async ABC + one registry each in
+  - `parsers/`, `chunkers/`, `embedders/`, `retrievers/`, `rerankers/`: one async ABC + one registry each in
     `base.py`. Implementations go in sibling modules, register with `@<kind>_registry.register`
     and, except for embedders, are imported automatically (modules starting with `_` are helpers).
     `embedders/sentence_transformer.py` is the default (BGE-M3).

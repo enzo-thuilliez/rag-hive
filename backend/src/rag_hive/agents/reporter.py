@@ -147,8 +147,7 @@ def _facts(metric: str, ranking: Sequence[RankedConfig]) -> str:
 
 def _name(config: PipelineConfig) -> str:
     """Name a pipeline by its components."""
-    parts = [config.parser, config.chunker, config.embedder, config.retriever]
-    return " / ".join(part for part in parts if part)
+    return " / ".join(config.components)
 
 
 def _messages(profile: DocumentProfile, facts: str) -> list[LLMMessage]:

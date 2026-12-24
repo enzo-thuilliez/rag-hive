@@ -34,6 +34,7 @@ Interfaces are frozen
 | `core/models.py` | `ParsedDocument`, `Chunk`, `ScoredChunk`: data between pipeline stages | real |
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
 | `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each; every other module is a component and registers itself | real, one module per component |
+| `rerankers/` | `Reranker` ABC + registry (ADR-012); `cross_encoder.py`, needs the `embeddings` extra. Only runs when a config asks for it | real |
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` | document profile: measured layout, language from the LLM | real |
@@ -145,7 +146,7 @@ See
 
 ## Pipeline components
 
-`parsers`, `chunkers`, `embedders` and `retrievers` each expose an async ABC and a registry
+`parsers`, `chunkers`, `embedders`, `retrievers` and `rerankers` each expose an async ABC and a registry
 ([ADR-003](../DECISIONS.md#adr-003-async-component-interfaces-behind-name-registries)). Data
 flows PDF → `ParsedDocument` (elements with page, type, bbox) → `Chunk`s (with provenance) →
 vectors → `ScoredChunk`s.

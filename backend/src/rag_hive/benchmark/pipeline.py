@@ -1,4 +1,4 @@
-"""Runs a pipeline config on a document: parse, chunk, embed, index, then search."""
+"""Runs a pipeline config on a document: parse, chunk, embed, index, search, then rerank."""
 
 import asyncio
 import json
@@ -17,6 +17,7 @@ from rag_hive.embedders import embedder_registry
 from rag_hive.evaluation.golden import GoldenQuestion
 from rag_hive.evaluation.span_matching import normalize_text
 from rag_hive.parsers import parser_registry
+from rag_hive.rerankers import Reranker, reranker_registry
 from rag_hive.retrievers import Retriever, retriever_registry
 
 
@@ -80,6 +81,11 @@ class PipelineRunner:
         if retriever.uses_embeddings and config.embedder is None:
             msg = f"{config.id}: the {config.retriever} retriever needs an embedder"
             raise ValueError(msg)
+        reranker = (
+            reranker_registry.create(config.reranker, config.reranker_options)
+            if config.reranker
+            else None
+        )
         tell = on_progress or _ignore
         tell("Parsing", 0.05)
         document = await self._parse(config)
@@ -95,7 +101,7 @@ class PipelineRunner:
         tell("Searching", 0.8)
         return PipelineRun(
             retrievals=[
-                await self._retrieve(config, retriever, question, top_k, min_tokens)
+                await self._retrieve(config, retriever, reranker, question, top_k, min_tokens)
                 for question in questions
             ],
             chunk_count=len(chunks.value),
@@ -107,17 +113,22 @@ class PipelineRunner:
         """Return the document as the config's parser reads it."""
         return (await self._parse(config)).value
 
-    async def _retrieve(
+    async def _retrieve(  # noqa: PLR0913, PLR0917 -- private, called once
         self,
         config: PipelineConfig,
         retriever: Retriever,
+        reranker: Reranker | None,
         question: GoldenQuestion,
         top_k: int,
         min_tokens: int,
     ) -> QuestionRetrieval:
-        """Search until the hits hold `min_tokens`, asking for twice as many each time."""
+        """Search until the hits hold `min_tokens`, asking for twice as many each time.
+
+        Only the first `rerank_candidates` are reranked. The others follow, as retrieved.
+        """
         vector = await self._embed_query(config, question) if retriever.uses_embeddings else None
-        k = top_k
+        candidates = config.rerank_candidates if reranker else 0
+        k = max(top_k, candidates)
         while True:
             start = perf_counter()
             hits = await retriever.search(question.question, k, vector.value if vector else None)
@@ -125,6 +136,11 @@ class PipelineRunner:
             if len(hits) < k or _token_count(hits) >= min_tokens:
                 break
             k *= 2
+        if reranker:
+            start = perf_counter()
+            best = await reranker.rerank(question.question, hits[:candidates])
+            hits = [*best, *hits[candidates:]]
+            seconds += perf_counter() - start
         return QuestionRetrieval(
             question_id=question.id,
             hits=hits,

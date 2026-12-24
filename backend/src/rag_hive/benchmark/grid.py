@@ -7,6 +7,7 @@ from rag_hive.benchmark.models import PipelineConfig
 from rag_hive.chunkers import chunker_registry
 from rag_hive.embedders import embedder_registry
 from rag_hive.parsers import parser_registry
+from rag_hive.rerankers import reranker_registry
 from rag_hive.retrievers import retriever_registry
 
 
@@ -15,6 +16,7 @@ def build_grid(
     chunkers: Sequence[str] | None = None,
     embedders: Sequence[str] | None = None,
     retrievers: Sequence[str] | None = None,
+    rerankers: Sequence[str | None] = (None,),
 ) -> list[PipelineConfig]:
     """Return every combination of the given components, with their default options.
 
@@ -26,6 +28,8 @@ def build_grid(
         chunkers: Chunker names.
         embedders: Embedder names.
         retrievers: Retriever names.
+        rerankers: Reranker names, and None for the pipelines without one. Without any by
+            default, since each one multiplies the grid.
 
     Raises:
         UnknownComponentError: If a name isn't registered.
@@ -43,7 +47,8 @@ def build_grid(
             searches += [(embedder, name) for embedder in chosen_embedders]
         else:
             searches.append((None, name))
-    combinations = product(chosen_parsers, chosen_chunkers, searches)
+    chosen_rerankers = [name and reranker_registry.get(name).name for name in rerankers]
+    combinations = product(chosen_parsers, chosen_chunkers, searches, chosen_rerankers)
     return [
         PipelineConfig(
             id=f"cfg-{number}",
@@ -51,6 +56,9 @@ def build_grid(
             chunker=chunker,
             embedder=embedder,
             retriever=retriever,
+            reranker=reranker,
         )
-        for number, (parser, chunker, (embedder, retriever)) in enumerate(combinations, start=1)
+        for number, (parser, chunker, (embedder, retriever), reranker) in enumerate(
+            combinations, start=1
+        )
     ]

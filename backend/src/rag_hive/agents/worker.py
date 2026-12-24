@@ -66,14 +66,14 @@ async def run_worker(inp: WorkerInput, context: AgentContext) -> WorkerOutput:
         context.events, inp.run_id, AgentName.WORKER, inp.worker_id, AgentName.QA_GENERATOR.value
     )
     config = inp.config
-    parts = [config.parser, config.chunker, config.embedder, config.retriever]
     try:
-        with emitter.working(" / ".join(filter(None, parts)), recoverable=True) as emit:
+        with emitter.working(" / ".join(config.components), recoverable=True) as emit:
             for tool, options in (
                 (config.parser, config.parser_options),
                 (config.chunker, config.chunker_options),
                 (config.embedder, config.embedder_options),
                 (config.retriever, config.retriever_options),
+                (config.reranker, config.reranker_options),
             ):
                 if tool is not None:
                     emit.tool_call(tool, options)

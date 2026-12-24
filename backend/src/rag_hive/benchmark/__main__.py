@@ -25,6 +25,7 @@ from rag_hive.embedders import embedder_registry
 from rag_hive.evaluation.golden import load_golden_set
 from rag_hive.evaluation.ranking import UnknownMetricError
 from rag_hive.parsers import parser_registry
+from rag_hive.rerankers import reranker_registry
 from rag_hive.retrievers import retriever_registry
 
 logger = logging.getLogger("rag_hive.benchmark")
@@ -41,6 +42,12 @@ def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
         "retriever": retriever_registry.names(),
     }.items():
         parser.add_argument(f"--{kind}", action="append", help=f"repeatable: {', '.join(names)}")
+    parser.add_argument(
+        "--reranker",
+        action="append",
+        help="repeatable; compares every pipeline with and without it: "
+        + ", ".join(reranker_registry.names()),
+    )
     parser.add_argument(
         "--metric", help="ranks the table, e.g. `ndcg@5` or `mrr`; default: first token budget"
     )
@@ -59,7 +66,8 @@ async def _run(settings: Settings, args: argparse.Namespace) -> bool:
         msg = f"unknown document {args.document!r} (in the manifest: {', '.join(sorted(entries))})"
         raise LookupError(msg)
     entry = entries[args.document]
-    grid = build_grid(args.parser, args.chunker, args.embedder, args.retriever)
+    rerankers = [None, *(args.reranker or [])]
+    grid = build_grid(args.parser, args.chunker, args.embedder, args.retriever, rerankers)
     golden_path = settings.golden_dir / f"{entry.id}.yaml"
     questions = load_golden_set(golden_path)
     folder = settings.corpus_raw_dir if entry.derivation is None else settings.corpus_derived_dir

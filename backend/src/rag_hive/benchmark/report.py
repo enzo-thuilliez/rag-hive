@@ -97,7 +97,7 @@ def render_markdown(report: BenchmarkReport, metric: str) -> str:
             config.parser,
             config.chunker,
             config.embedder or "-",
-            config.retriever,
+            f"{config.retriever} + {config.reranker}" if config.reranker else config.retriever,
             f"{fmean(question_values(scores, metric)):.2f}",
             f"{scores.mrr:.2f}",
             "-" if result.extracted_share is None else f"{result.extracted_share:.0%}",
@@ -117,8 +117,7 @@ def render_markdown(report: BenchmarkReport, metric: str) -> str:
     if failed:
         lines += ["", "## Failed", ""]
         lines += [
-            f"- {result.config.id} ({result.config.parser}, {result.config.chunker}, "
-            f"{result.config.embedder or '-'}, {result.config.retriever}): "
+            f"- {result.config.id} ({', '.join(result.config.components)}): "
             + " ".join(result.error.split() if result.error else [])
             for result in failed
         ]
