@@ -48,7 +48,25 @@ def fan_out_workers(state: WorkflowState) -> list[Send]:
     set's questions, `top_k = max(state.ks)`, `min_tokens = max(state.token_budgets)`, and a
     worker id `worker-<n>` (1-based, in plan order).
     """
-    raise NotImplementedError
+    if state.plan is None or state.question_set is None:
+        msg = "workers start after the Planner and the QA Generator"
+        raise ValueError(msg)
+    return [
+        Send(
+            AgentName.WORKER.value,
+            WorkerInput(
+                run_id=state.run_id,
+                worker_id=f"worker-{number}",
+                config=config,
+                pdf_path=state.pdf_path,
+                pages=state.pages,
+                questions=state.question_set.questions,
+                top_k=max(state.ks),
+                min_tokens=max(state.token_budgets),
+            ),
+        )
+        for number, config in enumerate(state.plan.configs, start=1)
+    ]
 
 
 def build_workflow() -> StateGraph[WorkflowState, AgentContext, WorkflowState, WorkflowState]:

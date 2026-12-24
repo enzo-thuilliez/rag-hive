@@ -1,13 +1,15 @@
 """What every agent receives besides its input: the LLM and a way to publish events (ADR-011)."""
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Self, TypedDict
 
 from pydantic import JsonValue
 
+from rag_hive.benchmark.pipeline import PipelineRunner
 from rag_hive.events.bus import EventPublisher
 from rag_hive.events.schema import (
     AgentName,
@@ -28,10 +30,19 @@ class AgentContext:
     Attributes:
         llm: The model agents talk to.
         events: Where agents publish their events.
+        runners: One runner per document and page selection, so workers share stages.
     """
 
     llm: LLMProvider
     events: EventPublisher
+    runners: dict[tuple[Path, tuple[int, ...] | None], PipelineRunner] = field(default_factory=dict)
+
+    def runner(self, pdf_path: Path, pages: Sequence[int] | None) -> PipelineRunner:
+        """Return the runner every worker of this run uses for a document."""
+        key = (pdf_path, None if pages is None else tuple(pages))
+        if key not in self.runners:
+            self.runners[key] = PipelineRunner(pdf_path, pages)
+        return self.runners[key]
 
 
 class _Envelope(TypedDict):
