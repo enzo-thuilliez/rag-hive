@@ -5,13 +5,12 @@ repo; `CLAUDE.md` only imports it. Three parts: how to work in the repo, the con
 Hive's own agents and events, then the issue → branch → PR workflow. Humans: the same workflow
 is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Current stage: scaffolding and corpus done, golden set next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
-> Every planned module exists as a typed stub: models, interfaces and docstrings, with bodies
-> that raise `NotImplementedError` (module map in
-> [docs/architecture.md](docs/architecture.md#module-map)). The registries, the event schema,
-> the endpoints and the workflow wiring are real; no parser, chunker, embedder, retriever, LLM,
-> agent or metric logic is. Check before calling a function as if it works. Stub signatures
-> are frozen: changing one needs an ADR (ADR-006).
+> **Current stage: components in progress** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
+> Every planned module exists, some only as a typed stub whose bodies raise
+> `NotImplementedError`. The module map in
+> [docs/architecture.md](docs/architecture.md#module-map) says which. Every parser, chunker and
+> retriever module is real; no agent is. Check before calling a function as if it works. Stub
+> signatures are frozen: changing one needs an ADR (ADR-006).
 
 **Language:** everything in this repository is written in English (docs, code, comments,
 docstrings, commit messages, event text, error messages), even when the person asking for the
@@ -37,7 +36,8 @@ A monorepo with two independent projects:
     and agent state), data models (`ParsedDocument`, `Chunk`, `ScoredChunk`), `Component` base
     and the generic `Registry`.
   - `parsers/`, `chunkers/`, `embedders/`, `retrievers/`: one async ABC + one registry each in
-    `base.py`. Implementations go in sibling modules and register with `@<kind>_registry.register`.
+    `base.py`. Implementations go in sibling modules, register with `@<kind>_registry.register`
+    and, except for embedders, are imported automatically (modules starting with `_` are helpers).
     `embedders/sentence_transformer.py` is the default (BGE-M3).
   - `llm/`: `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider.
   - `events/`: the `AgentEvent` schema, SSE framing, the injectable `RunEventSource`.
