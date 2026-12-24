@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, PositiveInt
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -51,13 +51,29 @@ class Settings(BaseSettings):
     llm_model: str = "qwen3:8b"
     ollama_base_url: str = "http://127.0.0.1:11434"
     llm_timeout_seconds: float = Field(default=300.0, gt=0)
+    generated_questions: int = Field(
+        default=40, ge=1, description="Pages to ask a question about, without a golden set."
+    )
     embedding_provider: EmbeddingProviderName = "sentence-transformers"
     embedding_model: str = "BAAI/bge-m3"
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    page_image_model: str = "ModernVBERT/colmodernvbert-hf"
 
     corpus_manifest_path: Path = REPO_ROOT / "data" / "corpus" / "manifest.yaml"
     corpus_raw_dir: Path = REPO_ROOT / "data" / "corpus" / "raw"
     corpus_derived_dir: Path = REPO_ROOT / "data" / "corpus" / "derived"
     golden_dir: Path = REPO_ROOT / "data" / "golden"
+    review_dir: Path = REPO_ROOT / "data" / "reviews"
+    upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    max_upload_mb: int = Field(default=100, ge=1)
+    worker_concurrency: int = Field(
+        default=4, ge=1, description="Pipelines a run of the dashboard executes at once."
+    )
+    benchmark_dir: Path = REPO_ROOT / "data" / "benchmarks"
+    benchmark_ks: list[PositiveInt] = Field(default=[1, 3, 5, 10], min_length=1)
+    benchmark_token_budgets: list[PositiveInt] = Field(
+        default=[2000, 1000, 500], min_length=1, description="Configs are ranked on the first one."
+    )
     corpus_download_timeout_seconds: float = Field(default=120.0, gt=0)
     corpus_user_agent: str = "rag-hive-corpus/0.1 (+https://github.com/enzo-thuilliez/rag-hive)"
 

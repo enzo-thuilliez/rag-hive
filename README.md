@@ -14,8 +14,9 @@
 
 </div>
 
-> **Status:** scaffolding and corpus done; the golden set is next. Every module exists as a typed
-> stub; no parser, chunker, embedder, retriever or agent logic runs yet. See the [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones).
+> **Status:** the pipelines, metrics, benchmark command (`make bench`) and agents work. The
+> dashboard still shows a simulated run, and no reviewed golden set is published yet.
+> See the [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones).
 
 ## Why
 
@@ -84,6 +85,8 @@ corepack), and `make`.
 git clone https://github.com/enzo-thuilliez/rag-hive.git && cd rag-hive
 cp .env.example .env   # local defaults, no API keys
 make install           # uv sync, pnpm install, git hooks
+# optional, for dense and hybrid search (brings PyTorch): cd backend && uv sync --extra embeddings
+# optional, for the docling parser (PyTorch too): cd backend && uv sync --extra docling
 make dev               # backend on :8000 + frontend on :5173
 make corpus            # download and verify the benchmark PDFs
 ```

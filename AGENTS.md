@@ -5,13 +5,10 @@ repo; `CLAUDE.md` only imports it. Three parts: how to work in the repo, the con
 Hive's own agents and events, then the issue → branch → PR workflow. Humans: the same workflow
 is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Current stage: scaffolding and corpus done, golden set next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
-> Every planned module exists as a typed stub: models, interfaces and docstrings, with bodies
-> that raise `NotImplementedError` (module map in
-> [docs/architecture.md](docs/architecture.md#module-map)). The registries, the event schema,
-> the endpoints and the workflow wiring are real; no parser, chunker, embedder, retriever, LLM,
-> agent or metric logic is. Check before calling a function as if it works. Stub signatures
-> are frozen: changing one needs an ADR (ADR-006).
+> **Current stage: the backend works end to end, the dashboard is next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
+> Parsers, chunkers, embedder, retrievers, reranker, metrics, benchmark command and agents are real (module
+> map in [docs/architecture.md](docs/architecture.md#module-map)). Interfaces are frozen:
+> changing one needs an ADR (ADR-006).
 
 **Language:** everything in this repository is written in English (docs, code, comments,
 docstrings, commit messages, event text, error messages), even when the person asking for the
@@ -36,8 +33,9 @@ A monorepo with two independent projects:
   - `core/`: `WireModel` (camelCase JSON base), `DataModel` (snake_case base for repo files
     and agent state), data models (`ParsedDocument`, `Chunk`, `ScoredChunk`), `Component` base
     and the generic `Registry`.
-  - `parsers/`, `chunkers/`, `embedders/`, `retrievers/`: one async ABC + one registry each in
-    `base.py`. Implementations go in sibling modules and register with `@<kind>_registry.register`.
+  - `parsers/`, `chunkers/`, `embedders/`, `retrievers/`, `rerankers/`: one async ABC + one registry each in
+    `base.py`. Implementations go in sibling modules, register with `@<kind>_registry.register`
+    and, except for embedders, are imported automatically (modules starting with `_` are helpers).
     `embedders/sentence_transformer.py` is the default (BGE-M3).
   - `llm/`: `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider.
   - `events/`: the `AgentEvent` schema, SSE framing, the injectable `RunEventSource`.
@@ -47,8 +45,11 @@ A monorepo with two independent projects:
   - `corpus/`: `CorpusEntry` / `CorpusManifest`, manifest loading, the checksum-verified
     downloader, image-only derived files (`derive.py`) and `python -m rag_hive.corpus`
     (`make corpus`).
-  - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `metrics/retrieval.py`,
+  - `benchmark/`: the config grid, `PipelineRunner` (runs a config, shares stages between
+    configs), scoring of a grid and `python -m rag_hive.benchmark` (`make bench`).
+  - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `scoring.py`, `metrics/retrieval.py`,
     `metrics/parsing.py`.
+  - `runs/`: the documents a run can use and `RunManager`, which executes runs in the background.
   - `schema.py`: `make schema` exports wire types to `frontend/src/api/schema.json` and the
     `CorpusEntry` / `GoldenQuestion` schemas to `docs/schemas/`.
 - `frontend/`: Vite + React + TypeScript app managed with pnpm. `src/api/` holds the typed
@@ -86,6 +87,7 @@ make typecheck    # mypy --strict, tsc -b
 make test         # pytest, vitest
 make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
+make bench        # score every pipeline on a document: DOC=<id> ARGS="--retriever bm25"
 make help
 ```
 
@@ -127,7 +129,8 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 
 Each agent module in [`agents/`](backend/src/rag_hive/agents/) defines its input model (the
 `WorkflowState` keys it reads), its output model, a `run_*` function and a LangGraph node that
-returns only the keys it writes. Workers get their `WorkerInput` through LangGraph's `Send`, one
+returns only the keys it writes. The LLM and the event publisher come from the run's
+`AgentContext` ([ADR-011](DECISIONS.md#adr-011-agents-get-the-llm-and-their-event-publisher-from-the-runs-context)). Workers get their `WorkerInput` through LangGraph's `Send`, one
 per config, and append to `worker_outputs`. The Worker embeds; retrievers only receive vectors
 (ADR-009). Questions use the golden-set format
 (`GoldenQuestion`) whether they come from the golden set or the LLM.
@@ -142,7 +145,8 @@ actual workers are created at runtime.
 1. **Components come from registries.** The Planner only proposes names that are registered in
    `parser_registry`, `chunker_registry`, `embedder_registry` and `retriever_registry`, and
    builds them with `registry.create(name, config)`. No agent instantiates a component class
-   directly.
+   directly. Rerankers will get their own registry
+   ([ADR-012](DECISIONS.md#adr-012-rerankers-are-a-component-kind-page-image-retrieval-is-a-retriever)).
 2. **Scores come from evaluation code.** The Judge may use an LLM as a grader, but every number
    on the dashboard traces back to a metric in `rag_hive.evaluation`, never to free text.
    Configs are ranked on recall at a token budget, and ties are reported as ties (ADR-009).
@@ -175,10 +179,15 @@ Every event carries `runId`, `seq`, `timestamp`, `agent`, `agentInstanceId`,
 
 Invariants:
 
-- `seq` starts at 0 and strictly increases within a run. It is the SSE `id`.
+- `seq` starts at 0 and strictly increases within a run. The event bus assigns it. It is the
+  SSE `id`.
 - Singleton agents leave `agentInstanceId` null. Workers set it (`worker-<n>`) and set
   `parentInstanceId` to the agent that spawned them, so the map can attach them.
-- An agent's events are bracketed by `agent_started` and either `result` or `error`.
+- An agent's events are bracketed by `agent_started` and either `result` or `error`. A
+  `handoff` comes before the `result`.
+- A failing worker emits a `recoverable` error; any other agent's error is not recoverable.
+- A run's last event is the Reporter's `result` or an `error` that is not recoverable. The
+  stream then ends.
 - Adding a field or an event type is a contract change: update the schema, run `make schema`,
   update the TS mirror and this table in the same PR.
 
@@ -193,7 +202,7 @@ data: <event JSON>
 ```
 
 A client that reconnects sends `Last-Event-ID: <seq>` and receives only later events. A
-non-integer `Last-Event-ID` returns 400.
+non-integer `Last-Event-ID` returns 400, an unknown run 404.
 
 ## Workflow for coding agents
 

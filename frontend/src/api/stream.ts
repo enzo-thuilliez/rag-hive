@@ -5,8 +5,8 @@ import { API_PREFIX } from "./client";
 import { AGENT_EVENT_TYPES, AGENT_NAMES, type AgentEvent } from "./events";
 
 /**
- * State of the connection. `empty`: the backend closed the stream without sending anything,
- * which is what it does for every run until the event bus exists.
+ * State of the connection. `empty`: the backend closed the stream without sending anything.
+ * `offline`: it refused the stream or can't be reached; the browser doesn't say which.
  */
 export type StreamStatus = "connecting" | "live" | "reconnecting" | "ended" | "empty" | "offline";
 

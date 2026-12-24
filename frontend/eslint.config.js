@@ -25,7 +25,7 @@ export default defineConfig(
   {
     // TSDoc on every exported declaration. Types live in TS, so tags carry no types.
     files: ["src/**/*.{ts,tsx}"],
-    ignores: ["src/**/*.test.ts"],
+    ignores: ["src/**/*.test.{ts,tsx}"],
     extends: [jsdoc.configs["flat/recommended-typescript-error"]],
     rules: {
       "jsdoc/require-jsdoc": [

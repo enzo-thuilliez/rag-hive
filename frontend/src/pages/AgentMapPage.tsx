@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
-import { getRunGraph } from "../api/client";
+import { getHealth, getRunGraph } from "../api/client";
 import type { AgentEvent } from "../api/events";
 import type { RunGraph } from "../api/graph";
 import { followRun, type StreamStatus } from "../api/stream";
@@ -84,19 +84,23 @@ function SimulatedRun({ selection }: { selection: GridSelection }) {
   );
 }
 
-const STATUS_TEXT: Record<StreamStatus, string> = {
+/** `unknown`: the backend answers, but has no such run. */
+type RunStatus = StreamStatus | "unknown";
+
+const STATUS_TEXT: Record<RunStatus, string> = {
   connecting: "Connecting to the backend",
   live: "Live",
   reconnecting: "Connection lost, reconnecting",
   ended: "Run finished",
-  empty: "The backend has no events for this run. It can't execute runs yet.",
+  empty: "The backend closed the stream before the first event.",
+  unknown: "The backend doesn't know this run. It forgets its runs when it restarts.",
   offline: "Can't reach the backend. Start it with make dev, then reload.",
 };
 
 function BackendRun({ runId }: { runId: string }) {
   const [graph, setGraph] = useState<RunGraph>(DEMO_GRAPH);
   const [events, setEvents] = useState<AgentEvent[]>([]);
-  const [status, setStatus] = useState<StreamStatus>("connecting");
+  const [status, setStatus] = useState<RunStatus>("connecting");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,7 +111,17 @@ function BackendRun({ runId }: { runId: string }) {
       (event) => {
         setEvents((previous) => [...previous, event]);
       },
-      setStatus,
+      (next) => {
+        setStatus(next);
+        if (next !== "offline") return;
+        // A refused stream and an unreachable backend look the same to the browser.
+        getHealth(controller.signal).then(
+          () => {
+            setStatus("unknown");
+          },
+          () => undefined,
+        );
+      },
     );
     return () => {
       controller.abort();
@@ -123,7 +137,15 @@ function BackendRun({ runId }: { runId: string }) {
       controls={
         <p className="stream-status" role="status">
           {STATUS_TEXT[status]}
-          {(status === "empty" || status === "offline") && (
+          {status === "ended" && events.at(-1)?.type === "result" && (
+            <Link
+              className="player-button player-next"
+              to={`/runs/${encodeURIComponent(runId)}/results`}
+            >
+              See results
+            </Link>
+          )}
+          {["empty", "offline", "unknown"].includes(status) && (
             <Link to={`/runs/${DEMO_RUN_ID}/map`}>Watch the simulated run</Link>
           )}
         </p>

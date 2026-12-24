@@ -188,8 +188,54 @@ main a:not([class]) {
   margin-top: 20px;
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem);
 }
-.hero-text > .hero-note {
+/* Starting a run */
+.start {
+  display: grid;
+  gap: 12px;
+  max-width: 34rem;
+  margin-top: 24px;
+}
+.start label {
+  display: grid;
+  gap: 4px;
+  font-weight: 650;
+}
+.start select,
+.start input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 450;
+}
+.start input {
+  padding: 9px 12px;
+}
+.start-drag select,
+.start-drag input {
+  border-color: var(--violet);
+  background: var(--mist);
+}
+.start .cta {
+  justify-self: start;
+  margin-top: 8px;
+}
+.start .cta:disabled {
+  background: var(--quiet);
+  cursor: default;
+}
+.start-note {
   font-size: 0.95rem;
+}
+.start-error {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  overflow-wrap: anywhere;
 }
 .cta {
   display: inline-grid;
@@ -299,11 +345,39 @@ main a:not([class]) {
   background: var(--night);
   color: #fff;
 }
-.grid-comb > p {
+.grid-comb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  min-height: 48px;
   margin-bottom: 20px;
+}
+.grid-comb-head p {
+  flex: 1 1 18rem;
+  max-width: 44rem;
   font-weight: 550;
 }
-.grid-comb > div {
+.simulate {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--sulphur);
+  border-radius: 6px;
+  color: var(--sulphur);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.simulate:hover {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.grid-comb :focus-visible {
+  outline-color: #fff;
+}
+.grid-comb-cells {
   position: relative;
 }
 .wax {
@@ -535,6 +609,50 @@ main a:not([class]) {
 .log-error {
   color: #ff9d95;
 }
+.map-head .map-fatal {
+  max-width: 46rem;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--alarm);
+  color: var(--ink);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.inspector progress {
+  width: 100%;
+  height: 10px;
+  margin-top: 12px;
+  accent-color: var(--sulphur);
+}
+.failures {
+  margin-top: 12px;
+  font-size: 15px;
+}
+.failures details {
+  padding: 4px 0;
+  border-bottom: 1px solid var(--cell);
+}
+.failures summary {
+  padding: 9px 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.failures summary b {
+  color: #ff9d95;
+  font-weight: 650;
+}
+.failures ul {
+  max-height: 230px;
+  overflow-y: auto;
+}
+.failures li button {
+  padding: 4px 0;
+  min-height: 44px;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .text-button {
   min-height: 44px;
   text-decoration: underline;
@@ -694,6 +812,15 @@ main a:not([class]) {
   background: var(--ink);
   color: #fff;
 }
+.summary {
+  padding: clamp(28px, 4vw, 64px) var(--gutter) 0;
+}
+.summary p {
+  max-width: 44rem;
+  margin-top: 12px;
+  font-size: 1.1rem;
+  white-space: pre-line;
+}
 .threads-section,
 .ranking {
   padding: clamp(28px, 4vw, 64px) var(--gutter);
@@ -788,6 +915,8 @@ main a:not([class]) {
 }
 .ranking {
   background: #fff;
+}
+.threads-section + .ranking {
   padding-top: 0;
 }
 .ranking-head {
@@ -927,6 +1056,256 @@ main a:not([class]) {
 .more:hover {
   background: var(--sulphur);
 }
+.question-list {
+  padding: 0 var(--gutter) clamp(28px, 4vw, 64px);
+}
+.question-list > p {
+  margin: 8px 0 16px;
+  color: var(--quiet);
+}
+.question-list a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 52px;
+  padding: 10px 0 14px;
+  text-decoration: none;
+}
+.question-list a:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--violet);
+  text-underline-offset: 5px;
+}
+.question-list a::after,
+.question-list i {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--mist);
+}
+.question-list i {
+  z-index: 1;
+  background: #a583ff;
+}
+.question-list b {
+  flex-shrink: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+/* One question: who found it, what they retrieved, and the page it is on */
+.question-head {
+  display: grid;
+  gap: 14px;
+  padding: clamp(18px, 2.4vw, 36px) var(--gutter) clamp(22px, 3vw, 44px);
+  background: var(--sulphur);
+}
+.question-head h1 {
+  max-width: 24ch;
+  font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
+}
+.question-head p {
+  max-width: 46rem;
+  font-size: 1.1rem;
+}
+.question-head .question-count {
+  font-weight: 650;
+}
+.question-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  align-items: start;
+}
+.question-body > section {
+  padding: 28px clamp(14px, 1.6vw, 28px) 48px;
+}
+.question-body > section:first-child {
+  padding-left: var(--gutter);
+}
+.question-body > section:last-child {
+  position: sticky;
+  top: 0;
+  min-height: 100%;
+  padding-right: var(--gutter);
+  background: var(--mist);
+}
+.question-body h2 {
+  margin-bottom: 14px;
+  font-size: 1.25rem;
+}
+.finder,
+.hit {
+  display: grid;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  text-align: left;
+}
+.finder {
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+.finder i {
+  grid-row: span 2;
+  width: 22px;
+  height: 25px;
+  clip-path: var(--hexagon);
+  background: #cfc8dd;
+}
+.finder-found i {
+  background: var(--sulphur);
+}
+.finder-failed i {
+  background: var(--alarm);
+}
+.finder b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.finder span {
+  font-size: 14px;
+  color: var(--quiet);
+}
+.finder:hover,
+.hit:hover {
+  background: var(--mist);
+}
+.finder[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.finder[aria-pressed="true"] span {
+  color: var(--lilac);
+}
+.hit {
+  gap: 4px;
+  margin-bottom: 6px;
+  border: 2px solid var(--mist);
+}
+.hit-found {
+  border-color: var(--sulphur);
+}
+.hit[aria-pressed="true"] {
+  border-color: var(--violet);
+}
+.hit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 14px;
+}
+.hit-head em {
+  padding: 1px 8px;
+  background: var(--sulphur);
+  font-style: normal;
+  font-weight: 600;
+}
+.hit-text {
+  font-size: 14px;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.question-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.question-pages button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+}
+.question-pages button:hover {
+  background: #fff;
+}
+.question-pages button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.question-document > p {
+  margin-block: 0 12px;
+  font-size: 14px;
+}
+.pdf-page > div {
+  position: relative;
+  background: #fff;
+}
+.pdf-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdf-page svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: multiply;
+}
+.pdf-passage,
+.pdf-key-passage {
+  fill: var(--sulphur);
+  background: var(--sulphur);
+}
+.pdf-chunk {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 2;
+}
+.pdf-page figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.pdf-page figcaption i {
+  width: 18px;
+  height: 12px;
+  margin-left: 12px;
+}
+.pdf-key-chunk {
+  border: 2px solid var(--violet);
+}
+@media (max-width: 1120px) {
+  .question-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .question-body > section:nth-child(1) {
+    padding-right: var(--gutter);
+    grid-column: 1 / -1;
+  }
+  .question-body > section:nth-child(2) {
+    padding-left: var(--gutter);
+  }
+}
+@media (max-width: 760px) {
+  .question-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .question-body > section:nth-child(n) {
+    padding-inline: var(--gutter);
+    padding-block: 22px;
+  }
+  /* The page comes first: it is what the question is about. */
+  .question-body > section:last-child {
+    position: static;
+    order: -1;
+    min-height: 0;
+  }
+}
 .results-empty {
   display: grid;
   align-content: center;
@@ -957,6 +1336,9 @@ main a:not([class]) {
   }
   .thread-node {
     display: grid;
+    width: max-content;
+    max-width: 22vw;
+    white-space: normal;
     padding: 2px 5px;
     font-size: 13px;
     line-height: 1.2;

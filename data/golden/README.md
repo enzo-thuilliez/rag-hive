@@ -19,3 +19,7 @@ passages that answer them, copied verbatim from the PDF. The PDF itself is never
 
 An `unanswerable` question has no passage and its `answer` says why. A `multi_hop` question has at
 least two. `load_golden_set` (`backend/src/rag_hive/evaluation/golden.py`) checks all of this.
+
+`make review DOC=<document_id>` checks each passage against the PDF and asks the local LLM whether it
+supports the answer. The report goes to `data/reviews/` (not committed). It never edits this folder:
+what to change is your decision.

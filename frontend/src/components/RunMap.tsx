@@ -2,9 +2,9 @@ import { useState, type ReactNode } from "react";
 import type { AgentEvent } from "../api/events";
 import type { GraphNode, RunGraph } from "../api/graph";
 import { useWidth } from "../hooks/useWidth";
-import { STAGES } from "../lib/grid";
+import { pipelineLabel, STAGES } from "../lib/grid";
 import { hexLayout } from "../lib/hexLayout";
-import { agentIdOf, foldEvents, pipelineOf, type RunState } from "../lib/runState";
+import { agentIdOf, failureGroups, foldEvents, pipelineOf, type RunState } from "../lib/runState";
 import { HexButton } from "./HexButton";
 
 const LOG_LENGTH = 40;
@@ -34,6 +34,7 @@ function describe(event: AgentEvent): string {
 }
 
 function headline(state: RunState): string {
+  if (state.fatal) return "The run stopped";
   const total = state.workers.length;
   if (total === 0) return "Reading the document";
   const finished = state.workers.filter(({ status }) => status === "done").length;
@@ -87,7 +88,7 @@ function Workers({ state, selected, onSelect }: Omit<AgentColumnProps, "nodes">)
         const worker = state.workers[index];
         if (!worker) return null;
         const pipeline = pipelineOf(state, worker.id);
-        const name = pipeline ? STAGES.map((stage) => pipeline[stage]).join(", ") : "";
+        const name = pipeline ? pipelineLabel(pipeline) : "";
         return (
           <HexButton
             key={worker.id}
@@ -113,15 +114,50 @@ function Workers({ state, selected, onSelect }: Omit<AgentColumnProps, "nodes">)
   );
 }
 
+/** Why pipelines failed, one entry per reason, each leading to its workers. */
+function Failures({ state, onSelect }: { state: RunState; onSelect: (id: string) => void }) {
+  const groups = failureGroups(state);
+  if (groups.length === 0) return null;
+  return (
+    <section className="failures" aria-label="Failures">
+      {groups.map(({ reason, workers }) => (
+        <details key={reason}>
+          <summary>
+            <b>{workers.length} failed:</b> {reason}
+          </summary>
+          <ul>
+            {workers.map(({ id }) => {
+              const pipeline = pipelineOf(state, id);
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelect(id);
+                    }}
+                  >
+                    {pipeline ? pipelineLabel(pipeline) : id}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ))}
+    </section>
+  );
+}
+
 interface InspectorProps {
   state: RunState;
   graph: RunGraph;
   events: readonly AgentEvent[];
   selected: string | null;
+  onSelect: (id: string) => void;
   onClear: () => void;
 }
 
-function Inspector({ state, graph, events, selected, onClear }: InspectorProps) {
+function Inspector({ state, graph, events, selected, onSelect, onClear }: InspectorProps) {
   const view = selected === null ? undefined : state.agents.get(selected);
   const pipeline = selected === null ? undefined : pipelineOf(state, selected);
   const relevant = selected === null ? events : events.filter((e) => agentIdOf(e) === selected);
@@ -143,6 +179,12 @@ function Inspector({ state, graph, events, selected, onClear }: InspectorProps) 
           {STATUS_WORDS[view.status]}. {view.detail}
         </p>
       )}
+      {view?.status === "working" && (
+        <progress aria-label="Progress" value={view.progress} max={1}>
+          {Math.round(view.progress * 100)}%
+        </progress>
+      )}
+      {selected === null && <Failures state={state} onSelect={onSelect} />}
       {pipeline && view?.agent === "worker" && (
         <dl className="recipe">
           {STAGES.map((stage) => (
@@ -195,6 +237,13 @@ export function RunMap({ graph, events, runName, controls }: RunMapProps) {
         <div>
           <p>{runName}</p>
           <h1>{headline(state)}</h1>
+          {state.fatal && (
+            <p className="map-fatal" role="alert">
+              {graph.nodes.find(({ agent }) => agent === state.fatal?.agent)?.label ??
+                state.fatal.agent}
+              : {state.fatal.detail}
+            </p>
+          )}
         </div>
         {controls}
       </header>
@@ -209,6 +258,7 @@ export function RunMap({ graph, events, runName, controls }: RunMapProps) {
           graph={graph}
           events={events}
           selected={selected}
+          onSelect={select}
           onClear={() => {
             setSelected(null);
           }}

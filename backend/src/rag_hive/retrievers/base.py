@@ -1,7 +1,7 @@
 """Retriever interface and registry."""
 
 from abc import abstractmethod
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import ClassVar
 
 from rag_hive.core.component import Component, ComponentConfig
@@ -22,6 +22,19 @@ class Retriever(Component):
 
     uses_embeddings: ClassVar[bool] = False
     """Whether `index` and `search` need vectors. If not, the pipeline has no embedder."""
+
+    uses_page_images: ClassVar[bool] = False
+    """Whether `set_page_images` must be called before `index`, on chunks of one page each."""
+
+    def set_page_images(self, images: Mapping[int, bytes]) -> None:
+        """Receive the pages as PNG images, by 1-based number.
+
+        Raises:
+            TypeError: If the retriever does not use page images.
+        """
+        del images
+        msg = f"the {self.name} retriever does not use page images"
+        raise TypeError(msg)
 
     @abstractmethod
     async def index(

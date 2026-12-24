@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 
 from fastapi.testclient import TestClient
 
+from rag_hive.events.bus import get_event_bus
 from rag_hive.events.schema import AgentEvent, AgentName, ProgressEvent, agent_event_adapter
 from rag_hive.events.source import get_event_source
 
@@ -47,12 +48,24 @@ def use_source(client: TestClient, source: FakeEventSource) -> None:
     client.app.dependency_overrides[get_event_source] = lambda: source  # type: ignore[attr-defined]
 
 
-def test_default_source_streams_nothing(client: TestClient) -> None:
-    response = client.get("/api/runs/run-1/events")
+def test_default_source_is_the_event_bus(client: TestClient) -> None:
+    bus = get_event_bus()
+    bus.open("sse-test")
+    bus.publish(make_events(1)[0].model_copy(update={"run_id": "sse-test"}))
+    bus.close("sse-test")
+
+    response = client.get("/api/runs/sse-test/events")
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
-    assert response.text == ""
+    assert [frame["id"] for frame in parse_frames(response.text)] == ["0"]
+
+
+def test_unknown_run_is_not_found(client: TestClient) -> None:
+    response = client.get("/api/runs/nope/events")
+
+    assert response.status_code == 404
+    assert "nope" in response.json()["detail"]
 
 
 def test_frames_carry_seq_as_id_and_type_as_event(client: TestClient) -> None:

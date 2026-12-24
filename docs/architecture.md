@@ -10,7 +10,7 @@ frontend (Vite dev server :5173)          backend (uvicorn :8000)
 │ api/client.ts                │ ───────► │   runs.py ── events/source.py         │
 │ api/events.ts, api/graph.ts  │          │    │         (RunEventSource)         │
 └──────────────────────────────┘  (proxy) │    └── agents/graph.py                │
-                                          │ agents/ (LangGraph workflow, stubs)   │
+                                          │ agents/ (LangGraph workflow)          │
                                           │   uses llm/ parsers/ chunkers/        │
                                           │        embedders/ retrievers/         │
                                           │        corpus/ evaluation/            │
@@ -24,8 +24,7 @@ split lets one origin serve both. Ports and hosts come from the root `.env`.
 
 ## Module map
 
-Every module below exists. Those marked *stub* have their models, signatures and docstring
-contracts in place but bodies that raise `NotImplementedError`; their interfaces are frozen
+Interfaces are frozen
 ([ADR-006](../DECISIONS.md#adr-006-interfaces-are-frozen-early-changing-one-takes-a-new-adr)).
 
 | Module (`backend/src/rag_hive/`) | Role | State |
@@ -34,20 +33,32 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `core/wire.py`, `core/data.py` | `WireModel` (camelCase, frontend) and `DataModel` (snake_case, files and agent state) | real |
 | `core/models.py` | `ParsedDocument`, `Chunk`, `ScoredChunk`: data between pipeline stages | real |
 | `core/component.py`, `core/registry.py` | `Component` base and name → class `Registry` | real |
-| `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each | interfaces, no implementation |
-| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default | stub |
+| `parsers/`, `chunkers/`, `retrievers/` | async ABC + registry each; every other module is a component and registers itself | real, one module per component |
+| `retrievers/colpali.py` | searches page images, on `page` chunks only (ADR-012); needs the `embeddings` extra | real |
+| `rerankers/` | `Reranker` ABC + registry (ADR-012); `cross_encoder.py`, needs the `embeddings` extra. Only runs when a config asks for it | real |
+| `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
-| `agents/profiler.py` … `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
+| `agents/profiler.py` | document profile: measured layout, language from the LLM | real |
+| `agents/planner.py` | grid of registered components chosen by the LLM | real |
+| `agents/qa_generator.py` | golden set, or questions from the LLM with checked passages | real |
+| `agents/worker.py` | one pipeline run end to end with `PipelineRunner` | real |
+| `agents/judge.py` | scores from `evaluation/`, no LLM | real |
+| `agents/reporter.py` | ranking and ties from the scores, summary from the LLM | real |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
-| `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real, except `fan_out_workers` |
+| `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real |
 | `agents/topology.py` | `RunGraph` wire types | real |
-| `events/` | `AgentEvent` schema, SSE framing, `RunEventSource` | real (empty source) |
+| `events/` | `AgentEvent` schema, SSE framing, `RunEventBus` (in memory) | real |
+| `agents/context.py` | `AgentContext` (LLM and event publisher), `AgentEmitter` | real |
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
-| `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | stub |
-| `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | stub |
-| `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | stub |
+| `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
+| `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
+| `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |
+| `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
+| `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
+| `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |
+| `runs/` | documents a run can use, uploads, `RunManager` (background runs, reports in memory) | real |
 | `api/` | the `/api` router | real |
 | `schema.py` | `make schema`: wire schema to the frontend, data schemas to `docs/schemas/` | real |
 
@@ -116,20 +127,27 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
+| GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
+| POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
+| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
+| GET | `/api/runs/{run_id}/results?metric=&questionType=` | The finished run's ranking on a metric, with one score per question |
+| GET | `/api/runs/{run_id}/questions/{question_id}` | A question's passages, located on their page, and what each pipeline retrieved |
+| GET | `/api/documents/{document_id}/pages/{number}` | A page as a PNG, 2 pixels per PDF point |
 | GET | `/api/runs/{run_id}/events` | SSE stream of `AgentEvent` ([AGENTS.md](../AGENTS.md#sse-transport)) |
 | GET | `/api/runs/{run_id}/graph` | `RunGraph` (static topology for now) |
 | GET | `/api/docs`, `/api/openapi.json` | Swagger UI and the OpenAPI schema |
 
 ## Event stream
 
-The endpoint reads from a `RunEventSource` (a FastAPI dependency). The default
-`EmptyEventSource` yields nothing, so the stream closes immediately. The agents step replaces it with
-an event bus the agents publish to, which must replay events after a given `seq`. See
+The endpoint reads from a `RunEventSource` (a FastAPI dependency): `RunEventBus`, the in-memory
+bus agents publish to. It numbers events per run, replays those after a given `seq`, and ends the
+stream once the run is closed. An unknown run returns 404. Events are lost when the backend stops.
+See
 [ADR-002](../DECISIONS.md#adr-002-sse-with-seq-ids-for-the-event-stream).
 
 ## Pipeline components
 
-`parsers`, `chunkers`, `embedders` and `retrievers` each expose an async ABC and a registry
+`parsers`, `chunkers`, `embedders`, `retrievers` and `rerankers` each expose an async ABC and a registry
 ([ADR-003](../DECISIONS.md#adr-003-async-component-interfaces-behind-name-registries)). Data
 flows PDF → `ParsedDocument` (elements with page, type, bbox) → `Chunk`s (with provenance) →
 vectors → `ScoredChunk`s.

@@ -1,7 +1,7 @@
 /** Folds a run's event stream into what the live map shows. Pure, so any moment can be replayed. */
 import type { AgentEvent, AgentName } from "../api/events";
 import type { JsonValue } from "../api/json";
-import { STAGES, type Pipeline } from "./grid";
+import { NO_EMBEDDER, STAGES, type Pipeline } from "./grid";
 
 /** Where an agent stands. */
 export type AgentStatus = "waiting" | "working" | "done" | "failed";
@@ -25,6 +25,8 @@ export interface RunState {
   workers: readonly AgentView[];
   /** Pipelines from the Planner's result; `worker-<n>` runs the n-th one. */
   pipelines: readonly Pipeline[];
+  /** The agent whose failure stopped the run, if one did. */
+  fatal: AgentView | null;
   /** True once the Reporter finished or an agent failed for good. */
   ended: boolean;
 }
@@ -46,7 +48,8 @@ export function pipelinesFromPlan(data: Record<string, JsonValue>): Pipeline[] {
   if (!Array.isArray(configs)) return [];
   return configs.flatMap((config) => {
     if (typeof config !== "object" || config === null || Array.isArray(config)) return [];
-    const { id, parser, chunker, embedder, retriever } = config;
+    const { id, parser, chunker, retriever } = config;
+    const embedder = config.embedder ?? NO_EMBEDDER;
     if (
       typeof id !== "string" ||
       typeof parser !== "string" ||
@@ -89,6 +92,7 @@ export function foldEvents(events: readonly AgentEvent[]): RunState {
   const agents = new Map<string, AgentView>();
   let pipelines: Pipeline[] = [];
   let ended = false;
+  let fatal: AgentView | null = null;
 
   for (const event of events) {
     const id = agentIdOf(event);
@@ -114,18 +118,39 @@ export function foldEvents(events: readonly AgentEvent[]): RunState {
           });
       });
     }
-    ended ||= isTerminal(event);
+    if (isTerminal(event)) {
+      ended = true;
+      if (event.type === "error") fatal = agents.get(id) ?? null;
+    }
   }
 
   const workers = [...agents.values()]
     .filter((view) => view.agent === "worker")
     .sort((a, b) => workerNumber(a.id) - workerNumber(b.id));
-  return { agents, workers, pipelines, ended };
+  return { agents, workers, pipelines, fatal, ended };
 }
 
 /** The pipeline a worker runs: `worker-<n>` takes the n-th config of the plan. */
 export function pipelineOf(state: RunState, workerId: string): Pipeline | undefined {
   return state.pipelines[workerNumber(workerId) - 1];
+}
+
+/** Workers that failed for the same reason. */
+export interface FailureGroup {
+  reason: string;
+  workers: AgentView[];
+}
+
+/** Group the failed workers by reason, most frequent first: one cause often fails many. */
+export function failureGroups(state: RunState): FailureGroup[] {
+  const groups = new Map<string, AgentView[]>();
+  for (const worker of state.workers) {
+    if (worker.status === "failed")
+      groups.set(worker.detail, [...(groups.get(worker.detail) ?? []), worker]);
+  }
+  return [...groups]
+    .map(([reason, workers]) => ({ reason, workers }))
+    .sort((a, b) => b.workers.length - a.workers.length);
 }
 
 /** The pipeline as JSON, the way the simulated Planner reports it. */

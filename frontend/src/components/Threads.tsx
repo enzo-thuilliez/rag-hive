@@ -58,7 +58,7 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
   const pathOf = (entry: RankedOutcome, order: number): string => {
     const shift = scored.length > 1 ? (order / (scored.length - 1) - 0.5) * SPREAD : 0;
     const points = stages.map((stage, index) => {
-      const node = nodeAt(stage, entry.outcome.pipeline[stage], index);
+      const node = nodeAt(stage, entry.pipeline[stage], index);
       return vertical ? { x: node.x - shift, y: node.y } : { x: node.x, y: node.y + shift };
     });
     points.push(scoreAt(entry.score ?? 0));
@@ -75,11 +75,11 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
       .join("");
   };
 
-  const dimmed = ({ outcome }: RankedOutcome) =>
-    picked !== null && !STAGES.some((stage) => outcome.pipeline[stage] === picked);
+  const dimmed = ({ pipeline }: RankedOutcome) =>
+    picked !== null && !STAGES.some((stage) => pipeline[stage] === picked);
   // Paint the best last, so it stays on top.
   const drawn = scored.map((entry, order) => ({ entry, order })).reverse();
-  const front = drawn.find(({ entry }) => entry.outcome.pipeline.id === selectedId);
+  const front = drawn.find(({ entry }) => entry.pipeline.id === selectedId);
   if (front) drawn.push(front);
   const ticks = [low, (low + high) / 2, high];
 
@@ -111,10 +111,10 @@ export function Threads({ ranking, selectedId }: ThreadsProps) {
               const end = scoreAt(entry.score ?? 0);
               return (
                 <g
-                  key={`${entry.outcome.pipeline.id}-${String(index)}`}
+                  key={`${entry.pipeline.id}-${String(index)}`}
                   className={`thread thread-${entry.standing} ${selected ? "thread-selected" : ""} ${dimmed(entry) && !selected ? "thread-dimmed" : ""}`}
                 >
-                  <title>{`${pipelineLabel(entry.outcome.pipeline)}: ${percent(entry.score ?? 0)}`}</title>
+                  <title>{`${pipelineLabel(entry.pipeline)}: ${percent(entry.score ?? 0)}`}</title>
                   <path d={pathOf(entry, order)} />
                   <circle cx={end.x} cy={end.y} r={5} />
                 </g>

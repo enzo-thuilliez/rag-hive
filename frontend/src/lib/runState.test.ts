@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { scriptDemoRun } from "../demo/demoRun";
-import { buildPipelines, fullSelection } from "./grid";
+import { buildPipelines, fullSelection, pipelineLabel } from "./grid";
 import { agentIdOf, foldEvents, isTerminal, pipelineOf, pipelinesFromPlan } from "./runState";
 
 const script = scriptDemoRun(fullSelection()).map(({ event }) => event);
@@ -42,6 +42,13 @@ describe("foldEvents", () => {
 
   it("maps worker-n to the n-th planned pipeline", () => {
     expect(pipelineOf(foldEvents(script), "worker-3")).toEqual(buildPipelines(fullSelection())[2]);
+  });
+
+  it("accepts pipelines without an embedder", () => {
+    const config = { id: "cfg-1", parser: "pypdf", chunker: "fixed", retriever: "bm25" };
+    const [pipeline] = pipelinesFromPlan({ configs: [{ ...config, embedder: null }] });
+    expect(pipeline?.embedder).toBe("none");
+    expect(pipeline && pipelineLabel(pipeline)).toBe("pypdf → fixed → bm25");
   });
 
   it("ignores malformed plans", () => {

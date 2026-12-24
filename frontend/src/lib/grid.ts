@@ -7,8 +7,8 @@ export const STAGES = ["parser", "chunker", "embedder", "retriever"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
- * Components on the roadmap for each stage. The backend registries are still empty, so this
- * list only drives the simulated run.
+ * Components the simulated run can combine. In a real run, the Planner picks among those
+ * registered in the backend.
  */
 export const PLANNED_COMPONENTS: Record<Stage, readonly string[]> = {
   parser: ["pypdf", "pdfplumber", "pymupdf", "docling"],
@@ -85,7 +85,12 @@ export function selectionToSearch(selection: GridSelection): string {
   return parts.length > 0 ? `?${parts.join("&")}` : "";
 }
 
+/** Stands for the embedder of a pipeline that has none, such as BM25 alone. */
+export const NO_EMBEDDER = "none";
+
 /** The pipeline as one readable line. */
 export function pipelineLabel(pipeline: Record<Stage, string>): string {
-  return STAGES.map((stage) => pipeline[stage]).join(" → ");
+  return STAGES.map((stage) => pipeline[stage])
+    .filter((name) => name !== NO_EMBEDDER)
+    .join(" → ");
 }
