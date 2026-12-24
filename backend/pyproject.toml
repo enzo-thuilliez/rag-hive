@@ -22,6 +22,9 @@ dependencies = [
 embeddings = [
     "sentence-transformers>=6.3.0",
 ]
+docling = [
+    "docling>=2.159.2",
+]
 
 [dependency-groups]
 dev = [
