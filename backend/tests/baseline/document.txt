@@ -1,0 +1,78 @@
+The Northmark Index rulebook
+
+This rulebook describes how the Northmark Index is built, reviewed and corrected. The index
+follows the shares of two hundred companies listed in four coastal countries. It is published
+every business day at eighteen hours, in euros and in crowns. The committee owns this text and
+may amend it after a consultation of at least thirty days.
+
+Eligible companies
+
+A company is eligible when its shares have traded for at least nine months and when investors
+can buy no less than fifteen percent of its capital. Funds, trusts and shell companies are left
+out. A company under insolvency proceedings is never eligible. A company that moves its
+registered office to another country is examined again at the next review.
+---
+Trading volume
+
+The committee measures how easily a share changes hands with the turnover ratio. The ratio
+divides the median daily value traded over a quarter by the value of the shares available to
+investors. A new member needs a turnover ratio of twenty percent. A current member stays as long
+as its ratio remains above twelve percent. Days on which the exchange was closed do not count.
+
+Shares available to investors
+
+Stakes held by governments, founders and strategic partners are not available to investors. The
+remaining share of the capital is rounded up to the next multiple of five percent. The committee
+reads the annual reports of the companies to find these stakes, and updates them in March.
+---
+Regular reviews
+
+The index is reviewed in May and in November. The committee ranks companies by size on the last
+business day of the month before the review. Changes are announced ten business days before they
+take effect. They take effect after the close of the last Friday of the review month. A review
+replaces at most twenty companies, so that funds tracking the index can follow at a fair cost.
+
+Buffer rule
+
+To limit turnover, a current member keeps its place while it ranks among the first two hundred
+and thirty companies. A company outside the index enters only when it ranks among the first one
+hundred and seventy. Between the two limits, nothing changes.
+---
+Events between reviews
+
+When a member is acquired, it leaves the index on the day its shares stop trading, and nobody
+replaces it before the next review. When a member splits in two, both parts stay until the next
+review. The larger part keeps the history of the member. A rights issue adjusts the number of
+shares on the morning the rights are detached.
+
+Suspended shares
+
+A share that stops trading keeps its last price in the calculation. After forty business days
+without trading, the committee removes it at a price of zero. If trading resumes later, the
+company is treated as a new candidate.
+---
+Weights
+
+Each company weighs in proportion to the value of its shares available to investors. No company
+may weigh more than eight percent of the index. When one goes above this limit at a review, the
+excess is spread over the other companies in proportion to their size. Between reviews, weights
+move freely with prices.
+
+Dividends
+
+The price version ignores dividends. The total return version reinvests them on the morning the
+share trades without its dividend. The net version first removes the withholding tax paid by a
+foreign investor without a treaty.
+---
+Corrections
+
+An error that moves the index by more than three basis points is corrected and published again.
+Smaller errors are corrected from the next day without a new publication. Errors found more than
+one year later are left as they are. Every correction is listed on the public page of the index
+with its cause.
+
+The committee
+
+The committee has seven members, of whom three come from outside the publisher. It meets every
+quarter. A member who holds shares of a company does not vote on questions about that company.
+Minutes are kept for ten years and shown to the supervisor on request.
