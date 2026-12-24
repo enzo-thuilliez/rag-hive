@@ -41,7 +41,8 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `agents/planner.py` | grid of registered components chosen by the LLM | real |
 | `agents/qa_generator.py` | golden set, or questions from the LLM with checked passages | real |
 | `agents/worker.py` | one pipeline run end to end with `PipelineRunner` | real |
-| `agents/judge.py`, `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
+| `agents/judge.py` | scores from `evaluation/`, no LLM | real |
+| `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real |
 | `agents/topology.py` | `RunGraph` wire types | real |
