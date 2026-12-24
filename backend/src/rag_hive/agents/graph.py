@@ -10,6 +10,7 @@ LangGraph `StateGraph` from them, and `build_run_graph` serves the same nodes an
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
+from rag_hive.agents.context import AgentContext
 from rag_hive.agents.judge import JudgeInput, judge_node
 from rag_hive.agents.planner import PlannerInput, planner_node
 from rag_hive.agents.profiler import ProfilerInput, profiler_node
@@ -50,14 +51,16 @@ def fan_out_workers(state: WorkflowState) -> list[Send]:
     raise NotImplementedError
 
 
-def build_workflow() -> StateGraph[WorkflowState, None, WorkflowState, WorkflowState]:
+def build_workflow() -> StateGraph[WorkflowState, AgentContext, WorkflowState, WorkflowState]:
     """Return the uncompiled LangGraph workflow, wired from `WORKFLOW_EDGES`.
 
     Each node receives only its input model (LangGraph `input_schema`) and returns the state
-    keys it writes. `handoff` and `fan_in` edges are plain edges; the `fan_out` edge is
-    `fan_out_workers`, and LangGraph waits for every worker before running the fan-in target.
+    keys it writes. Run it with an `AgentContext`: `ainvoke(state, context=...)`.
+
+    `handoff` and `fan_in` edges are plain edges; the `fan_out` edge is `fan_out_workers`, and
+    LangGraph waits for every worker before running the fan-in target.
     """
-    graph = StateGraph(WorkflowState)
+    graph = StateGraph(WorkflowState, context_schema=AgentContext)
     graph.add_node(AgentName.PROFILER.value, profiler_node, input_schema=ProfilerInput)
     graph.add_node(AgentName.PLANNER.value, planner_node, input_schema=PlannerInput)
     graph.add_node(AgentName.QA_GENERATOR.value, qa_generator_node, input_schema=QAGeneratorInput)
