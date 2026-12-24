@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     corpus_raw_dir: Path = REPO_ROOT / "data" / "corpus" / "raw"
     corpus_derived_dir: Path = REPO_ROOT / "data" / "corpus" / "derived"
     golden_dir: Path = REPO_ROOT / "data" / "golden"
+    review_dir: Path = REPO_ROOT / "data" / "reviews"
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
     max_upload_mb: int = Field(default=100, ge=1)
     worker_concurrency: int = Field(
