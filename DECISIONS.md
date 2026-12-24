@@ -207,3 +207,31 @@ ones, supersede them instead.
   pdfplumber's in at least 97% of cases for ECB and NVIDIA, but only 32% to 51% for the 1920
   report: its scanned tables come out by columns in one parser and by rows in the other, and
   this rule does not match those.
+
+## ADR-011: Agents get the LLM and their event publisher from the run's context
+
+- **Status:** accepted (2026-12-24). Amends the `run_*` signatures frozen by ADR-006.
+- **Context:** Agent nodes take only their input model, so they have no way to reach an
+  `LLMProvider` or to publish events. Both change per run and must be replaced by fakes in tests.
+  The event schema leaves open who numbers events and when a run's stream ends.
+- **Decision:**
+  - *Context:* an `AgentContext` (the LLM and the event publisher) is given to the graph as
+    LangGraph's runtime context: `StateGraph(WorkflowState, context_schema=AgentContext)`, then
+    `ainvoke(state, context=...)`. Node signatures do not change: a node reads it with
+    `get_runtime(AgentContext)` and passes it on. `run_*` functions take it as a second
+    parameter, so a test calls them directly with fakes.
+  - *Numbering:* the event bus assigns `seq` when an event is published, from 0 and per run.
+    Agents never choose it. One bus serves every run of the process, keyed by `run_id`.
+  - *Order:* an agent emits `agent_started`, any `tool_call` and `progress`, its `handoff`, then
+    `result` or `error`. A `handoff` therefore comes before the `result` that closes the agent.
+  - *Failures:* an agent that raises emits `error` with `recoverable` false and the run stops. A
+    failing worker emits `error` with `recoverable` true and the run goes on.
+  - *End of a run:* the Reporter's `result`, or an `error` with `recoverable` false, is the last
+    event. The code that started the run then closes it on the bus, which ends the streams.
+- **Rejected:** *Closures built in `build_workflow`* would need one graph per run and nodes that
+  cannot be imported on their own. *`config["configurable"]`* is an untyped dictionary. *A
+  module-level registry* is global state that parallel tests and runs would share. *A new
+  `run_finished` event* would change the contract for something the last event already says.
+- **Consequences:** The graph is built once and serves every run. Agents can be tested without
+  LangGraph. `build_run_graph` is unaffected. Calling a node outside a graph fails, so tests
+  use `run_*` or a compiled graph.

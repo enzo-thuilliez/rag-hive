@@ -127,7 +127,8 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 
 Each agent module in [`agents/`](backend/src/rag_hive/agents/) defines its input model (the
 `WorkflowState` keys it reads), its output model, a `run_*` function and a LangGraph node that
-returns only the keys it writes. Workers get their `WorkerInput` through LangGraph's `Send`, one
+returns only the keys it writes. The LLM and the event publisher come from the run's
+`AgentContext` ([ADR-011](DECISIONS.md#adr-011-agents-get-the-llm-and-their-event-publisher-from-the-runs-context)). Workers get their `WorkerInput` through LangGraph's `Send`, one
 per config, and append to `worker_outputs`. The Worker embeds; retrievers only receive vectors
 (ADR-009). Questions use the golden-set format
 (`GoldenQuestion`) whether they come from the golden set or the LLM.
@@ -175,10 +176,15 @@ Every event carries `runId`, `seq`, `timestamp`, `agent`, `agentInstanceId`,
 
 Invariants:
 
-- `seq` starts at 0 and strictly increases within a run. It is the SSE `id`.
+- `seq` starts at 0 and strictly increases within a run. The event bus assigns it. It is the
+  SSE `id`.
 - Singleton agents leave `agentInstanceId` null. Workers set it (`worker-<n>`) and set
   `parentInstanceId` to the agent that spawned them, so the map can attach them.
-- An agent's events are bracketed by `agent_started` and either `result` or `error`.
+- An agent's events are bracketed by `agent_started` and either `result` or `error`. A
+  `handoff` comes before the `result`.
+- A failing worker emits a `recoverable` error; any other agent's error is not recoverable.
+- A run's last event is the Reporter's `result` or an `error` that is not recoverable. The
+  stream then ends.
 - Adding a field or an event type is a contract change: update the schema, run `make schema`,
   update the TS mirror and this table in the same PR.
 
