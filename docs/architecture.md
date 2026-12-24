@@ -56,6 +56,7 @@ Interfaces are frozen
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |
+| `runs/` | documents a run can use, uploads, `RunManager` (background runs, reports in memory) | real |
 | `api/` | the `/api` router | real |
 | `schema.py` | `make schema`: wire schema to the frontend, data schemas to `docs/schemas/` | real |
 
@@ -124,6 +125,8 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
+| POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
+| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
 | GET | `/api/runs/{run_id}/events` | SSE stream of `AgentEvent` ([AGENTS.md](../AGENTS.md#sse-transport)) |
 | GET | `/api/runs/{run_id}/graph` | `RunGraph` (static topology for now) |
 | GET | `/api/docs`, `/api/openapi.json` | Swagger UI and the OpenAPI schema |

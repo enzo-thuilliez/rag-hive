@@ -31,20 +31,37 @@ export function isHealthResponse(value: unknown): value is HealthResponse {
   return body.status === "ok" && typeof body.version === "string";
 }
 
-/** GET `API_PREFIX + path` and return the parsed JSON body. */
-async function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
+/** The reason FastAPI gives in an error body, or `null` when there is none to show. */
+async function errorDetail(response: Response): Promise<string | null> {
+  try {
+    const body = (await response.json()) as { detail?: unknown } | null;
+    return typeof body?.detail === "string" ? body.detail : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Call `API_PREFIX + path` and return the parsed JSON body. */
+async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
   const url = `${config.apiBaseUrl}${API_PREFIX}${path}`;
+  const call = `${init.method ?? "GET"} ${url}`;
   let response: Response;
   try {
-    response = await fetch(url, signal ? { signal } : {});
+    response = await fetch(url, init);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError(`GET ${url} failed: ${String(error)}`);
+    throw new ApiError(`${call} failed: ${String(error)}`);
   }
   if (!response.ok) {
-    throw new ApiError(`GET ${url} returned ${String(response.status)}`, response.status);
+    const detail = await errorDetail(response);
+    throw new ApiError(detail ?? `${call} returned ${String(response.status)}`, response.status);
   }
   return (await response.json()) as unknown;
+}
+
+/** GET `API_PREFIX + path` and return the parsed JSON body. */
+function getJson(path: string, signal?: AbortSignal): Promise<unknown> {
+  return requestJson(path, signal ? { signal } : {});
 }
 
 /** Fetch the backend health. Rejects with `ApiError` if it is unreachable or unhealthy. */
@@ -68,4 +85,47 @@ export async function getRunGraph(runId: string, signal?: AbortSignal): Promise<
   const body = await getJson(path, signal);
   if (!isRunGraph(body)) throw new ApiError(`GET ${API_PREFIX}${path} returned an unexpected body`);
   return body;
+}
+
+/** Body of `POST /api/runs`. Mirrors `StartRunRequest` in `backend/src/rag_hive/api/runs.py`. */
+export interface StartRunRequest {
+  documentId: string;
+}
+
+/** Reply of `POST /api/runs`. Mirrors `StartRunResponse` in `backend/src/rag_hive/api/runs.py`. */
+export interface StartRunResponse {
+  runId: string;
+}
+
+/** Reply of `POST /api/documents`. Mirrors `UploadResponse` in `backend/src/rag_hive/api/documents.py`. */
+export interface UploadResponse {
+  documentId: string;
+}
+
+/** Read a string field of an unknown JSON body. */
+function stringField(body: unknown, field: string, call: string): string {
+  const value = (body as Record<string, unknown> | null)?.[field];
+  if (typeof value !== "string") throw new ApiError(`${call} returned an unexpected body`);
+  return value;
+}
+
+/** Start the workflow on a document. Rejects with `ApiError`, whose message can be shown. */
+export async function startRun(documentId: string): Promise<StartRunResponse> {
+  const request: StartRunRequest = { documentId };
+  const body = await requestJson("/runs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+  });
+  return { runId: stringField(body, "runId", `POST ${API_PREFIX}/runs`) };
+}
+
+/** Upload a PDF to benchmark. Rejects with `ApiError`, whose message can be shown. */
+export async function uploadDocument(file: File): Promise<UploadResponse> {
+  const body = await requestJson(`/documents?name=${encodeURIComponent(file.name)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/pdf" },
+    body: file,
+  });
+  return { documentId: stringField(body, "documentId", `POST ${API_PREFIX}/documents`) };
 }

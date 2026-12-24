@@ -15,7 +15,9 @@ from pydantic import TypeAdapter
 
 from rag_hive.agents.topology import RunGraph
 from rag_hive.api import API_PREFIX
+from rag_hive.api.documents import UploadResponse
 from rag_hive.api.health import HealthResponse
+from rag_hive.api.runs import StartRunRequest, StartRunResponse
 from rag_hive.config import REPO_ROOT
 from rag_hive.corpus.models import CorpusEntry, CorpusManifest
 from rag_hive.evaluation.golden import GoldenQuestion
@@ -45,6 +47,9 @@ def render_wire_schema() -> str:
         "apiPrefix": API_PREFIX,
         "AgentEvent": agent_event_adapter.json_schema(mode="serialization", by_alias=True),
         "RunGraph": RunGraph.model_json_schema(mode="serialization", by_alias=True),
+        "StartRunRequest": StartRunRequest.model_json_schema(mode="serialization", by_alias=True),
+        "StartRunResponse": StartRunResponse.model_json_schema(mode="serialization", by_alias=True),
+        "UploadResponse": UploadResponse.model_json_schema(mode="serialization", by_alias=True),
         "HealthResponse": HealthResponse.model_json_schema(mode="serialization", by_alias=True),
     }
     return json.dumps(schema, indent=2, sort_keys=True) + "\n"

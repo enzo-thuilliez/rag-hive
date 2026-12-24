@@ -49,6 +49,7 @@ A monorepo with two independent projects:
     configs), scoring of a grid and `python -m rag_hive.benchmark` (`make bench`).
   - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `scoring.py`, `metrics/retrieval.py`,
     `metrics/parsing.py`.
+  - `runs/`: the documents a run can use and `RunManager`, which executes runs in the background.
   - `schema.py`: `make schema` exports wire types to `frontend/src/api/schema.json` and the
     `CorpusEntry` / `GoldenQuestion` schemas to `docs/schemas/`.
 - `frontend/`: Vite + React + TypeScript app managed with pnpm. `src/api/` holds the typed

@@ -671,5 +671,53 @@
     "title": "RunGraph",
     "type": "object"
   },
+  "StartRunRequest": {
+    "additionalProperties": false,
+    "description": "Body of `POST /api/runs`.",
+    "properties": {
+      "documentId": {
+        "description": "A corpus document or an uploaded PDF.",
+        "title": "Documentid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId"
+    ],
+    "title": "StartRunRequest",
+    "type": "object"
+  },
+  "StartRunResponse": {
+    "additionalProperties": false,
+    "description": "What `POST /api/runs` returns.",
+    "properties": {
+      "runId": {
+        "description": "Stream the run's events with this id.",
+        "title": "Runid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "runId"
+    ],
+    "title": "StartRunResponse",
+    "type": "object"
+  },
+  "UploadResponse": {
+    "additionalProperties": false,
+    "description": "Body of `POST /api/documents`.",
+    "properties": {
+      "documentId": {
+        "description": "Start a run on the PDF with this id.",
+        "title": "Documentid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId"
+    ],
+    "title": "UploadResponse",
+    "type": "object"
+  },
   "apiPrefix": "/api"
 }

@@ -61,6 +61,11 @@ class Settings(BaseSettings):
     corpus_raw_dir: Path = REPO_ROOT / "data" / "corpus" / "raw"
     corpus_derived_dir: Path = REPO_ROOT / "data" / "corpus" / "derived"
     golden_dir: Path = REPO_ROOT / "data" / "golden"
+    upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    max_upload_mb: int = Field(default=100, ge=1)
+    worker_concurrency: int = Field(
+        default=4, ge=1, description="Pipelines a run of the dashboard executes at once."
+    )
     benchmark_dir: Path = REPO_ROOT / "data" / "benchmarks"
     benchmark_ks: list[PositiveInt] = Field(default=[1, 3, 5, 10], min_length=1)
     benchmark_token_budgets: list[PositiveInt] = Field(

@@ -82,6 +82,15 @@ class RunEventBus:
         run.notify()
         return sent
 
+    def last_event(self, run_id: str) -> AgentEvent | None:
+        """Return the run's latest event, or None before the first one.
+
+        Raises:
+            UnknownRunError: If the run was not opened.
+        """
+        events = self._get(run_id).events
+        return events[-1] if events else None
+
     def close(self, run_id: str) -> None:
         """End a run: its streams finish once they have sent every event. Can be repeated.
 
