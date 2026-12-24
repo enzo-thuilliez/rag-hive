@@ -72,6 +72,25 @@ def test_a_simple_frame_is_text(tmp_path: Path) -> None:
     assert [(item.element_type, item.text) for item in parsed.elements] == [("text", "Note")]
 
 
+def test_a_frame_around_the_page_does_not_hide_the_table_in_it(tmp_path: Path) -> None:
+    # Two rows and two columns, but text in only one cell: how slides are often drawn.
+    frame = [line(5, y, 295, y) for y in (5, 380, 395)] + [
+        line(x, 5, x, 395) for x in (5, 280, 295)
+    ]
+    cells = [text_at(25, 120, "a"), text_at(125, 120, "b"), text_at(25, 150, "c")]
+    path = write_pdf(
+        tmp_path / "slide.pdf",
+        [[*frame, *GRID, *cells, text_at(125, 150, "d"), text_at(20, 40, "Title")]],
+    )
+
+    parsed = asyncio.run(parser_registry.create("pdfplumber").parse(path))
+
+    assert [(item.element_type, item.text) for item in parsed.elements] == [
+        ("text", "Title"),
+        ("table", "a | b\nc | d"),
+    ]
+
+
 def test_page_outside_the_file_is_rejected(pdf: Path) -> None:
     with pytest.raises(ValueError, match="page 3 is not in the file"):
         asyncio.run(parser_registry.create("pdfplumber").parse(pdf, [3]))

@@ -33,7 +33,8 @@ class PdfplumberConfig(ParserConfig):
 class PdfplumberParser(Parser):
     """Text blocks and tables, top to bottom.
 
-    Only tables drawn with lines are found. A frame with a single row or column is read as text.
+    Only tables drawn with straight lines are found, and only if two rows have two filled cells:
+    frames around slides, figures and notes are read as text.
     Lines run across the full page width, so columns of a multi-column page get mixed.
     """
 
@@ -70,11 +71,16 @@ class PdfplumberParser(Parser):
         """Return the page's tables and the text around them, sorted from the top."""
         found: list[tuple[BoundingBox, DocumentElement]] = []
         areas: list[BoundingBox] = []
-        for table in page.find_tables():
+        # Curves are never borders, and a vector chart can have tens of thousands of them.
+        straight = page.filter(lambda item: item.get("object_type") != "curve")
+        for table in sorted(straight.find_tables(), key=_area, reverse=True):
+            box = _box(table)
+            if any(_overlap(area, box) for area in areas):
+                continue  # nested in a table already read
             cells = table.extract()
             if _is_table(cells):
-                areas.append(_box(table))
-                found.append((_box(table), _table_element(cells, page.page_number, _box(table))))
+                areas.append(box)
+                found.append((box, _table_element(cells, page.page_number, box)))
 
         def outside_tables(item: dict[str, object]) -> bool:
             return item.get("object_type") != "char" or not any(
@@ -113,6 +119,18 @@ def _box(table: "Table") -> BoundingBox:
     return BoundingBox(x0=x0, y0=y0, x1=x1, y1=y1)
 
 
+def _area(table: "Table") -> float:
+    x0, y0, x1, y1 = table.bbox
+    return float((x1 - x0) * (y1 - y0))
+
+
+def _overlap(first: BoundingBox, second: BoundingBox) -> bool:
+    """Whether the two boxes share more than an edge."""
+    return max(first.x0, second.x0) < min(first.x1, second.x1) and max(first.y0, second.y0) < min(
+        first.y1, second.y1
+    )
+
+
 def _contains(area: BoundingBox, item: dict[str, object]) -> bool:
     """Whether the centre of a pdfplumber object is inside `area`."""
     x0, x1, top, bottom = (float(str(item[key])) for key in ("x0", "x1", "top", "bottom"))
@@ -120,8 +138,8 @@ def _contains(area: BoundingBox, item: dict[str, object]) -> bool:
 
 
 def _is_table(cells: Cells) -> bool:
-    """Whether the grid has at least two rows, two columns and some text."""
-    return len(cells) > 1 and len(cells[0]) > 1 and any(cell for row in cells for cell in row)
+    """Whether at least two rows have two filled cells."""
+    return sum(sum(bool(cell) for cell in row) > 1 for row in cells) > 1
 
 
 def _table_element(cells: Cells, page: int, bbox: BoundingBox) -> DocumentElement:
