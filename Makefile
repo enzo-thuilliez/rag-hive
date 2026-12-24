@@ -1,13 +1,13 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus bench planner-gap review
+.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test build audit diagram schema corpus bench planner-gap review
 
 DOC ?= msci-gimi-methodology
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check: lint typecheck test ## Everything CI checks: run before every PR
+check: lint typecheck test build diagram audit ## Everything CI checks: run before every PR (audit needs the network)
 
 install: ## Install backend + frontend dependencies and the git hooks
 	cd backend && uv sync
@@ -38,6 +38,16 @@ typecheck: ## Type-check (mypy --strict, tsc)
 test: ## Run all tests (pytest, vitest)
 	cd backend && uv run pytest
 	cd frontend && pnpm test
+
+build: ## Build the frontend for production
+	cd frontend && pnpm run build
+
+diagram: ## Check that the README diagram matches the code
+	python3 .github/scripts/check-diagram.py README.md
+
+audit: ## Look for known vulnerabilities in the dependencies (needs the network)
+	.github/scripts/audit-backend.sh
+	cd frontend && pnpm audit --prod --audit-level high
 
 schema: ## Export the backend wire schema to frontend/src/api/schema.json
 	cd backend && uv run python -m rag_hive.schema

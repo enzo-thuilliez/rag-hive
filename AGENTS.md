@@ -79,12 +79,14 @@ A monorepo with two independent projects:
 ### Commands
 
 ```bash
-make check        # lint + typecheck + test: everything CI checks
+make check        # lint, typecheck, test, build, diagram, audit: everything CI checks
 make install      # uv sync + pnpm install + pre-commit hooks
 make dev          # backend :8000 (reload) + frontend :5173 (proxies /api)
 make lint         # ruff check + format check, eslint, prettier check
 make typecheck    # mypy --strict, tsc -b
 make test         # pytest, vitest
+make build        # production build of the frontend
+make audit        # known vulnerabilities in the dependencies (needs the network)
 make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
 make bench        # score every pipeline on a document: DOC=<id> ARGS="--retriever bm25"
@@ -231,6 +233,6 @@ non-integer `Last-Event-ID` returns 400, an unknown run 404.
 - **Dependencies**: ask before adding one. Python with `uv add`, frontend with `pnpm add`.
 - **GitHub**: use `gh api` (REST) for issues and PRs.
 - **Frontend changes**: before/after screenshots in the PR.
-- **Before pushing**: `make check` (`make lint`, `make typecheck`, `make test`). CI runs the same.
+- **Before pushing**: `make check`. CI runs the same. Other workflows check the PR title, secrets and new dependencies.
 - **Decisions and contracts**: a decision with trade-offs gets an ADR in
   [DECISIONS.md](DECISIONS.md). A contract change updates this file in the same PR.
