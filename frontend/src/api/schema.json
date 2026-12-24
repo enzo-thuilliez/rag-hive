@@ -537,6 +537,73 @@
       }
     ]
   },
+  "DocumentsResponse": {
+    "$defs": {
+      "DocumentItem": {
+        "additionalProperties": false,
+        "description": "One document of `GET /api/documents`.",
+        "properties": {
+          "goldenQuestions": {
+            "description": "Reviewed questions. 0: the LLM writes them.",
+            "minimum": 0,
+            "title": "Goldenquestions",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Start a run on the document with this id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages a run reads. None: not known yet.",
+            "title": "Pages"
+          },
+          "ready": {
+            "description": "Whether the PDF is on the backend's machine.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "pages",
+          "ready",
+          "goldenQuestions"
+        ],
+        "title": "DocumentItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/documents`.",
+    "properties": {
+      "documents": {
+        "items": {
+          "$ref": "#/$defs/DocumentItem"
+        },
+        "title": "Documents",
+        "type": "array"
+      }
+    },
+    "required": [
+      "documents"
+    ],
+    "title": "DocumentsResponse",
+    "type": "object"
+  },
   "HealthResponse": {
     "additionalProperties": false,
     "description": "Body of `GET /api/health`.",

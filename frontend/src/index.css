@@ -188,8 +188,54 @@ main a:not([class]) {
   margin-top: 20px;
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem);
 }
-.hero-text > .hero-note {
+/* Starting a run */
+.start {
+  display: grid;
+  gap: 12px;
+  max-width: 34rem;
+  margin-top: 24px;
+}
+.start label {
+  display: grid;
+  gap: 4px;
+  font-weight: 650;
+}
+.start select,
+.start input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 450;
+}
+.start input {
+  padding: 9px 12px;
+}
+.start-drag select,
+.start-drag input {
+  border-color: var(--violet);
+  background: var(--mist);
+}
+.start .cta {
+  justify-self: start;
+  margin-top: 8px;
+}
+.start .cta:disabled {
+  background: var(--quiet);
+  cursor: default;
+}
+.start-note {
   font-size: 0.95rem;
+}
+.start-error {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  overflow-wrap: anywhere;
 }
 .cta {
   display: inline-grid;
@@ -299,11 +345,39 @@ main a:not([class]) {
   background: var(--night);
   color: #fff;
 }
-.grid-comb > p {
+.grid-comb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 32px;
+  min-height: 48px;
   margin-bottom: 20px;
+}
+.grid-comb-head p {
+  flex: 1 1 18rem;
+  max-width: 44rem;
   font-weight: 550;
 }
-.grid-comb > div {
+.simulate {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--sulphur);
+  border-radius: 6px;
+  color: var(--sulphur);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.simulate:hover {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.grid-comb :focus-visible {
+  outline-color: #fff;
+}
+.grid-comb-cells {
   position: relative;
 }
 .wax {

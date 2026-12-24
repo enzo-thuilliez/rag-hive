@@ -10,6 +10,7 @@ from pathlib import Path
 from rag_hive.config import Settings
 from rag_hive.corpus.download import document_path
 from rag_hive.corpus.manifest import load_manifest
+from rag_hive.corpus.models import CorpusEntry
 from rag_hive.evaluation.golden import GoldenQuestion, load_golden_set
 
 _PDF_HEADER = b"%PDF-"
@@ -48,6 +49,60 @@ class RunDocument:
     golden_set: list[GoldenQuestion]
 
 
+@dataclass(frozen=True, slots=True)
+class DocumentSummary:
+    """A document as offered to the person starting a run.
+
+    Attributes:
+        id: What `find_document` takes.
+        title: Title from the manifest, or the id of an upload.
+        pages: Number of pages a run reads, None if unknown.
+        ready: Whether the PDF is on this machine.
+        golden_questions: How many reviewed questions it has.
+    """
+
+    id: str
+    title: str
+    pages: int | None
+    ready: bool
+    golden_questions: int
+
+
+def list_documents(settings: Settings) -> list[DocumentSummary]:
+    """Return the corpus in manifest order, then the uploads by name. Blocking."""
+    corpus = [_summary(entry, settings) for entry in load_manifest(settings.corpus_manifest_path)]
+    uploads = [
+        DocumentSummary(path.stem, path.stem, pages=None, ready=True, golden_questions=0)
+        for path in sorted(settings.upload_dir.glob("*.pdf"))
+    ]
+    return corpus + uploads
+
+
+def _summary(entry: CorpusEntry, settings: Settings) -> DocumentSummary:
+    """Describe one corpus document."""
+    known = entry.page_range is not None or entry.pages is not None
+    return DocumentSummary(
+        id=entry.id,
+        title=entry.title,
+        pages=len(entry.selected_pages()) if known else None,
+        ready=_corpus_path(entry, settings).is_file(),
+        golden_questions=len(_golden_set(entry.id, settings)),
+    )
+
+
+def _corpus_path(entry: CorpusEntry, settings: Settings) -> Path:
+    """Return where `make corpus` puts a document."""
+    derived = entry.derivation is not None
+    folder = settings.corpus_derived_dir if derived else settings.corpus_raw_dir
+    return document_path(entry, folder)
+
+
+def _golden_set(document_id: str, settings: Settings) -> list[GoldenQuestion]:
+    """Return a corpus document's reviewed questions, or an empty list."""
+    path = settings.golden_dir / f"{document_id}.yaml"
+    return load_golden_set(path) if path.is_file() else []
+
+
 def find_document(document_id: str, settings: Settings) -> RunDocument:
     """Return the corpus document or the upload with that id. Blocking.
 
@@ -64,17 +119,15 @@ def find_document(document_id: str, settings: Settings) -> RunDocument:
             msg = f"unknown document {document_id!r}"
             raise UnknownDocumentError(msg)
         return RunDocument(document_id, uploads[document_id], pages=None, golden_set=[])
-    folder = settings.corpus_raw_dir if entry.derivation is None else settings.corpus_derived_dir
-    path = document_path(entry, folder)
+    path = _corpus_path(entry, settings)
     if not path.is_file():
         msg = f"the PDF of {document_id!r} is not on this machine: run `make corpus`"
         raise MissingFileError(msg)
-    golden_path = settings.golden_dir / f"{document_id}.yaml"
     return RunDocument(
         document_id,
         path,
         pages=entry.selected_pages() if entry.page_range else None,
-        golden_set=load_golden_set(golden_path) if golden_path.is_file() else [],
+        golden_set=_golden_set(document_id, settings),
     )
 
 

@@ -125,6 +125,7 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
+| GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
 | POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
 | GET | `/api/runs/{run_id}/events` | SSE stream of `AgentEvent` ([AGENTS.md](../AGENTS.md#sse-transport)) |

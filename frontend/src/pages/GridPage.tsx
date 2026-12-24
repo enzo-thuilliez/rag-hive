@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { StartRun } from "../components/StartRun";
 import { DEMO_RUN_ID } from "../demo/demoRun";
 import { useGridSelection } from "../hooks/useGridSelection";
 import { useWidth } from "../hooks/useWidth";
@@ -15,8 +16,6 @@ import {
 } from "../lib/grid";
 import { hexLayout } from "../lib/hexLayout";
 
-const ROADMAP_URL = "https://github.com/enzo-thuilliez/rag-hive/milestones";
-
 const STAGE_TEXT: Record<Stage, string> = {
   parser: "Parse",
   chunker: "Chunk",
@@ -24,17 +23,32 @@ const STAGE_TEXT: Record<Stage, string> = {
   retriever: "Retrieve",
 };
 
-function PipelineComb({ pipelines, focus }: { pipelines: Pipeline[]; focus: string | null }) {
+interface PipelineCombProps {
+  pipelines: Pipeline[];
+  focus: string | null;
+  /** Address of the simulated run on these pipelines. */
+  simulation: string;
+}
+
+function PipelineComb({ pipelines, focus, simulation }: PipelineCombProps) {
   const [ref, width] = useWidth();
   const [hovered, setHovered] = useState<string | null>(null);
   const layout = hexLayout(pipelines.length, width, width < 600 ? 44 : 74, 4);
   const shown = pipelines.find(({ id }) => id === hovered);
   return (
     <section className="grid-comb">
-      <p>
-        {shown ? pipelineLabel(shown) : "One cell per pipeline. Every combination gets tested."}
-      </p>
+      <div className="grid-comb-head">
+        <p>
+          {shown
+            ? pipelineLabel(shown)
+            : "No backend at hand? Pick components in the hive and watch a simulated run, with made-up scores."}
+        </p>
+        <Link className="simulate" to={simulation}>
+          Simulate {pipelines.length} {pipelines.length === 1 ? "pipeline" : "pipelines"}
+        </Link>
+      </div>
       <div
+        className="grid-comb-cells"
         ref={ref}
         aria-hidden="true"
         style={{ height: layout.height }}
@@ -67,7 +81,7 @@ function PipelineComb({ pipelines, focus }: { pipelines: Pipeline[]; focus: stri
   );
 }
 
-/** Landing page: pick components on the hive and watch the grid of pipelines grow. */
+/** Landing page: start a run on a document, or pick components on the hive and simulate one. */
 export function GridPage() {
   const [, setParams] = useSearchParams();
   const selection = useGridSelection();
@@ -82,16 +96,10 @@ export function GridPage() {
         <div className="hero-text">
           <h1>Which pipeline reads your PDF best?</h1>
           <p>
-            A RAG system rests on four choices. Open the hive, pick the candidates, and test every
-            combination against the same questions.
+            A RAG system rests on four choices: how to parse, chunk, embed and retrieve. Give the
+            hive a document and it tests the combinations against the same questions.
           </p>
-          <Link className="cta" to={`/runs/${DEMO_RUN_ID}/map${search}`}>
-            Simulate {pipelines.length} {pipelines.length === 1 ? "pipeline" : "pipelines"}
-          </Link>
-          <p className="hero-note">
-            Simulated, with made-up scores: the backend can&apos;t run pipelines or take your PDF
-            yet. <a href={ROADMAP_URL}>See what&apos;s next</a>
-          </p>
+          <StartRun />
         </div>
         <div className="hive">
           <div className="hive-roof" aria-hidden="true" />
@@ -130,7 +138,11 @@ export function GridPage() {
           <div className="hive-floor" aria-hidden="true" />
         </div>
       </section>
-      <PipelineComb pipelines={pipelines} focus={focus} />
+      <PipelineComb
+        pipelines={pipelines}
+        focus={focus}
+        simulation={`/runs/${DEMO_RUN_ID}/map${search}`}
+      />
     </div>
   );
 }

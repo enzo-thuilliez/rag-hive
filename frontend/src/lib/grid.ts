@@ -7,8 +7,8 @@ export const STAGES = ["parser", "chunker", "embedder", "retriever"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /**
- * Components on the roadmap for each stage. The backend registries are still empty, so this
- * list only drives the simulated run.
+ * Components the simulated run can combine. In a real run, the Planner picks among those
+ * registered in the backend.
  */
 export const PLANNED_COMPONENTS: Record<Stage, readonly string[]> = {
   parser: ["pypdf", "pdfplumber", "pymupdf", "docling"],

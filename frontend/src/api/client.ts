@@ -87,6 +87,38 @@ export async function getRunGraph(runId: string, signal?: AbortSignal): Promise<
   return body;
 }
 
+/** One document of `GET /api/documents`. Mirrors `DocumentItem` in `backend/src/rag_hive/api/documents.py`. */
+export interface DocumentItem {
+  id: string;
+  title: string;
+  /** Pages a run reads, `null` when not known yet. */
+  pages: number | null;
+  /** Whether the PDF is on the backend's machine. */
+  ready: boolean;
+  /** Reviewed questions; with none, the LLM writes them. */
+  goldenQuestions: number;
+}
+
+function isDocumentItem(value: unknown): value is DocumentItem {
+  if (typeof value !== "object" || value === null) return false;
+  const item = value as Record<string, unknown>;
+  return (
+    typeof item.id === "string" &&
+    typeof item.title === "string" &&
+    typeof item.ready === "boolean" &&
+    typeof item.goldenQuestions === "number"
+  );
+}
+
+/** List what can be benchmarked. Rejects with `ApiError`, whose message can be shown. */
+export async function getDocuments(signal?: AbortSignal): Promise<DocumentItem[]> {
+  const body = (await getJson("/documents", signal)) as { documents?: unknown } | null;
+  const documents = body?.documents;
+  if (!Array.isArray(documents) || !documents.every(isDocumentItem))
+    throw new ApiError(`GET ${API_PREFIX}/documents returned an unexpected body`);
+  return documents;
+}
+
 /** Body of `POST /api/runs`. Mirrors `StartRunRequest` in `backend/src/rag_hive/api/runs.py`. */
 export interface StartRunRequest {
   documentId: string;

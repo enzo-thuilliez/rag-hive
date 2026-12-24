@@ -129,6 +129,24 @@ def test_uploads_are_checked_and_named_safely(
     assert (text.status_code, large.status_code) == (415, 413)
 
 
+def test_lists_the_corpus_then_the_uploads(
+    client: TestClient, settings: Settings, pdf: bytes, tmp_path: Path
+) -> None:
+    use(client, settings)
+    (tmp_path / "ecb-economic-bulletin-2026-06.pdf").write_bytes(pdf)
+    uploaded = upload(client, pdf)
+
+    *corpus, last = client.get("/api/documents").json()["documents"]
+
+    ready = [document for document in corpus if document["ready"]]
+    assert [document["id"] for document in ready] == ["ecb-economic-bulletin-2026-06"]
+    assert ready[0]["title"] == "ECB Economic Bulletin, Issue 6 / 2026"
+    assert ready[0]["pages"] > 0
+    assert last == {
+        "id": uploaded, "title": uploaded, "pages": None, "ready": True, "goldenQuestions": 0,
+    }  # fmt: skip
+
+
 def test_the_app_shares_one_bus_and_manager() -> None:
     assert get_event_source() is get_event_bus()
     assert get_run_manager() is get_run_manager()
