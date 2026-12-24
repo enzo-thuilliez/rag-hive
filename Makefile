@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus bench review
+.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test schema corpus bench planner-gap review
 
 DOC ?= msci-gimi-methodology
 
@@ -47,6 +47,9 @@ corpus: ## Download the corpus PDFs to data/corpus/raw/ and verify their sha256
 
 bench: ## Benchmark the pipelines on a document: make bench DOC=<id> ARGS="--retriever bm25"
 	cd backend && uv run python -m rag_hive.benchmark $(DOC) $(ARGS)
+
+planner-gap: ## Compare the Planner with random grids: make planner-gap RESULTS=<results.json> RUNS="<run id>..."
+	cd backend && uv run python -m rag_hive.benchmark.planner_gap $(abspath $(RESULTS)) $(RUNS)
 
 review: ## Ask the local LLM to check a golden set against its PDF: make review DOC=<id>
 	cd backend && uv run python -m rag_hive.evaluation.review $(DOC)

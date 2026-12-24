@@ -88,6 +88,7 @@ make test         # pytest, vitest
 make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
 make bench        # score every pipeline on a document: DOC=<id> ARGS="--retriever bm25"
+make planner-gap  # compare the Planner with random grids: RESULTS=<results.json> RUNS="<run id>"
 make help
 ```
 
