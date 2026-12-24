@@ -54,11 +54,13 @@ interface ResultsViewProps {
   summary?: string;
   /** Controls that change the ranking. */
   filters: ReactNode;
+  /** Shown after the ranking. */
+  children?: ReactNode;
 }
 
 /** The verdict on a run, then its pipelines as threads and as a ranking. */
 export function ResultsView(props: ResultsViewProps) {
-  const { about, ranking, questions, counted, metric, summary, filters } = props;
+  const { about, ranking, questions, counted, metric, summary, filters, children } = props;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leader] = ranking;
   const tied = ranking.filter(({ standing }) => standing === "tied").length;
@@ -130,6 +132,7 @@ export function ResultsView(props: ResultsViewProps) {
         selectedId={selectedId}
         onSelect={setSelectedId}
       />
+      {children}
     </div>
   );
 }

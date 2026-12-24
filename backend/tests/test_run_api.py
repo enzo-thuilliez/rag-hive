@@ -112,6 +112,39 @@ def test_a_finished_run_can_be_ranked_on_any_metric(
     assert client.get(url, params={"metric": "nope"}).status_code == 422
 
 
+def test_a_question_shows_its_passage_and_who_found_it(
+    client: TestClient, settings: Settings, pdf: bytes
+) -> None:
+    use(client, settings, *REPLIES)
+    document_id = upload(client, pdf)
+    run_id = next(run_events(client, document_id))["runId"]
+    question_id = client.get(f"/api/runs/{run_id}/results").json()["questions"][0]["id"]
+
+    detail = client.get(f"/api/runs/{run_id}/questions/{question_id}").json()
+
+    assert detail["documentId"] == document_id
+    # The passage is lines 3 to 5, drawn at y = 80, 100 and 120.
+    (passage,) = detail["passages"]
+    assert [round(box["y1"], -1) for box in passage["boxes"]] == [80, 100, 120]
+    assert all(box["x0"] == pytest.approx(10, abs=2) for box in passage["boxes"])
+    found, failed = detail["pipelines"]
+    assert found["hits"][0]["passages"] == [0]
+    assert (failed["hits"], bool(failed["error"])) == ([], True)
+    assert client.get(f"/api/runs/{run_id}/questions/nope").status_code == 404
+
+
+def test_pages_are_served_as_images(client: TestClient, settings: Settings, pdf: bytes) -> None:
+    use(client, settings)
+    pages = f"/api/documents/{upload(client, pdf)}/pages"
+
+    image = client.get(f"{pages}/1")
+
+    assert image.headers["content-type"] == "image/png"
+    assert image.content.startswith(b"\x89PNG")
+    assert client.get(f"{pages}/2").status_code == 404
+    assert client.get("/api/documents/nope/pages/1").status_code == 404
+
+
 def test_runs_without_results_say_why(client: TestClient, settings: Settings, pdf: bytes) -> None:
     use(client, settings, RuntimeError("Ollama is not running"))
     run_id = next(run_events(client, upload(client, pdf)))["runId"]

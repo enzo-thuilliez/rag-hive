@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getRunResults, type ResultsQuery, type RunResults } from "../api/results";
+import { QuestionList } from "../components/QuestionList";
 import { Choices, ResultsView } from "../components/ResultsView";
 import {
   DEMO_QUESTIONS,
@@ -165,7 +166,9 @@ function BackendResults({ runId }: { runId: string }) {
       metric={describeMetric(results.metric)}
       summary={results.summary}
       filters={<BackendFilters results={results} query={query} onChange={setQuery} />}
-    />
+    >
+      <QuestionList runId={runId} questions={results.questions} ranking={ranking} />
+    </ResultsView>
   );
 }
 

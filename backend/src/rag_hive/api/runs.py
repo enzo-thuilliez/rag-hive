@@ -19,6 +19,7 @@ from rag_hive.events.source import RunEventSource, get_event_source
 from rag_hive.events.sse import format_sse
 from rag_hive.runs.documents import MissingFileError, UnknownDocumentError
 from rag_hive.runs.manager import RunManager, UnfinishedRunError, get_run_manager
+from rag_hive.runs.questions import QuestionDetail, UnknownQuestionError, question_detail
 from rag_hive.runs.results import RunResults, build_results
 
 router = APIRouter(prefix="/runs", tags=["runs"])
@@ -131,6 +132,22 @@ async def get_run_results(
         return await asyncio.to_thread(build_results, state, metric, question_type)
     except UnknownMetricError as error:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
+
+
+@router.get("/{run_id}/questions/{question_id}")
+async def get_run_question(
+    run_id: str, question_id: str, manager: Annotated[RunManager, Depends(get_run_manager)]
+) -> QuestionDetail:
+    """Return a question's passages and what each pipeline retrieved for it.
+
+    Raises:
+        HTTPException: 404 if there is no such run or question, 409 if the run is not finished.
+    """
+    state = await _finished(manager, run_id)
+    try:
+        return await asyncio.to_thread(question_detail, state, question_id)
+    except UnknownQuestionError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
 
 
 async def _finished(manager: RunManager, run_id: str) -> WorkflowState:

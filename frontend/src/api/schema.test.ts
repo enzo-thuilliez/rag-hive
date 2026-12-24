@@ -3,6 +3,14 @@ import { API_PREFIX } from "./client";
 import type { DocumentItem, StartRunRequest, StartRunResponse, UploadResponse } from "./client";
 import { AGENT_EVENT_TYPES, AGENT_NAMES } from "./events";
 import { EDGE_KINDS } from "./graph";
+import {
+  PAGE_IMAGE_SCALE,
+  type BoundingBox,
+  type PipelineHits,
+  type QuestionDetail,
+  type QuestionHit,
+  type QuestionPassage,
+} from "./questions";
 import type { PipelineResult, ResultPipeline, ResultQuestion, RunResults } from "./results";
 import schema from "./schema.json";
 
@@ -67,6 +75,37 @@ describe("TS mirror matches the backend schema (make schema)", () => {
     expect(keys(row)).toEqual(keys($defs.PipelineResult.properties));
     expect(keys(question)).toEqual(keys($defs.ResultQuestion.properties));
     expect(keys(results)).toEqual(keys(properties));
+  });
+
+  it("uses the fields of a question, and the scale of page images", () => {
+    const box: BoundingBox = { x0: 0, y0: 0, x1: 1, y1: 1 };
+    const passage: QuestionPassage = { page: 1, text: "", boxes: [box] };
+    const hit: QuestionHit = {
+      text: "",
+      page: 1,
+      pageEnd: 1,
+      elementType: "text",
+      bbox: null,
+      passages: [],
+    };
+    const pipeline: PipelineHits = { pipelineId: "", error: null, hits: [hit] };
+    const detail: QuestionDetail = {
+      id: "",
+      documentId: "",
+      text: "",
+      answer: "",
+      type: "",
+      passages: [passage],
+      pipelines: [pipeline],
+    };
+    const { $defs, properties } = schema.QuestionDetail;
+    const keys = (value: object) => Object.keys(value).sort();
+    expect(keys(box)).toEqual(keys($defs.BoundingBox.properties));
+    expect(keys(passage)).toEqual(keys($defs.QuestionPassage.properties));
+    expect(keys(hit)).toEqual(keys($defs.QuestionHit.properties));
+    expect(keys(pipeline)).toEqual(keys($defs.PipelineHits.properties));
+    expect(keys(detail)).toEqual(keys(properties));
+    expect(PAGE_IMAGE_SCALE).toBe(schema.pageImageScale);
   });
 
   it("lists every edge kind", () => {

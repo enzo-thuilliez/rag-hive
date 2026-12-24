@@ -110,7 +110,7 @@ def match_spans(
             first, last = chunk.page - page_tolerance, chunk.last_page + page_tolerance
             if not wanted or not first <= passage.page <= last:
                 continue
-            matched = _align(wanted, chunk_tokens[rank])
+            matched = align_tokens(wanted, chunk_tokens[rank])
             if len(matched) < min(_SHORTEST_MATCH, needed):
                 continue
             found |= matched
@@ -124,7 +124,7 @@ def match_spans(
     )
 
 
-def _align(wanted: Sequence[str], tokens: Sequence[str]) -> set[int]:
+def align_tokens(wanted: Sequence[str], tokens: Sequence[str]) -> set[int]:
     """Return the positions in `wanted` matched by its best local alignment with `tokens`.
 
     Smith-Waterman: a matching token scores 1, a different, missing or extra one costs 1. The

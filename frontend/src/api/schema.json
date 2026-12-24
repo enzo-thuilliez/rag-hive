@@ -625,6 +625,229 @@
     "title": "HealthResponse",
     "type": "object"
   },
+  "QuestionDetail": {
+    "$defs": {
+      "BoundingBox": {
+        "additionalProperties": false,
+        "description": "Rectangle on a page, in PDF points, origin at the top-left corner.",
+        "properties": {
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      },
+      "ElementType": {
+        "enum": [
+          "text",
+          "heading",
+          "list",
+          "table",
+          "image",
+          "caption",
+          "code",
+          "formula"
+        ],
+        "type": "string"
+      },
+      "PipelineHits": {
+        "additionalProperties": false,
+        "description": "What one pipeline retrieved for the question.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the pipeline failed, None if it ran.",
+            "title": "Error"
+          },
+          "hits": {
+            "description": "Best first.",
+            "items": {
+              "$ref": "#/$defs/QuestionHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "pipelineId": {
+            "title": "Pipelineid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipelineId",
+          "error",
+          "hits"
+        ],
+        "title": "PipelineHits",
+        "type": "object"
+      },
+      "QuestionHit": {
+        "additionalProperties": false,
+        "description": "A chunk one pipeline retrieved.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it is on `page`. None when the parser gives no position."
+          },
+          "elementType": {
+            "$ref": "#/$defs/ElementType"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageEnd": {
+            "title": "Pageend",
+            "type": "integer"
+          },
+          "passages": {
+            "description": "Positions in `QuestionDetail.passages` found with this chunk.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "page",
+          "pageEnd",
+          "elementType",
+          "bbox",
+          "passages"
+        ],
+        "title": "QuestionHit",
+        "type": "object"
+      },
+      "QuestionPassage": {
+        "additionalProperties": false,
+        "description": "A passage the pipelines had to find.",
+        "properties": {
+          "boxes": {
+            "description": "Its lines on the page. Empty when the text layer doesn't hold it.",
+            "items": {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            "title": "Boxes",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text",
+          "boxes"
+        ],
+        "title": "QuestionPassage",
+        "type": "object"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs/{run_id}/questions/{question_id}`.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "passages": {
+        "items": {
+          "$ref": "#/$defs/QuestionPassage"
+        },
+        "title": "Passages",
+        "type": "array"
+      },
+      "pipelines": {
+        "description": "In the order of the plan.",
+        "items": {
+          "$ref": "#/$defs/PipelineHits"
+        },
+        "title": "Pipelines",
+        "type": "array"
+      },
+      "text": {
+        "title": "Text",
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/$defs/QuestionType"
+      }
+    },
+    "required": [
+      "id",
+      "documentId",
+      "text",
+      "answer",
+      "type",
+      "passages",
+      "pipelines"
+    ],
+    "title": "QuestionDetail",
+    "type": "object"
+  },
   "RunGraph": {
     "$defs": {
       "AgentName": {
@@ -1006,5 +1229,6 @@
     "title": "UploadResponse",
     "type": "object"
   },
-  "apiPrefix": "/api"
+  "apiPrefix": "/api",
+  "pageImageScale": 2
 }

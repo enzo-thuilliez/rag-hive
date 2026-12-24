@@ -1,19 +1,23 @@
-"""Document endpoints: listing what can be benchmarked, and uploading a PDF."""
+"""Document endpoints: listing what can be benchmarked, uploading a PDF, page images."""
 
 import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from pydantic import Field
 
 from rag_hive.config import Settings, get_settings
 from rag_hive.core.wire import WireModel
 from rag_hive.runs.documents import (
     InvalidUploadError,
+    MissingFileError,
+    UnknownDocumentError,
     UploadTooLargeError,
+    find_document,
     list_documents,
     save_upload,
 )
+from rag_hive.runs.pages import UnknownPageError, render_page
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -84,3 +88,24 @@ async def upload_document(
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, str(error)) from error
     except InvalidUploadError as error:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, str(error)) from error
+
+
+@router.get(
+    "/{document_id}/pages/{number}",
+    response_class=Response,
+    responses={200: {"content": {"image/png": {}}}},
+)
+async def get_page_image(
+    document_id: str, number: int, settings: Annotated[Settings, Depends(get_settings)]
+) -> Response:
+    """Return a page of a document as a PNG, at `PAGE_IMAGE_SCALE` pixels per PDF point.
+
+    Raises:
+        HTTPException: 404 if there is no such document or page, or its PDF is not here.
+    """
+    try:
+        document = await asyncio.to_thread(find_document, document_id, settings)
+        image = await asyncio.to_thread(render_page, document.path, number)
+    except (UnknownDocumentError, MissingFileError, UnknownPageError) as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
+    return Response(image, media_type="image/png", headers={"Cache-Control": "max-age=3600"})

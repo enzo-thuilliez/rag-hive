@@ -22,6 +22,8 @@ from rag_hive.config import REPO_ROOT
 from rag_hive.corpus.models import CorpusEntry, CorpusManifest
 from rag_hive.evaluation.golden import GoldenQuestion
 from rag_hive.events.schema import agent_event_adapter
+from rag_hive.runs.pages import PAGE_IMAGE_SCALE
+from rag_hive.runs.questions import QuestionDetail
 from rag_hive.runs.results import RunResults
 
 SCHEMA_PATH = REPO_ROOT / "frontend" / "src" / "api" / "schema.json"
@@ -51,6 +53,8 @@ def render_wire_schema() -> str:
         "DocumentsResponse": DocumentsResponse.model_json_schema(
             mode="serialization", by_alias=True
         ),
+        "pageImageScale": PAGE_IMAGE_SCALE,
+        "QuestionDetail": QuestionDetail.model_json_schema(mode="serialization", by_alias=True),
         "RunResults": RunResults.model_json_schema(mode="serialization", by_alias=True),
         "StartRunRequest": StartRunRequest.model_json_schema(mode="serialization", by_alias=True),
         "StartRunResponse": StartRunResponse.model_json_schema(mode="serialization", by_alias=True),
