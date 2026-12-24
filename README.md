@@ -14,8 +14,9 @@
 
 </div>
 
-> **Status:** scaffolding and corpus done; the golden set is next. Every module exists as a typed
-> stub; no parser, chunker, embedder, retriever or agent logic runs yet. See the [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones).
+> **Status:** the pipelines, metrics, benchmark command (`make bench`) and agents work. The
+> dashboard still shows a simulated run, and no reviewed golden set is published yet.
+> See the [roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones).
 
 ## Why
 

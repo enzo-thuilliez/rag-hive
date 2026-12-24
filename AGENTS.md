@@ -5,12 +5,10 @@ repo; `CLAUDE.md` only imports it. Three parts: how to work in the repo, the con
 Hive's own agents and events, then the issue → branch → PR workflow. Humans: the same workflow
 is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Current stage: components in progress** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
-> Every planned module exists, some only as a typed stub whose bodies raise
-> `NotImplementedError`. The module map in
-> [docs/architecture.md](docs/architecture.md#module-map) says which. Every parser, chunker and
-> retriever module is real; no agent is. Check before calling a function as if it works. Stub
-> signatures are frozen: changing one needs an ADR (ADR-006).
+> **Current stage: the backend works end to end, the dashboard is next** ([roadmap](https://github.com/enzo-thuilliez/rag-hive/milestones)).
+> Parsers, chunkers, embedder, retrievers, metrics, benchmark command and agents are real (module
+> map in [docs/architecture.md](docs/architecture.md#module-map)). Interfaces are frozen:
+> changing one needs an ADR (ADR-006).
 
 **Language:** everything in this repository is written in English (docs, code, comments,
 docstrings, commit messages, event text, error messages), even when the person asking for the

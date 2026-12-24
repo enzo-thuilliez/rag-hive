@@ -1,4 +1,4 @@
-"""Multi-agent benchmark workflow (LangGraph). Agent logic is not implemented yet.
+"""Multi-agent benchmark workflow (LangGraph).
 
     Profiler → Planner → QA Generator → Workers (one per pipeline config, in parallel)
              → Judge → Reporter

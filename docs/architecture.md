@@ -10,7 +10,7 @@ frontend (Vite dev server :5173)          backend (uvicorn :8000)
 │ api/client.ts                │ ───────► │   runs.py ── events/source.py         │
 │ api/events.ts, api/graph.ts  │          │    │         (RunEventSource)         │
 └──────────────────────────────┘  (proxy) │    └── agents/graph.py                │
-                                          │ agents/ (LangGraph workflow, stubs)   │
+                                          │ agents/ (LangGraph workflow)          │
                                           │   uses llm/ parsers/ chunkers/        │
                                           │        embedders/ retrievers/         │
                                           │        corpus/ evaluation/            │
@@ -24,8 +24,7 @@ split lets one origin serve both. Ports and hosts come from the root `.env`.
 
 ## Module map
 
-Every module below exists. Those marked *stub* have their models, signatures and docstring
-contracts in place but bodies that raise `NotImplementedError`; their interfaces are frozen
+Interfaces are frozen
 ([ADR-006](../DECISIONS.md#adr-006-interfaces-are-frozen-early-changing-one-takes-a-new-adr)).
 
 | Module (`backend/src/rag_hive/`) | Role | State |
@@ -42,7 +41,7 @@ contracts in place but bodies that raise `NotImplementedError`; their interfaces
 | `agents/qa_generator.py` | golden set, or questions from the LLM with checked passages | real |
 | `agents/worker.py` | one pipeline run end to end with `PipelineRunner` | real |
 | `agents/judge.py` | scores from `evaluation/`, no LLM | real |
-| `agents/reporter.py` | per agent: input model, output model, `run_*`, LangGraph node | stub |
+| `agents/reporter.py` | ranking and ties from the scores, summary from the LLM | real |
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real |
 | `agents/topology.py` | `RunGraph` wire types | real |
