@@ -19,6 +19,7 @@ from rag_hive.core.models import Chunk, ParsedDocument
 from rag_hive.embedders import Embedder, embedder_registry
 from rag_hive.evaluation.golden import ExpectedPassage, GoldenQuestion
 from rag_hive.evaluation.scoring import extracted_share, score_questions
+from rag_hive.parsers import parser_registry
 from rag_hive.parsers.pypdf import PypdfParser
 from tests.documents import text_at, write_pdf
 
@@ -104,7 +105,8 @@ def test_grid_rejects_unknown_names() -> None:
 
 @pytest.mark.usefixtures("letters")
 async def test_every_local_pipeline_runs_end_to_end(pdf: Path, tmp_path: Path) -> None:
-    grid = build_grid(embedders=["letters"])
+    parsers = [name for name in parser_registry.names() if name != "docling"]  # needs models
+    grid = build_grid(parsers, embedders=["letters"])
 
     results = await run_grid(
         PipelineRunner(pdf), grid, QUESTIONS, ks=[1, 3], token_budgets=[100], raw_dir=tmp_path
