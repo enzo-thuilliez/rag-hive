@@ -1,6 +1,7 @@
 """Shared fixtures."""
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +15,12 @@ def everything_installed(monkeypatch: pytest.MonkeyPatch) -> None:
     """Act as if every extra and the LLM were there, whatever this machine has."""
     monkeypatch.setattr("rag_hive.core.component.find_spec", lambda name: name)
     monkeypatch.setattr(OllamaProvider, "missing", classmethod(lambda _cls: None))
+
+
+@pytest.fixture(autouse=True)
+def _parsed_dir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Keep the documents parsed by a test out of `data/`."""
+    monkeypatch.setenv("PARSED_DIR", str(tmp_path / "parsed"))
 
 
 @pytest.fixture

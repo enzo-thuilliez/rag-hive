@@ -31,17 +31,19 @@ class AgentContext:
         llm: The model agents talk to.
         events: Where agents publish their events.
         runners: One runner per document and page selection, so workers share stages.
+        parsed_dir: Folder of the documents already parsed. None: always parse.
     """
 
     llm: LLMProvider
     events: EventPublisher
     runners: dict[tuple[Path, tuple[int, ...] | None], PipelineRunner] = field(default_factory=dict)
+    parsed_dir: Path | None = None
 
     def runner(self, pdf_path: Path, pages: Sequence[int] | None) -> PipelineRunner:
         """Return the runner every worker of this run uses for a document."""
         key = (pdf_path, None if pages is None else tuple(pages))
         if key not in self.runners:
-            self.runners[key] = PipelineRunner(pdf_path, pages)
+            self.runners[key] = PipelineRunner(pdf_path, pages, self.parsed_dir)
         return self.runners[key]
 
 

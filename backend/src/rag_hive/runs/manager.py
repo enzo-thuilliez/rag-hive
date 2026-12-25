@@ -216,7 +216,9 @@ class RunManager:
 
     async def _run(self, state: WorkflowState) -> WorkflowState | None:
         """Run the workflow, and close the run whatever happens."""
-        context = AgentContext(llm=self._llm, events=self._bus)
+        context = AgentContext(
+            llm=self._llm, events=self._bus, parsed_dir=self._settings.parsed_dir
+        )
         try:
             result = await self._graph.ainvoke(
                 state,
