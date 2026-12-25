@@ -55,6 +55,7 @@ Interfaces are frozen
 | `benchmark/available.py` | which registered components can run here, and what the others need | real |
 | `benchmark/planner_gap.py` | the Planner's grid against every grid of the same shape, `make planner-gap` | real |
 | `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
+| `evaluation/overlap.py` | words that golden questions share with their passages, `make overlap` | real |
 | `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
 | `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |

@@ -1,8 +1,8 @@
 # DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
 - id: estimation-method
   document_id: arxiv-ff-multifactor-instability
-  question: Which estimation method does the paper use to study the time-varying structure of the
-    Fama-French models?
+  question: How do the authors measure whether the three-factor and five-factor models change from
+    one period to another?
   answer: Fama and MacBeth's (1973) two-step estimation, based on the rolling window method.
   type: factual
   difficulty: easy
@@ -12,7 +12,8 @@
       models using Fama and MacBeth’s (1973) two-step estimation based on the rolling window method.
 - id: validity-exception-country
   document_id: arxiv-ff-multifactor-instability
-  question: In which country do the FF3, FF5 and their nested models remain valid over time?
+  question: Where are the Fama-French models stable from one period to the next, unlike in the other
+    markets studied?
   answer: Japan.
   type: factual
   difficulty: easy
@@ -23,7 +24,7 @@
       stock market.
 - id: redundancy-regions
   document_id: arxiv-ff-multifactor-instability
-  question: In which markets does the manner of portfolio sorting mainly affect factor redundancy?
+  question: Where does the choice of test portfolios change which factors turn out to be superfluous?
   answer: The U.S. and Europe.
   type: factual
   difficulty: medium
@@ -33,8 +34,8 @@
       sorting mainly in the U.S. and Europe.
 - id: ff5-developed-markets
   document_id: arxiv-ff-multifactor-instability
-  question: How many developed markets did Fama and French (2017) use to test the FF5 model, and how
-    were they grouped?
+  question: What international sample served to test the five-factor model in Fama and French's 2017
+    article?
   answer: '23 markets in four regions: North America, Europe, Japan and Asia-Pacific.'
   type: factual
   difficulty: medium
@@ -46,7 +47,7 @@
       turns in 23 developed markets grouped into four regions (North America, Europe, Japan, and Asia-Pacific).'
 - id: foye-uk-result
   document_id: arxiv-ff-multifactor-instability
-  question: What does Foye (2018) conclude about the FF3 and FF5 models in the U.K.?
+  question: According to Foye's 2018 study, do the Fama-French models work for British shares?
   answer: They cannot offer a convincing description of U.K. stock returns.
   type: factual
   difficulty: medium
@@ -56,7 +57,7 @@
       of U.K. stock returns
 - id: value-premium-1991
   document_id: arxiv-ff-multifactor-instability
-  question: After which year does the value premium no longer appear, according to Linnainmaa and
+  question: Until when did cheap stocks still beat expensive ones, in the results of Linnainmaa and
     Roberts (2018)?
   answer: '1991.'
   type: factual
@@ -99,7 +100,7 @@
       the value premium gradually disappears over time.
 - id: factor-validity-criterion
   document_id: arxiv-ff-multifactor-instability
-  question: When does the paper consider the validity of a factor to be compromised?
+  question: How do the authors decide that a factor has stopped working during some months?
   answer: In periods when its risk premium is not statistically significantly different from zero.
   type: procedural
   difficulty: medium
@@ -109,7 +110,7 @@
       each risk premium is not statistically significantly different from zero.
 - id: smb-definition
   document_id: arxiv-ff-multifactor-instability
-  question: What does the size-risk factor (SMB) explain?
+  question: Which difference between companies does the SMB factor capture, and which ones earn more?
   answer: 'That stocks with small or large market caps earn different returns: small caps earn higher
     ones.'
   type: definition
@@ -120,7 +121,7 @@
       higher returns
 - id: ff5-added-factors
   document_id: arxiv-ff-multifactor-instability
-  question: Which two risk factors does the FF5 model add to the FF3 model?
+  question: What did Fama and French include in their 2015 model that their 1993 one lacked?
   answer: Profitability (RMW) and investment (CMA).
   type: factual
   difficulty: easy
@@ -130,8 +131,7 @@
       to the FF3 model.
 - id: fgls-reason
   document_id: arxiv-ff-multifactor-instability
-  question: Why does the paper use feasible generalized least squares instead of ordinary least squares
-    in the two-step regression?
+  question: What do the authors gain by replacing OLS with FGLS?
   answer: To reduce estimation errors, as shown in Shanken (1992).
   type: procedural
   difficulty: medium
@@ -141,7 +141,8 @@
       least squares (OLS) to reduce the estimation errors as shown in Shanken (1992).
 - id: grs-test-problem
   document_id: arxiv-ff-multifactor-instability
-  question: What problem does the original GRS test have, according to Kamstra and Shi (2024)?
+  question: Why can't the classic test that all intercepts are zero be trusted, in the view of Kamstra
+    and Shi (2024)?
   answer: It rejects the null hypothesis too often.
   type: factual
   difficulty: medium
@@ -163,7 +164,8 @@
       from zero.
 - id: ranking-method-pvalue
   document_id: arxiv-ff-multifactor-instability
-  question: What is Kamstra and Shi's (2024) model ranking method based on, and why?
+  question: What do Kamstra and Shi (2024) use to order asset pricing models from best to worst, and
+    what does it correct for?
   answer: On the p-value of the generalized GRS statistic, which accounts for the degrees of freedom
     of models with different numbers of factors.
   type: procedural
@@ -175,7 +177,7 @@
       of factors.
 - id: risk-factor-source
   document_id: arxiv-ff-multifactor-instability
-  question: Where did the authors get the risk-free rate and the returns on the risk factors?
+  question: What is the origin of the factor data used in the study?
   answer: From Professor Kenneth French's website.
   type: factual
   difficulty: easy
@@ -204,7 +206,8 @@
       30, 2023.
 - id: japan-europe-factors-start
   document_id: arxiv-ff-multifactor-instability
-  question: Since when have the FF3 and FF5 risk factors been available for Japan and Europe?
+  question: What is the first date with three-factor and five-factor data on the Japanese and European
+    markets?
   answer: July 2, 1990.
   type: factual
   difficulty: easy
@@ -223,8 +226,8 @@
       information criterion to select the optimal lag length.
 - id: us-average-returns
   document_id: arxiv-ff-multifactor-instability
-  question: How do average returns on the risk factors in the United States compare with Japan and
-    Europe?
+  question: Do American factor premia tend to be higher or lower than those of the other two regions
+    studied?
   answer: They are greater for every factor except RMW.
   type: factual
   difficulty: medium
@@ -264,7 +267,7 @@
       consistent with Kubota and Takehara (2018).
 - id: rmw-europe-exception
   document_id: arxiv-ff-multifactor-instability
-  question: With which portfolio does the RMW factor explain European stock returns?
+  question: On which set of test assets is the profitability factor still useful in Europe?
   answer: Only with the MO25 portfolio, sorted by size and operating profitability.
   type: factual
   difficulty: medium
@@ -274,7 +277,7 @@
       exception of the MO25 portfolio.
 - id: capm-since-2010s
   document_id: arxiv-ff-multifactor-instability
-  question: Which model has outperformed the others in the U.S. since the late 2010s?
+  question: Which asset pricing model has done best on American stocks in the most recent years studied?
   answer: The CAPM.
   type: factual
   difficulty: medium
@@ -316,8 +319,8 @@
       32 15229
 - id: sorting-and-redundancy
   document_id: arxiv-ff-multifactor-instability
-  question: Which three portfolio sorts does the paper use, and until when does the FF3 model beat
-    its nested models on one of them in the U.S.?
+  question: Which characteristics define the paper's 25-portfolio sets, and up to which decade is
+    the three-factor model the best on one of them for American stocks?
   answer: Size and book-to-market (MB25), size and operating profitability (MO25), size and investment
     (MI25). FF3 wins on MB25 until the 2000s.
   type: multi_hop

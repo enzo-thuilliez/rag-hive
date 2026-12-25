@@ -11,8 +11,8 @@
       – on the path to $3 to $4 trillion in annual AI infrastructure build
 - id: blackwell-rubin-visibility
   document_id: nvidia-q3-fy2026-presentation
-  question: How much Blackwell and Rubin revenue does NVIDIA have visibility into through the end
-    of calendar 2026?
+  question: How large are the sales that NVIDIA can already foresee for its two latest chip generations
+    by December 2026?
   answer: $0.5 trillion, counted from the start of 2025.
   type: factual
   difficulty: easy
@@ -32,7 +32,8 @@
       all customer categories
 - id: compute-revenue
   document_id: nvidia-q3-fy2026-presentation
-  question: What was NVIDIA's Data Center compute revenue in Q3 FY26?
+  question: How much did NVIDIA sell in data center chips and systems in the third quarter of fiscal
+    2026, without networking?
   answer: $43.0 billion, up from $27.6 billion a year earlier.
   type: factual
   difficulty: easy
@@ -51,7 +52,8 @@
       Blackwell ramping with improved mix and cost structure
 - id: free-cash-flow-q3
   document_id: nvidia-q3-fy2026-presentation
-  question: How much free cash flow did NVIDIA generate in Q3 FY26?
+  question: How much money was left to NVIDIA after its investments in the third quarter of fiscal
+    2026?
   answer: $22.1 billion, up from $16.8 billion a year earlier.
   type: factual
   difficulty: easy
@@ -60,7 +62,8 @@
     text: Summary Cash Flow Items $ in billions $16.8B $22.1B Q3 FY25 Q3 FY26 Free Cash Flow
 - id: capital-return
   document_id: nvidia-q3-fy2026-presentation
-  question: How much capital did NVIDIA return to shareholders in Q3 FY26?
+  question: What did NVIDIA's investors get back from the company in its third fiscal quarter of 2026,
+    dividends and buybacks together?
   answer: $12.7 billion, in dividends and share repurchases.
   type: factual
   difficulty: medium
@@ -88,7 +91,7 @@
     text: Operating Income $37.8 62% $23.3 Net Income $31.8 59% $20.0 Diluted EPS $1.30 60% $0.81
 - id: q4-revenue-outlook
   document_id: nvidia-q3-fy2026-presentation
-  question: What revenue does NVIDIA expect for Q4 FY26?
+  question: What sales does NVIDIA forecast for the last quarter of its 2026 fiscal year?
   answer: $65.0 billion, plus or minus 2%.
   type: factual
   difficulty: easy
@@ -139,7 +142,7 @@
       securities, and interest expense related to amortization of debt discount.
 - id: stock-comp-allocation
   document_id: nvidia-q3-fy2026-presentation
-  question: How was the stock-based compensation charge allocated in Q3 FY26?
+  question: In which expense lines does NVIDIA book the shares it gives employees?
   answer: To cost of goods sold, research and development, and sales, general and administrative expense.
   type: procedural
   difficulty: medium

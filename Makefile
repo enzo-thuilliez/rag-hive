@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test build audit diagram schema corpus bench planner-gap review
+.PHONY: help check install dev dev-backend dev-frontend lint fmt typecheck test build audit diagram schema corpus bench planner-gap review overlap
 
 DOC ?= msci-gimi-methodology
 
@@ -63,3 +63,6 @@ planner-gap: ## Compare the Planner with random grids: make planner-gap RESULTS=
 
 review: ## Ask the local LLM to check a golden set against its PDF: make review DOC=<id>
 	cd backend && uv run python -m rag_hive.evaluation.review $(DOC)
+
+overlap: ## Show how much golden questions reuse the words of their passages: make overlap ARGS="--list 0.6"
+	cd backend && uv run python -m rag_hive.evaluation.overlap $(ARGS)
