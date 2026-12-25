@@ -55,7 +55,7 @@ schema: ## Export the backend wire schema to frontend/src/api/schema.json
 corpus: ## Download the corpus PDFs to data/corpus/raw/ and verify their sha256
 	cd backend && uv run python -m rag_hive.corpus
 
-bench: ## Benchmark the pipelines on a document: make bench DOC=<id> ARGS="--retriever bm25"
+bench: ## Benchmark the pipelines on one or more documents: make bench DOC="<id> <id>" ARGS="--retriever bm25"
 	cd backend && uv run python -m rag_hive.benchmark $(DOC) $(ARGS)
 
 planner-gap: ## Compare the Planner with random grids: make planner-gap RESULTS=<results.json> RUNS="<run id>..."
