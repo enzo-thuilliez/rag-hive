@@ -23,3 +23,6 @@ least two. `load_golden_set` (`backend/src/rag_hive/evaluation/golden.py`) check
 `make review DOC=<document_id>` checks each passage against the PDF and asks the local LLM whether it
 supports the answer. The report goes to `data/reviews/` (not committed). It never edits this folder:
 what to change is your decision.
+
+[`drafts/`](drafts/README.md) holds questions that no person has reviewed yet. Nothing reads that folder
+unless `GOLDEN_DIR` points to it.

@@ -1,0 +1,948 @@
+# DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
+- id: oil-price-review-period
+  document_id: ecb-economic-bulletin-2026-06
+  question: By how much did oil prices rise between 11 June and 9 September 2026?
+  answer: By 18%, which left them 54% above their level before the conflict in the Middle East.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 10
+    text: Oil prices rose by 18% over the review period (11 June to 9 September 2026), leaving prices
+      54% above levels prior to the conflict in the Middle East.
+- id: gas-price-review-period
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much did European gas prices increase over the review period, and how did they compare
+    with their level before the Middle East conflict?
+  answer: They rose by 62%, to around 150% of their pre-conflict level.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 10
+    text: European gas prices also rose sharply, by 62%, to around 150% of their levels prior to the
+      Middle East conflict, as upward pressure from the conflict was compounded by historically low
+      European inventories.
+- id: food-price-drivers
+  document_id: ecb-economic-bulletin-2026-06
+  question: What drove the 22% increase in food commodity prices?
+  answer: Mainly cocoa prices, on worries about supply because of a stronger El Niño, with support
+    from wheat and corn as the war against Ukraine threatens cereal exports.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 10
+    text: Food prices increased by 22%, reflecting a rise in cocoa prices, as continued upward revisions
+      to the strength of the El Niño episode this year heightened worries about the supply of cocoa.
+      Price increases were also supported by wheat and corn prices, as the recent escalation of Russia’s
+      war against Ukraine threatens cereal exports from the region.
+- id: copper-price-reason
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why did London-traded copper prices rise?
+  answer: Fears of US tariffs on copper led investors to redirect shipments to the United States before
+    the tariffs, which raised prices elsewhere.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 10
+    text: The increase reflected fears that the United States could impose tariffs on copper, prompting
+      investors to redirect shipments to the United States ahead of their introduction and thereby
+      raising prices outside the United States.
+- id: oecd-inflation-peak
+  document_id: ecb-economic-bulletin-2026-06
+  question: When did headline inflation in the OECD excluding Türkiye peak in 2026, and at what rate?
+  answer: In May 2026, at 3.5%. It fell to 3.0% in June and stayed there in July.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 10
+    text: Global headline inflation across the member countries of the Organisation for Economic Co-operation
+      and Development (OECD) excluding Türkiye declined to 3.0% in June and remained stable in July,
+      after peaking at 3.5% in May
+- id: global-inflation-projection
+  document_id: ecb-economic-bulletin-2026-06
+  question: What global headline inflation do ECB staff project for 2026, 2027 and 2028?
+  answer: 3.5% in 2026, 3.0% in 2027 and 2.5% in 2028, after 3.1% in 2025.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 10
+    text: global headline inflation is projected to rise from 3.1% in 2025 to 3.5% in 2026, before
+      declining to 3.0% in 2027 and 2.5% in 2028.
+- id: composite-pmi-summer
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the average euro area composite output PMI over July and August 2026?
+  answer: 52.0, up from 49.1 in the second quarter.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 15
+    text: The euro area composite output Purchasing Managers’ Index (PMI) rose to an average of 52.0
+      over July and August, a clear improvement compared with the contractionary signals seen in the
+      second quarter (49.1).
+- id: services-vs-manufacturing-pmi
+  document_id: ecb-economic-bulletin-2026-06
+  question: How did the manufacturing and services indices of the euro area PMI change between the
+    second quarter and July-August 2026?
+  answer: Manufacturing output rose from 51.8 to 53.1 and services business activity from 48.2 to
+    51.7.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 15
+    text: While the manufacturing output index rose from 51.8 to 53.1 over the same period, the services
+      business activity index recovered from 48.2 to 51.7
+- id: consumer-expected-activity-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: What does "consumer expected activity" mean in the chart on household consumption?
+  answer: A weighted average of business expectations for the next three months in manufacturing,
+    construction, trade and services, weighted by each sector's share in euro area private consumption.
+  type: definition
+  difficulty: medium
+  expected_passages:
+  - page: 18
+    text: 'refers to a weighted average of business expectations for the next three months with regard
+      to production for manufacturing, employment for construction, business for trade and demand
+      for services from the European Commission business survey, weighted according to the sectoral
+      shares in euro area private consumption from the FIGARO input-
+
+      output tables for 2023.'
+- id: non-construction-investment-q2
+  document_id: ecb-economic-bulletin-2026-06
+  question: How did euro area non-construction investment, excluding Irish intellectual property products,
+    change in the second quarter of 2026?
+  answer: It contracted by 0.1% quarter on quarter.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 18
+    text: Non-construction investment (excluding volatile Irish intellectual property products) contracted
+      by 0.1%, quarter on quarter, in the second quarter of the year, amid heightened uncertainty
+      and elevated energy costs
+- id: export-growth-caution
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why should the 3.4% rise in total euro area exports in the second quarter of 2026 be interpreted
+    with caution?
+  answer: It was affected by volatile Irish exports linked to multinational enterprises, which say
+    little about underlying euro area trade.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 21
+    text: this outcome should be interpreted with caution, as it was affected by volatile Irish exports
+      linked to multinational enterprise activity, which have limited links to underlying euro area
+      trade momentum.
+- id: gdp-projection-2026-2028
+  document_id: ecb-economic-bulletin-2026-06
+  question: What annual real GDP growth do the baseline projections foresee for the euro area in 2026,
+    2027 and 2028?
+  answer: 0.9% in 2026, 1.4% in 2027 and 1.5% in 2028.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 21
+    text: The baseline projections foresee annual real GDP growth of 0.9% in 2026, 1.4% in 2027 and
+      1.5% in 2028.
+- id: net-trade-contribution
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much did net trade contribute to euro area GDP growth in the second quarter of 2026?
+  answer: 0.9 percentage points, with imports up 1.5% quarter on quarter.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 21
+    text: national accounts data show imports rising by 1.5%, quarter on quarter, in the second quarter,
+      implying a positive contribution from net trade to euro area GDP growth of 0.9 percentage points.
+- id: building-permits-may
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the three-month-on-three-month growth rate of residential building permits in
+    May 2026?
+  answer: 1.2%.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 21
+    text: 'residential building permits continued to increase, with the three-month-on-
+
+      three-month growth rate standing at 1.2% in May.'
+- id: unit-profits-contribution
+  document_id: ecb-economic-bulletin-2026-06
+  question: How did the contribution of unit profits to the GDP deflator change in the second quarter
+    of 2026?
+  answer: It rose from 0.1% to 0.7%, which offset lower contributions from unit labour costs and unit
+    taxes.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 26
+    text: This reflects a decline in contributions from unit labour costs (from 2.0% to 1.5%) and
+      from unit taxes (from 0.3% to 0.2%), offset by an increase in contributions from unit profits
+      (from 0.1% to 0.7%).
+- id: negotiated-wage-growth
+  document_id: ecb-economic-bulletin-2026-06
+  question: How fast did negotiated wages grow in the euro area in the second quarter of 2026?
+  answer: By 2.4%, down from 2.6% in the first quarter.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 26
+    text: a decline in the growth rate of negotiated wages, which slowed to 2.4% in the second quarter
+      of 2026, down from 2.6% in the first quarter
+- id: wage-tracker-2027
+  document_id: ecb-economic-bulletin-2026-06
+  question: What does the ECB wage tracker suggest for negotiated wages in 2026 and the first half
+    of 2027?
+  answer: They stabilise at 2.6% in 2026, then increase slightly to 2.7% in the first half of 2027.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 26
+    text: suggests that pressures on negotiated wages will stabilise at 2.6% in 2026 before increasing
+      slightly to 2.7% in the first half of 2027.
+- id: compensation-per-employee-projection
+  document_id: ecb-economic-bulletin-2026-06
+  question: What growth in compensation per employee do the September 2026 projections expect for
+    2026?
+  answer: 3.3%, down from 3.8% in 2025.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 26
+    text: The September 2026 projections expect the annual rate of growth in compensation per employee
+      to slow from 3.8% in 2025 to 3.3% in 2026.
+- id: bank-debt-financing-cost
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the composite cost of debt financing for euro area banks in July 2026?
+  answer: 1.7%.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 36
+    text: The composite cost of debt financing for euro area banks stood at 1.7% in July. Bank bond
+      yields increased slightly in the same month, reflecting upward pressure in global bond markets,
+      but their spreads remained compressed.
+- id: composite-cost-debt-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: How is the composite cost of debt financing of banks calculated?
+  answer: As an average of new business costs for overnight deposits, deposits redeemable at notice,
+    time deposits, bonds and interbank borrowing, weighted by their outstanding amounts.
+  type: definition
+  difficulty: medium
+  expected_passages:
+  - page: 36
+    text: The composite cost of debt financing is an average of new business costs for banks for overnight
+      deposits, deposits redeemable at notice, time deposits, bonds and interbank borrowing, weighted
+      by their respective outstanding amounts.
+- id: firm-borrowing-cost-june
+  document_id: ecb-economic-bulletin-2026-06
+  question: How did the cost of bank borrowing for euro area firms change between May and July 2026?
+  answer: It rose from 3.6% in May to 3.8% in June and July.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 36
+    text: The cost of bank borrowing for non-financial corporations rose to 3.8% in June and July,
+      from 3.6% in May. Rate increases were concentrated in loans with longer fixation periods (over
+      five years).
+- id: edp-bulgaria
+  document_id: ecb-economic-bulletin-2026-06
+  question: For which euro area country did the Council of the European Union open an excessive deficit
+    procedure on 10 July 2026?
+  answer: Bulgaria.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 43
+    text: The Council of the European Union opened an excessive deficit procedure for Bulgaria on
+      10 July, while the excessive deficit procedures for six other euro area countries are held in
+      abeyance.
+- id: edp-countries
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which euro area countries are currently subject to an excessive deficit procedure?
+  answer: Belgium, Bulgaria, France, Italy, Austria, Slovakia and Finland.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 43
+    text: The euro area countries currently subject to an excessive deficit procedure are Belgium,
+      Bulgaria, France, Italy, Austria, Slovakia and Finland.
+- id: energy-escape-clause-requests
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which countries have asked to extend the national escape clause to energy-related measures?
+  answer: Greece and Italy.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 43
+    text: So far only Greece and Italy have requested such an extension, although the Commission has
+      indicated that requests submitted at a later stage would also be considered.
+- id: china-shock-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: What does the term "China shock 2.0" refer to?
+  answer: 'A combination of developments in China: rapid expansion of high-technology manufacturing,
+    a stronger policy focus on industrial self-reliance and pervasive gains in price competitiveness.'
+  type: definition
+  difficulty: medium
+  expected_passages:
+  - page: 44
+    text: combines a number of developments in China, including a rapid expansion of high-technology
+      manufacturing, a stronger policy focus on industrial self-reliance and pervasive gains in price
+      competitiveness.
+- id: export-similarity-sector
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which sector mainly drove the growing similarity between the exports of China and EU countries?
+  answer: Machinery and transport equipment, with the rise of China's automotive industry and its
+    move up the value chain.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 44
+    text: 'Sectoral evidence suggests that this increase was driven mainly by machinery and transport
+      equipment (Chart A, panel b), reflecting the rapid rise of China’s automotive industry and a
+      broader move up the value chain towards more advanced and technology-
+
+      intensive products.'
+- id: safe-exposure-sme
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of large firms and of SMEs reported an exposure score above seven to the Middle
+    East conflict?
+  answer: 28% of large firms and 35% of SMEs.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 50
+    text: On average, large firms reported being less exposed to the conflict than SMEs, with 28%
+      reporting an exposure score of over seven on a scale of one to ten, compared with 35% for SMEs
+- id: sme-vulnerability-reasons
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why might SMEs be more exposed to the Middle East conflict than large firms, although
+    exporters tend to be large?
+  answer: They have limited ability to absorb cost shocks or adjust supply chains, rely more on consumer
+    demand and are more sensitive to the energy shock.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 50
+    text: SMEs may have limited ability to absorb cost shocks or adjust supply chains. SMEs are also
+      more reliant on consumer demand and more sensitive to the energy shock associated with the conflict.
+- id: firms-coping-strategies
+  document_id: ecb-economic-bulletin-2026-06
+  question: What were the most common strategies reported by firms in response to the Middle East
+    conflict?
+  answer: Seeking alternative suppliers for inputs (36%), accelerating investment in energy efficiency
+    or renewables (31%) and seeking alternative energy suppliers or fuels (29%).
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 53
+    text: 'The most common strategies reported by firms in response to the conflict were: seeking
+      alternative suppliers for inputs, raw materials or components (36%), accelerating investment
+      in energy efficiency or renewables (31%), and seeking alternative energy suppliers or fuels
+      (29%).'
+- id: highly-exposed-no-action
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of highly exposed firms took no action in response to the Middle East conflict?
+  answer: 28%, against almost half of the firms with low exposure.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 53
+    text: Almost half of low exposure firms reported taking no action, compared with only 28% of highly
+      exposed firms. For the second group, the most common strategy was to seek alternative suppliers
+      for inputs (44%).
+- id: net-percentage-calculation
+  document_id: ecb-economic-bulletin-2026-06
+  question: How are the net percentages of expected increases calculated in the box on firms' expectations?
+  answer: The share of firms whose expectations had increased minus the share whose expectations had
+    decreased.
+  type: procedural
+  difficulty: medium
+  expected_passages:
+  - page: 53
+    text: Net percentages of expected increases were calculated as the share of firms replying that
+      their expectations had increased minus those replying that their expectations had decreased.
+- id: population-peak
+  document_id: ecb-economic-bulletin-2026-06
+  question: When is the euro area population projected to peak, and at what level?
+  answer: In 2037, at 361.4 million.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 55
+    text: the population of the euro area is expected to edge up to a peak of 361.4 million in 2037
+      before falling afterwards.
+- id: old-age-ratio-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: How is the old-age dependency ratio defined?
+  answer: The number of people aged 65 or older relative to the working-age population.
+  type: definition
+  difficulty: easy
+  expected_passages:
+  - page: 55
+    text: the old-age dependency ratio, which is defined as the proportion of individuals aged 65
+      or older relative to the working-age population.
+- id: old-age-ratio-2100
+  document_id: ecb-economic-bulletin-2026-06
+  question: What old-age dependency ratio is projected for the euro area in 2050 and 2100?
+  answer: 51% in 2050 and 62% in 2100, up from 35% in 2025.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 56
+    text: old-age dependency ratio, which is projected to increase from 35% in 2025 to 51% in 2050
+      and 62% in 2100.
+- id: migration-revision-spain
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which country accounts for more than half of the upward revision to projected euro area
+    net immigration?
+  answer: Spain, which receives one-third of the projected net inward migration.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 56
+    text: Spain accounts for more than half of this revision, with the country receiving one-third
+      of the euro area’s projected net inward migration.
+- id: migrants-working-age
+  document_id: ecb-economic-bulletin-2026-06
+  question: What proportion of migrants to the euro area are projected to be of working age?
+  answer: 77%, and a further 20% are under 15.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 56
+    text: 77% of migrants are projected to be of working age. A further 20% are aged under 15 and
+      thus likely to enter the labour force in the future, boosting potential economic growth.
+- id: population-decline-latvia
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which euro area country is projected to lose the largest share of its population between
+    2025 and 2100?
+  answer: Latvia, with a decline of 34%.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 56
+    text: Among the 14 countries for which a population decline over this period is projected, Latvia
+      (-34%), Lithuania (-33.4%) and Greece (-30.1%) are of particular note.
+- id: electricity-gas-dependence-2021
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why did Europe rely so heavily on gas to generate electricity in 2021-22?
+  answer: Droughts reduced hydropower and many French nuclear plants were under maintenance.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 60
+    text: In 2021-22 droughts reduced hydropower generation and a large number of French nuclear power
+      plants were under maintenance. This led to a high reliance on gas for electricity generation
+      across Europe at a time when gas supplies were severely reduced following the outbreak of the
+      war in Ukraine
+- id: taxes-share-energy-prices
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of euro area retail gas and electricity prices did taxes and charges represent
+    in 2025?
+  answer: 31% of gas prices and 27% of electricity prices, on average.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 63
+    text: In 2025 taxes and charges accounted for 31% of gas prices and 27% of electricity prices,
+      on average, in the euro area
+- id: gas-pass-through-months
+  document_id: ecb-economic-bulletin-2026-06
+  question: In how much of the euro area are wholesale gas price changes expected to reach HICP gas
+    inflation within 1-3 months?
+  answer: In more than half of the euro area.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 63
+    text: changes in wholesale gas prices are expected to be passed on to HICP gas inflation within
+      1-3 months in more than half of the euro area, within 4-6 months in around one-tenth of the
+      euro area and within 7-12 months in around one-third of the euro area – all higher than in 2022.
+- id: us-fci-highest-coefficient
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which variable has the highest coefficient in the US Macro-Finance Financial Conditions
+    Index?
+  answer: The effective federal funds rate, at 0.63.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 66
+    text: The effective federal funds rate carries the highest coefficient (0.63), followed by the
+      two real rates (around 0.45 each) and the ten-year Treasury yield (around 0.40).
+- id: fci-coefficients-normalised
+  document_id: ecb-economic-bulletin-2026-06
+  question: How are the coefficients of the Macro-Finance FCI normalised?
+  answer: So that the sum of their squared values equals 1.
+  type: procedural
+  difficulty: hard
+  expected_passages:
+  - page: 66
+    text: the coefficients are normalised such that the sum of their squared values is equal to 1.
+- id: cape-negative-coefficient
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why does the CAPE ratio have a negative coefficient in the US Financial Conditions Index?
+  answer: Higher equity valuations imply looser financial conditions.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 66
+    text: The CAPE ratio carries a negative coefficient, consistent with higher equity valuations
+      implying looser financial conditions.
+- id: ai-boom-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: What does the bulletin mean by the "AI boom"?
+  answer: The fast pace of innovation and growing use of AI since the public release of ChatGPT in
+    November 2022, which led to investment opportunities and rapidly rising equity valuations.
+  type: definition
+  difficulty: easy
+  expected_passages:
+  - page: 72
+    text: refers to the fast pace of innovation and growing use of AI technologies since the public
+      release of ChatGPT in November 2022, leading to investment opportunities in many sectors across
+      the economy and rapidly rising equity valuations.
+- id: dividend-discount-factors
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which three factors can support rising equity valuations in a dividend discount model?
+  answer: Higher earnings expectations, lower discount rates and lower risk premia.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 72
+    text: 'Seen through the lens of a dividend discount model, increasing equity valuations can be
+      supported by three main factors: higher earnings expectations, lower discount rates and lower
+      risk premia.'
+- id: sp500-concentration
+  document_id: ecb-economic-bulletin-2026-06
+  question: How concentrated is the S&P 500 compared with its history, according to the Herfindahl-Hirschman
+    Index?
+  answer: Above its historical 95th percentile, and above the 75th percentile for the IT sector.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 78
+    text: a measure of market concentration, is above its historical 95th percentile for the broader
+      S&P 500 and above its 75th percentile for the IT sector
+- id: app-reinvestment-end
+  document_id: ecb-economic-bulletin-2026-06
+  question: When did reinvestments under the APP and the PEPP end?
+  answer: At the beginning of July 2023 for the APP and at the end of December 2024 for the PEPP.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 80
+    text: following the discontinuation of APP reinvestments at the beginning of July 2023 and PEPP
+      reinvestments at the end of December 2024.
+- id: liquidity-needs
+  document_id: ecb-economic-bulletin-2026-06
+  question: What were the average daily liquidity needs of the euro area banking system between 6
+    May and 28 July 2026?
+  answer: €1,284 billion, €11 billion more than in the previous review period.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 80
+    text: The average daily liquidity needs of the euro area banking system, defined as the sum of
+      net autonomous factors and reserve requirements, increased by €11 billion to €1,284 billion
+      over the review period
+- id: excess-liquidity-calculation
+  document_id: ecb-economic-bulletin-2026-06
+  question: How is excess liquidity computed in the table of Eurosystem liquidity conditions?
+  answer: Current accounts above minimum reserve requirements, plus recourse to the deposit facility,
+    minus recourse to the marginal lending facility.
+  type: procedural
+  difficulty: hard
+  expected_passages:
+  - page: 84
+    text: Computed as the sum of current accounts above minimum reserve requirements and the recourse
+      to the deposit facility minus the recourse to the marginal lending facility.
+- id: government-deposits-table
+  document_id: ecb-economic-bulletin-2026-06
+  question: How large were government deposits with the Eurosystem on average between 6 May and 28
+    July 2026?
+  answer: €96 billion, €8 billion less than in the previous review period.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 84
+    text: '- Government deposits 96 (-8) 97 (-5) 94 (-3) 104 (+2) - Other autonomous factors (net)
+      116 (-10) 123 (+2) 110 (-13) 126 (-8)'
+- id: outright-portfolios-table
+  document_id: ecb-economic-bulletin-2026-06
+  question: By how much did the Eurosystem's outright portfolios shrink between the previous review
+    period and that of 6 May to 28 July 2026?
+  answer: By €150 billion, to €3,458 billion.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 84
+    text: '- Outright portfolios 3,458 (-150) 3,488 (-78) 3,427 (-61) 3,608 (-144) - Other liquidity
+      provision 0 (+0) 0 (+0) 0 (+0) 0 0'
+- id: micro-firms-employment
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of EU employment is in firms with fewer than ten workers, compared with the
+    United States?
+  answer: Just over 20%, around double the US share.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 87
+    text: Firms that employ fewer than ten workers in the EU account for just over 20% of total employment,
+      around double the share of that in the United States
+- id: firm-size-productivity-gap
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much of the EU-US productivity gap can be attributed to differences in firm size?
+  answer: Around one-third.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 87
+    text: A counterfactual exercise suggests that around one-third of the aggregate EU-US productivity
+      gap can be attributed to differences in firm-size composition, based on the productivity gains
+      that would arise were the EU to have the same employment distribution across firm sizes as that
+      of the United States.
+- id: delaware-vc-startups
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of venture capital-backed start-ups were initially incorporated in Delaware?
+  answer: 67.8%, rising to 79% once later re-incorporations are counted.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 91
+    text: '67.8% of VC-
+
+      backed start-ups were initially incorporated in Delaware. This rises to 79% once subsequent
+      re-
+
+      incorporations are taken into account.'
+- id: delaware-internal-affairs
+  document_id: ecb-economic-bulletin-2026-06
+  question: Which aspects of a Delaware corporation does Delaware law govern when it operates elsewhere?
+  answer: Only its internal corporate affairs. Operations, tax, labour and sector rules stay those
+    of the places where it does business.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 91
+    text: Delaware law governs its internal corporate affairs. The firm remains subject to operational,
+      tax, labour and sectoral regulation in the jurisdictions where it operates businesses, but it
+      does not need to adopt a new legal identity.
+- id: eu-inc-savings-round
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much would EU Inc. save per financing round, according to the European Commission's
+    impact assessment?
+  answer: Around €1,100, and between €1,780 and €2,850 for secondary share transfers.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 99
+    text: The impact assessment conducted by the European Commission estimates savings of around €1,100
+      per financing round and between €1,780 and €2,850 for secondary share transfers.
+- id: eu-esop-taxation
+  document_id: ecb-economic-bulletin-2026-06
+  question: When would employee shares be taxed under the proposed EU-ESOP?
+  answer: When the underlying shares are sold, rather than at grant, vesting or exercise.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 99
+    text: the proposed EU-ESOP could improve the ability of firms to attract and retain talent by
+      deferring taxation until the disposal of the underlying shares rather than at grant, vesting
+      or exercise.
+- id: corporate-tax-range
+  document_id: ecb-economic-bulletin-2026-06
+  question: What is the range of corporate income tax rates across EU Member States?
+  answer: From 9% in Hungary to over 30% in Germany.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 99
+    text: with corporate income tax rates ranging from 9% in Hungary to over 30% in Germany, and rules
+      on R&D deductions, depreciation and interest deductibility also diverge.
+- id: enhanced-cooperation-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: How does enhanced cooperation differ from a coalition of the willing in the EU?
+  answer: Enhanced cooperation is a formal Treaty-based mechanism for binding rules among some Member
+    States, while a coalition of the willing is an informal arrangement outside a specific EU legal
+    framework.
+  type: definition
+  difficulty: hard
+  expected_passages:
+  - page: 105
+    text: Enhanced cooperation is a formal EU Treaty-based mechanism allowing a group of EU Member
+      States to adopt binding EU rules among themselves, whereas a coalition of the willing is an
+      informal arrangement for cooperation outside a specific EU legal framework.
+- id: nato-target-split
+  document_id: ecb-economic-bulletin-2026-06
+  question: How is NATO's target of 5% of GDP split?
+  answer: 3.5% for core defence spending and 1.5% for other defence and security-related activities.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 110
+    text: The target of 5% of GDP consists of 3.5% core defence spending and 1.5% of GDP that can
+      be devoted to other defence and security-related activities.
+- id: safe-instrument-capacity
+  document_id: ecb-economic-bulletin-2026-06
+  question: What is the total capacity of the Security Action for Europe instrument?
+  answer: €150 billion, in loans to EU Member States.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 110
+    text: the plan includes the Security Action for Europe (SAFE) instrument, with a total capacity
+      of €150 billion, to provide loans to EU Member States to foster defence investments through
+      common procurement.
+- id: escape-clause-limit
+  document_id: ecb-economic-bulletin-2026-06
+  question: How far can EU Member States exceed their agreed spending limits under the national escape
+    clauses for defence?
+  answer: By at most 1.5% of GDP over 2025-28, provided medium-term debt sustainability is preserved.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 110
+    text: The deviation is limited to a maximum of 1.5% of GDP during the period 2025-28 and is conditional
+      on preserving medium-term debt sustainability.
+- id: gni-star-definition
+  document_id: ecb-economic-bulletin-2026-06
+  question: What does modified gross national income (GNI*) exclude?
+  answer: 'Globalisation effects: depreciation on intellectual property and leased aircraft, and the
+    net factor income of redomiciled public limited companies.'
+  type: definition
+  difficulty: medium
+  expected_passages:
+  - page: 112
+    text: Modified gross national income (GNI*) is an indicator published by Ireland’s Central Statistics
+      Office designed to measure the size of the Irish economy by excluding globalisation effects.
+      It subtracts the depreciation on intellectual property, the depreciation on leased aircraft
+      and the net factor income of redomiciled public limited companies from headline GNI.
+- id: ireland-defence-spending
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much of its GDP did Ireland spend on defence in 2025?
+  answer: 0.1% of GDP, or 0.3% of GNI*.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 112
+    text: the expenditure of non-NATO euro area countries continued to be low (e.g. Ireland 0.1% of
+      GDP or, equivalently, 0.3% of GNI*,3 Malta 0.5% of GDP and Austria 0.7% of GDP) except for Cyprus,
+      which spent 1.8% of GDP.
+- id: ammunition-national-accounts
+  document_id: ecb-economic-bulletin-2026-06
+  question: How is ammunition recorded in national accounts?
+  answer: As inventories until it is used, then as intermediate consumption, not as fixed assets.
+  type: procedural
+  difficulty: hard
+  expected_passages:
+  - page: 115
+    text: Ammunition, missiles, rockets, bombs and other single-use military items are not treated
+      as fixed assets in national accounts. Rather, they are treated as inventories until they are
+      used and afterwards classified as intermediate consumption.
+- id: military-pensions-cofog
+  document_id: ecb-economic-bulletin-2026-06
+  question: Under which COFOG category are pensions for military employees recorded?
+  answer: Social protection (category 10).
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 115
+    text: pensions for military employees are recorded under social protection (COFOG category 10)
+      and healthcare for military personnel under health (COFOG category 07).
+- id: defence-gdp-multiplier
+  document_id: ecb-economic-bulletin-2026-06
+  question: What cumulative GDP multiplier of defence spending does the empirical analysis across
+    EU Member States find?
+  answer: Around one at its peak.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 120
+    text: aggregate defence spending generates a cumulative GDP multiplier of around unity at its
+      peak, which occurs later and is more prolonged in the “adjusted” specification (Chart B, left
+      panel).
+- id: defence-inflation-peak
+  document_id: ecb-economic-bulletin-2026-06
+  question: When does the cumulative effect on HICP inflation of a 1% of GDP rise in defence spending
+    peak, and how large is it?
+  answer: In the third year, at 1.3 percentage points in the adjusted specification.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 120
+    text: The cumulative HICP inflation effect after a 1% of GDP increase in defence spending peaks
+      at 1.3 percentage points in the third year in the “adjusted” specification, where the effects
+      are stronger than in the unadjusted one.
+- id: delivery-lag-median
+  document_id: ecb-economic-bulletin-2026-06
+  question: What is the median procurement delivery lag estimated for major conventional weapons?
+  answer: Two years, with lags of up to four years.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 120
+    text: the analysis estimates country-specific procurement delivery lags for capital-relevant categories
+      such as aircraft, ships and armoured vehicles at up to four years, with a median for the sample
+      at two years.
+- id: public-rd-private-rd
+  document_id: ecb-economic-bulletin-2026-06
+  question: By how much does private R&D rise when public R&D spending increases by 10%?
+  answer: By 5-6%.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 126
+    text: A recent study also finds that increasing public R&D spending by 10% results in private
+      sector R&D increasing by 5-6% (Moretti et al., 2025).
+- id: hicp-may-table
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was euro area HICP inflation in May 2026?
+  answer: 3.2%.
+  type: table
+  difficulty: easy
+  expected_passages:
+  - page: 140
+    text: May 103.1 3.2 2.6 2.9 3.5 0.0 0.0 -0.4 0.1 -1.2 0.2 3.2 3.2 June 103.0 2.8 2.4 2.3 3.2 -0.1
+      0.0 -0.5 -0.1 -1.8 0.3 2.7 3.3
+- id: self-employed-share-table
+  document_id: ecb-economic-bulletin-2026-06
+  question: What share of persons employed in the euro area were self-employed in 2025?
+  answer: 14.1%.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 136
+    text: 2024 100.0 85.9 14.1 3.0 14.1 6.4 24.4 3.4 2.3 1.0 14.1 24.8 6.5 2025 100.0 85.9 14.1 2.9
+      13.9 6.4 24.3 3.4 2.3 1.1 14.1 25.0 6.5
+- id: euribor-12-month-august
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the average 12-month EURIBOR in August 2026?
+  answer: 2.95%.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 144
+    text: July 2.18 2.21 2.43 2.65 2.86 3.62 0.98 Aug. 2.19 2.22 2.51 2.71 2.95 3.64 0.98
+- id: estr-2024
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the average euro short-term rate (€STR) in 2024?
+  answer: 3.64%.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 144
+    text: 2024 3.64 3.56 3.57 3.48 3.27 5.15 0.12 2025 2.18 2.12 2.18 2.20 2.22 4.24 0.47
+- id: m3-outstanding-2024
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was the outstanding amount of M3 in the euro area at the end of 2024?
+  answer: €16,764.3 billion.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 149
+    text: 2024 1,554.5 9,036.5 10,591.0 2,544.5 2,456.1 5,000.6 15,591.6 253.8 885.7 33.2 1,172.7
+      16,764.3 2025 1,587.5 9,503.0 11,090.5 2,419.9 2,564.8 4,984.7 16,075.2 257.4 855.7 11.8 1,125.0
+      17,200.2
+- id: france-debt-2024
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was France's government debt as a percentage of GDP in 2024?
+  answer: 112.6%.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 156
+    text: 2024 103.9 23.8 62.2 23.5 38.3 154.2 101.6 112.6 57.4 134.7 62.7 2025 107.9 29.9 63.5 24.1
+      32.9 146.1 100.7 115.6 56.3 137.1 55.0
+- id: finland-debt-2024
+  document_id: ecb-economic-bulletin-2026-06
+  question: What was Finland's government debt as a percentage of GDP in 2024?
+  answer: 82.4%.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 156
+    text: 2024 46.2 38.0 26.3 45.9 43.8 80.0 93.5 66.4 59.7 82.4 2025 46.9 39.5 26.5 46.4 44.4 81.5
+      89.7 65.7 61.4 88.5
+- id: wages-and-gdp-2027
+  document_id: ecb-economic-bulletin-2026-06
+  question: By how much do ECB staff expect compensation per employee and real GDP to grow in the
+    euro area in 2027?
+  answer: Compensation per employee by 3.3% and real GDP by 1.4%.
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 26
+    text: In 2027 and 2028 it is expected to stay at 3.3%, above its long-term average, supported
+      by the improving economic outlook and the resilient labour market.
+  - page: 21
+    text: The baseline projections foresee annual real GDP growth of 0.9% in 2026, 1.4% in 2027 and
+      1.5% in 2028.
+- id: defence-commitment-vs-actual
+  document_id: ecb-economic-bulletin-2026-06
+  question: How far was euro area defence spending in 2025 from NATO's target for core defence spending?
+  answer: 'About 2 percentage points of GDP: almost 1.5% was spent, for a core target of 3.5%.'
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 112
+    text: the estimated euro area aggregate increased slightly by 0.1 percentage points to almost
+      1.5% of GDP in 2025.
+  - page: 110
+    text: The target of 5% of GDP consists of 3.5% core defence spending and 1.5% of GDP that can
+      be devoted to other defence and security-related activities.
+- id: gas-price-transmission
+  document_id: ecb-economic-bulletin-2026-06
+  question: 'Gas prices rose sharply in summer 2026: by how much, and what dampens their effect on
+    consumer gas and electricity inflation?'
+  answer: They rose by 62%. Slow-moving taxes and charges dampen the transmission.
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 10
+    text: European gas prices also rose sharply, by 62%, to around 150% of their levels prior to the
+      Middle East conflict, as upward pressure from the conflict was compounded by historically low
+      European inventories.
+  - page: 63
+    text: Relatively slow-moving taxes and charges dampen the transmission of wholesale energy price
+      changes to HICP gas and electricity inflation.
+- id: lending-rates-deposit-cost
+  document_id: ecb-economic-bulletin-2026-06
+  question: Why did interbank rates and banks' marginal cost of deposit funding rise in the summer
+    of 2026?
+  answer: The Governing Council raised the three key ECB rates in June, which lifted interbank rates,
+    and banks passed the increase on to time deposits.
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 36
+    text: Interbank rates increased following the Governing Council’s decision to raise the three
+      key ECB interest rates in June.
+  - page: 36
+    text: The composite deposit rate, which measures the marginal cost of bank deposit funding, edged
+      up slightly to 1.0% in July, reflecting higher interest rates on time deposits as banks passed
+      on the increase in policy rates.
+- id: crypto-holdings
+  document_id: ecb-economic-bulletin-2026-06
+  question: How much Bitcoin does the Eurosystem hold in its reserves?
+  answer: 'The document does not say: it reports net foreign assets but no crypto-asset holdings.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
+- id: ecb-staff-number
+  document_id: ecb-economic-bulletin-2026-06
+  question: How many people does the European Central Bank employ?
+  answer: 'The document does not say: its employment figures are about the euro area, not the ECB.'
+  type: unanswerable
+  difficulty: easy
+  expected_passages: []
+- id: projection-2030
+  document_id: ecb-economic-bulletin-2026-06
+  question: What GDP growth do ECB staff project for the euro area in 2030?
+  answer: 'The document does not say: the September 2026 projections stop in 2028.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
+- id: eu-inc-founders-fee
+  document_id: ecb-economic-bulletin-2026-06
+  question: How many companies have already registered as an EU Inc.?
+  answer: 'None are reported: EU Inc. is still a proposed Regulation in this document.'
+  type: unanswerable
+  difficulty: hard
+  expected_passages: []

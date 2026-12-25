@@ -1,0 +1,386 @@
+# DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
+- id: us-readjustment-timing
+  document_id: frb-annual-report-1920
+  question: How did the price and business readjustment of 1920 reach the United States compared with
+    other countries?
+  answer: The United States was one of the last to feel it, and in a much more moderate degree.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 20
+    text: It is worthy of note that these conditions did not originate in the United States, but that
+      this country was one of the last to feel them acutely, and that so far it has felt them only
+      in a much more moderate degree than has been the case elsewhere.
+- id: inflation-engine-fear
+  document_id: frb-annual-report-1920
+  question: Why were many people alarmed by the Federal Reserve System during the early months of
+    the war?
+  answer: They feared its power to expand credit, and saw it as an engine of inflation.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 20
+    text: there were many who were alarmed at its power to expand credit. The system was looked upon
+      by many as an engine of inflation
+- id: war-principles-suspended
+  document_id: frb-annual-report-1920
+  question: What did the Federal Reserve Board concede that the war emergency made necessary?
+  answer: Suspending the well-recognized principles of economics and finance that usually govern banking
+    in peacetime.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 20
+    text: freely conceded that the great national emergency made it necessary to suspend the application
+      of weli-recognized principles of economics and finance which usually govern banking operations
+      in times of peace.
+- id: board-action-after-armistice
+  document_id: frb-annual-report-1920
+  question: What did the Federal Reserve Board do as soon as the armistice ended the war?
+  answer: It surveyed the situation again to see what should be done to check undue expansion of credit.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 20
+    text: as soon as the armistice put an end to the war, the Board made a new survey of the situation
+      in order to determine what could and should be done to check undue and unnecessary expansion
+      of credit.
+- id: self-liquidating-loans
+  document_id: frb-annual-report-1920
+  question: What character should the loans and advances of a Federal Reserve Bank have?
+  answer: They should be as nearly as possible self-liquidating.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 21
+    text: The loans and advances of a Federal Reserve Bank should be as nearly as possible of a self-liquidating
+      character.
+- id: unsold-goods-risk
+  document_id: frb-annual-report-1920
+  question: Why did the Board oppose continued advances against unsold goods in storage?
+  answer: They would expose the banking system to needless risks from changes in business conditions
+    without improving the situation.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 21
+    text: Continued advances against unsold goods in storage would tend inevitably to involve the
+      banking system in the needless risks and difficulties growing out of general changes in business
+- id: board-purpose
+  document_id: frb-annual-report-1920
+  question: What was the Board's purpose in restricting credit in 1920?
+  answer: To maintain the strength of the Federal Reserve Banks, which hold the lawful reserves of
+    member banks.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 21
+    text: The Board's purpose was to maintain the strength of the Federal Reserve Banks, which are
+      the custodians of the lawful reserves of the member banks.
+- id: january-rate-advance
+  document_id: frb-annual-report-1920
+  question: When were discount rates first raised at all Federal Reserve Banks in 1920?
+  answer: During the latter part of January.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 21
+    text: Rates were advanced at all Federal Reserve Banks during the latter part of January, several
+      months before the slowing down in industry
+- id: may-rate-increase
+  document_id: frb-annual-report-1920
+  question: To what level were some Federal Reserve Banks' discount rates raised toward the end of
+    May 1920?
+  answer: 7 per cent, for paper of 90 days' maturity.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 21
+    text: 'Toward the end of May, in order to discourage applications for rediscounts for nonessential
+      purposes, the Board deemed it ex-
+
+      pedient to approve an advance in the discount rates of some of the Federal Reserve Banks to
+      7 per cent'
+- id: treasury-certificate-effect
+  document_id: frb-annual-report-1920
+  question: What did the higher rates on Treasury certificates of indebtedness make possible?
+  answer: Placing them in large volume with private investors, which relieved the banks of a large
+    part of the burden.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 22
+    text: 'made it possible to place these obliga-
+
+      tions in large volume with private investors, thus relieving the banks of a substantial part
+      of the burden formerly carried by them.'
+- id: discount-rate-misstatement
+  document_id: frb-annual-report-1920
+  question: Which claim about the higher discount rates does the report call erroneous?
+  answer: That they reduced the total credit available and contracted the currency in circulation.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 22
+    text: It has been stated frequently, but erroneously, that the effect of these advances was to
+      reduce the total volume of credit available and to contract the amount of currency in circulation.
+- id: war-finance-paper-rate
+  document_id: frb-annual-report-1920
+  question: When were the special rates on paper secured by War Finance Corporation bonds established?
+  answer: In April 1919.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 22
+    text: Rates on paper secured by War Finance Corporation bonds, established in April, 1919, at
+      1 per cent ii so ess of the discount rates on commercial paper of corresponding maturities
+- id: loans-decline-from-peak
+  document_id: frb-annual-report-1920
+  question: By how much had Federal Reserve Bank loans fallen from their high point by the end of
+    December 1920?
+  answer: By $108,000,000.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 23
+    text: the loans had declined by $108,000,000 from their high point and Federal Reserve note issues
+      outstanding had declined by $60,000,000
+- id: loan-peak-date
+  document_id: frb-annual-report-1920
+  question: On what date did the loans of the Federal Reserve Banks reach their peak in 1920?
+  answer: November 5.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 23
+    text: 'until they reached the peak for the year on November 5, except for the temporary and nsual
+      fluctuations which result from the quar-
+
+      terly income and excess profits tax payments'
+- id: rate-increase-effect
+  document_id: frb-annual-report-1920
+  question: What was the effect of the increases in discount rates on the Federal Reserve Banks' resources,
+    according to the report?
+  answer: They only slowed down the immediate tendency toward expansion.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 23
+    text: the effect of the Board's action in authorizing increases in discount rates, even assuming
+      that this action was a direct influence tending to affect the gross volume of transactions,
+      was merely to slow down the immediate tendency toward expansion.
+- id: agricultural-paper-maturity
+  document_id: frb-annual-report-1920
+  question: What is the maximum maturity of agricultural paper eligible for rediscount under Section
+    13 of the Federal Reserve Act?
+  answer: Six months, against 90 days in all other cases.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 24
+    text: Section 13 of the Federal Reserve Act provides that notes, drafts, and bills of exchange
+      drawn or issued for agricultural purposes, or based on live stock, having a maturity of not
+      longer than six months, are eligible for rediscount by a Federal Reserve Bank, the limit of
+      maturity in all other cases being 90 days.
+- id: agricultural-credit-volume
+  document_id: frb-annual-report-1920
+  question: How did the volume of agricultural credit from the Federal Reserve Banks in 1920 compare
+    with 1919?
+  answer: It was nearly three times as great.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 24
+    text: show conclusively that instead of there having been curtailment in agricultural credits
+      extended by the Federal Reserve Banks during the year 1920, the volume of such credit's was
+      nearly three times as great as the volume so extended during the year 1919.
+- id: senate-letter-date
+  document_id: frb-annual-report-1920
+  question: On what date did the Senate Committee on Agriculture and Forestry ask the Board about
+    agricultural paper?
+  answer: December 14, 1920.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 24
+    text: 'On December 14 the Board received a letter from the chair-
+
+      man of the Senate Committee on Agriculture and Forestry'
+- id: new-york-farm-paper
+  document_id: frb-annual-report-1920
+  question: Why do the agricultural credit figures leave out the Federal Reserve Bank of New York?
+  answer: It rediscounts only a negligible amount of farmers' paper.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 24
+    text: The figures given below do not include any estimate from the Federal Reserve Bank of New
+      York, which has occasion to rediscount only a negligible amount of
+- id: farmers-notes-understate
+  document_id: frb-annual-report-1920
+  question: Why do farmers' notes rediscounted by Federal Reserve Banks understate the money advanced
+    to agriculture?
+  answer: Large amounts advanced to member banks on commercial and industrial paper are also lent
+    on to farmers.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 25
+    text: the total amount of farmers' notes rediscounted by Federal Reserve Banks gives no indication
+      of the amounts advanced by the Federal Reserve Banks to finance the production and sale of farm
+      products since large amounts advanced to member banks in the agricultural districts on commercial
+      and industrial paper are used by these banks for loans to agricultural interests.
+- id: agricultural-paper-1919-reductions
+  document_id: frb-annual-report-1920
+  question: In which months of 1919 did holdings of agricultural paper show their normal reductions?
+  answer: October, November and December.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 26
+    text: 'while in 1919 normal reductions from the high September figures are shown during the months
+      of October, Novem-
+
+      ber, and December.'
+- id: transactions-low-month
+  document_id: frb-annual-report-1920
+  question: How did the volume of bank transactions move between January and December 1920?
+  answer: It fell from 45 billion dollars in January to 36 billion in August, then rose to 41 billion
+    in December.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 28
+    text: From 45 billions in January the volume of transactions declined to 36 billions in August
+      and then increased to 41 billions in December.
+- id: new-york-debits-fall
+  document_id: frb-annual-report-1920
+  question: Why did bank debits in New York City fall below their 1919 level from May 1920?
+  answer: Less speculation, a dull stock exchange, and a new stock-exchange clearing house that reduced
+    the checks needed for settlements.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 28
+    text: 'the reduction in the volume of debits being due in part to curtailment of speculation and
+      to the general dullness of the stock exchange, in part also to the organization of a stock-exchange
+      clearing house, whose operation reduced the volume of checks re-
+
+      quired to effect settlements in stock-exchange transactions.'
+- id: outside-new-york-growth
+  document_id: frb-annual-report-1920
+  question: How much larger was the total of bank debits outside New York in 1920 than in 1919?
+  answer: 30 billion dollars, or 14.4 per cent.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 28
+    text: Outside of New York the total of debits was 30 billions, or 14.4 per cent larger in 1920
+      than in 1919
+- id: edge-act-object
+  document_id: frb-annual-report-1920
+  question: What is the object of the Edge Act?
+  answer: To provide a means to extend long-time credits for foreign trade, beyond ordinary bank financing.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 30
+    text: 'The object of this law is to provide a means by which long-time credits can be extended
+      legiti-
+
+      mately wherever necessary in order to complement the ordinary bank financing of our foreign
+      trade.'
+- id: edge-act-investment-limit
+  document_id: frb-annual-report-1920
+  question: What share of their capital and surplus may national banks invest in corporations that
+    extend long-time foreign trade credits?
+  answer: Not more than 10 per cent.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 30
+    text: national banks have accordingly been authorized to invest not exceeding 10 per cent of their
+      capital and surplus in the capital stock of such corporations
+- id: europe-needs-after-armistice
+  document_id: frb-annual-report-1920
+  question: What did Europe need after the armistice, according to the report?
+  answer: Large quantities of raw materials to reestablish its industries, and imported foodstuffs.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 30
+    text: Since the armistice Europe has needed raw materials in great quantities in order to reestablish
+      her industries, together with an immense amount of imported foodstuffs
+- id: bank-loans-january-table
+  document_id: frb-annual-report-1920
+  question: How large were the loans and investments, excluding United States securities, of the reporting
+    member banks in the larger cities on January 30, 1920?
+  answer: 14,777 million dollars.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 24
+    text: 14,777 14,924 15,271 15,249 15,262 15,371 15|3£5 15,429 15,692 15,052 15,311 15.359
+- id: rediscounts-october-table
+  document_id: frb-annual-report-1920
+  question: How much had the reporting member banks borrowed from the Federal Reserve Banks on October
+    29, 1920?
+  answer: 2,244 million dollars.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 24
+    text: 1,834 2,143 2,114 2,136 2,060 1,946 1,973 2,128 2,151 2,244 2,174 2,098
+- id: bills-maturity-total-table
+  document_id: frb-annual-report-1920
+  question: How large were the Federal Reserve Banks' total holdings of discounted bills on December
+    30, 1920?
+  answer: 2,719,134 thousand dollars.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 166
+    text: 178,543 904,239 173,563 199,333 112,886 134,149 475,869 114,218 81,669 111, 094 68,885 164,686
+      2,719,134
+- id: agricultural-paper-june-table
+  document_id: frb-annual-report-1920
+  question: How much agricultural paper did the Federal Reserve Banks hold on the last Friday of June
+    1920?
+  answer: 83,193 thousand dollars.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 170
+    text: 23,212 30,125 29,321 44,389 63,537 83,193 106,611 117,050 120,998 131,528 136,315 143,145
+- id: rates-and-farm-credit
+  document_id: frb-annual-report-1920
+  question: Did higher discount rates in 1920 come with less credit to agriculture?
+  answer: 'No: some rates were raised to 7 per cent, yet agricultural credit was nearly three times
+    that of 1919.'
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 21
+    text: 'Toward the end of May, in order to discourage applications for rediscounts for nonessential
+      purposes, the Board deemed it ex-
+
+      pedient to approve an advance in the discount rates of some of the Federal Reserve Banks to
+      7 per cent'
+  - page: 24
+    text: show conclusively that instead of there having been curtailment in agricultural credits
+      extended by the Federal Reserve Banks during the year 1920, the volume of such credit's was
+      nearly three times as great as the volume so extended during the year 1919.
+- id: unemployment-1920
+  document_id: frb-annual-report-1920
+  question: What was the unemployment rate in the United States in 1920?
+  answer: The benchmark pages of the report give no unemployment rate.
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
+- id: fed-funds-target
+  document_id: frb-annual-report-1920
+  question: What target did the Federal Reserve Board set for the federal funds rate in 1920?
+  answer: 'None is given: the report describes discount rates, not a federal funds target.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
