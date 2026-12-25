@@ -19,6 +19,16 @@ import {
   type QuestionPassage,
 } from "./questions";
 import type { PipelineResult, ResultPipeline, ResultQuestion, RunResults } from "./results";
+import {
+  DECISIONS,
+  DIFFICULTIES,
+  QUESTION_TYPES,
+  type ReviewCheck,
+  type ReviewDocument,
+  type ReviewPassage,
+  type ReviewQuestion,
+  type ReviewQuestions,
+} from "./reviews";
 import { RUN_STATUSES, type RunItem } from "./runs";
 import schema from "./schema.json";
 
@@ -153,6 +163,42 @@ describe("TS mirror matches the backend schema (make schema)", () => {
     expect(keys(pipeline)).toEqual(keys($defs.PipelineHits.properties));
     expect(keys(detail)).toEqual(keys(properties));
     expect(PAGE_IMAGE_SCALE).toBe(schema.pageImageScale);
+  });
+
+  it("uses the fields and choices of the review", () => {
+    const passage: ReviewPassage = { page: 1, text: "" };
+    const { id, ...decision }: ReviewQuestion = {
+      id: "",
+      decision: "undecided",
+      question: "",
+      answer: "",
+      type: "factual",
+      difficulty: "easy",
+      passages: [passage],
+    };
+    const body: ReviewQuestions = { documentId: "", title: "", questions: [] };
+    const check: ReviewCheck = { boxes: [], problems: [] };
+    const document: ReviewDocument = {
+      id: "",
+      title: "",
+      ready: true,
+      undecided: 0,
+      accepted: 0,
+      rejected: 0,
+    };
+    const { $defs, properties } = schema.ReviewDecision;
+    const keys = (value: object) => Object.keys(value).sort();
+    expect(keys(passage)).toEqual(keys($defs.ReviewPassage.properties));
+    expect(keys(decision)).toEqual(keys(properties));
+    expect(keys({ id, ...decision })).toEqual(
+      keys(schema.ReviewQuestionsResponse.$defs.ReviewQuestion.properties),
+    );
+    expect(keys(body)).toEqual(keys(schema.ReviewQuestionsResponse.properties));
+    expect(keys(check)).toEqual(keys(schema.ReviewCheck.properties));
+    expect(keys(document)).toEqual(keys(schema.ReviewsResponse.$defs.ReviewDocument.properties));
+    expect([...DECISIONS].sort()).toEqual([...$defs.Decision.enum].sort());
+    expect([...QUESTION_TYPES].sort()).toEqual([...$defs.QuestionType.enum].sort());
+    expect([...DIFFICULTIES].sort()).toEqual([...$defs.Difficulty.enum].sort());
   });
 
   it("lists every edge kind", () => {

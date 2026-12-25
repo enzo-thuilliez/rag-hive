@@ -6,7 +6,7 @@
 frontend (Vite dev server :5173)          backend (uvicorn :8000)
 ┌──────────────────────────────┐          ┌───────────────────────────────────────┐
 │ pages: Grid, Live map,       │          │ api/ (router, prefix /api)            │
-│        Results               │  /api/*  │   health.py                           │
+│        Results, Review       │  /api/*  │   health.py                           │
 │ api/client.ts                │ ───────► │   runs.py ── events/source.py         │
 │ api/events.ts, api/graph.ts  │          │    │         (RunEventSource)         │
 └──────────────────────────────┘  (proxy) │    └── agents/graph.py                │
@@ -55,6 +55,7 @@ Interfaces are frozen
 | `benchmark/available.py` | which registered components can run here, and what the others need | real |
 | `benchmark/planner_gap.py` | the Planner's grid against every grid of the same shape, `make planner-gap` | real |
 | `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
+| `evaluation/decisions.py` | a person's decisions on draft questions, stored as the file each one is in | real |
 | `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
 | `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
@@ -132,6 +133,10 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | GET | `/api/components` | Registered components, and why some can't run here |
 | GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
+| GET | `/api/reviews` | Documents that have draft or reviewed questions, with how many are decided |
+| GET | `/api/reviews/{document_id}` | Every question of a document with its decision |
+| GET | `/api/reviews/{document_id}/questions/{question_id}/check` | Where the passages are on their page, and what makes them hard to score |
+| PUT | `/api/reviews/{document_id}/questions/{question_id}` | Saves a question as edited, as undecided, accepted or rejected |
 | POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId`. Can name the components to compare. Refused while `MAX_RUNNING_RUNS` runs are going on |
 | GET | `/api/runs` | Every run with its document, start time and status, latest first |
 | POST | `/api/runs/{run_id}/cancel` | Stops a run that is going on |

@@ -47,7 +47,8 @@ A monorepo with two independent projects:
     (`make corpus`).
   - `benchmark/`: the config grid, `PipelineRunner` (runs a config, shares stages between
     configs), scoring of a grid and `python -m rag_hive.benchmark` (`make bench`).
-  - `evaluation/`: `golden.py` (`GoldenQuestion`), `span_matching.py`, `scoring.py`, `metrics/retrieval.py`,
+  - `evaluation/`: `golden.py` (`GoldenQuestion`), `decisions.py` (a person accepts or
+    rejects draft questions), `span_matching.py`, `scoring.py`, `metrics/retrieval.py`,
     `metrics/parsing.py`.
   - `runs/`: the documents a run can use and `RunManager`, which executes runs in the background.
   - `schema.py`: `make schema` exports wire types to `frontend/src/api/schema.json` and the

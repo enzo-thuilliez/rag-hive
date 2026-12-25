@@ -11,6 +11,7 @@ export function Layout() {
     { to: "/", label: "Grid" },
     { to: `${run}/map`, label: "Live map" },
     { to: `${run}/results`, label: "Results" },
+    { to: "/review", label: "Review" },
   ];
   return (
     <>
@@ -24,7 +25,7 @@ export function Layout() {
         </Link>
         <nav aria-label="Main">
           {links.map(({ to, label }) => (
-            <NavLink key={label} to={{ pathname: to, search }} end>
+            <NavLink key={label} to={{ pathname: to, search }} end={to !== "/review"}>
               {label}
             </NavLink>
           ))}
