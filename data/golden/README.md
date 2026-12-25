@@ -20,6 +20,22 @@ passages that answer them, copied verbatim from the PDF. The PDF itself is never
 An `unanswerable` question has no passage and its `answer` says why. A `multi_hop` question has at
 least two. `load_golden_set` (`backend/src/rag_hive/evaluation/golden.py`) checks all of this.
 
+## Review draft questions
+
+Draft questions wait in `drafts/<document_id>.yaml`: no run or benchmark reads them. The dashboard's
+**Review** page (`make dev`, then <http://localhost:5173/review>) shows each one next to its PDF page,
+which needs the PDF (`make corpus`). The file a question is in says what was decided:
+
+| Decision | File |
+| --- | --- |
+| To review | `drafts/<document_id>.yaml` |
+| Accepted, used by runs and benchmarks | `<document_id>.yaml` |
+| Rejected, kept so that it can be undone | `rejected/<document_id>.yaml` |
+
+As soon as one question of a document is accepted, its runs use the accepted questions only, however
+few they are. The page rewrites these files and keeps only the comments at the top. Commit them
+once you are done.
+
 `make review DOC=<document_id>` checks each passage against the PDF and asks the local LLM whether it
 supports the answer. The report goes to `data/reviews/` (not committed). It never edits this folder:
 what to change is your decision.

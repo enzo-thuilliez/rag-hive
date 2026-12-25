@@ -18,6 +18,12 @@ from rag_hive.api import API_PREFIX
 from rag_hive.api.components import ComponentsResponse
 from rag_hive.api.documents import DocumentsResponse, UploadResponse
 from rag_hive.api.health import HealthResponse
+from rag_hive.api.reviews import (
+    ReviewCheck,
+    ReviewDecision,
+    ReviewQuestionsResponse,
+    ReviewsResponse,
+)
 from rag_hive.api.runs import RunsResponse, StartRunRequest, StartRunResponse
 from rag_hive.config import REPO_ROOT
 from rag_hive.core.pages import PAGE_IMAGE_SCALE
@@ -59,6 +65,12 @@ def render_wire_schema() -> str:
         ),
         "pageImageScale": PAGE_IMAGE_SCALE,
         "QuestionDetail": QuestionDetail.model_json_schema(mode="serialization", by_alias=True),
+        "ReviewCheck": ReviewCheck.model_json_schema(mode="serialization", by_alias=True),
+        "ReviewDecision": ReviewDecision.model_json_schema(mode="serialization", by_alias=True),
+        "ReviewQuestionsResponse": ReviewQuestionsResponse.model_json_schema(
+            mode="serialization", by_alias=True
+        ),
+        "ReviewsResponse": ReviewsResponse.model_json_schema(mode="serialization", by_alias=True),
         "RunResults": RunResults.model_json_schema(mode="serialization", by_alias=True),
         "RunsResponse": RunsResponse.model_json_schema(mode="serialization", by_alias=True),
         "StartRunRequest": StartRunRequest.model_json_schema(mode="serialization", by_alias=True),

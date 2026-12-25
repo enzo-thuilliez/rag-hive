@@ -986,6 +986,348 @@
     "title": "QuestionDetail",
     "type": "object"
   },
+  "ReviewCheck": {
+    "$defs": {
+      "BoundingBox": {
+        "additionalProperties": false,
+        "description": "Rectangle on a page, in PDF points, origin at the top-left corner.",
+        "properties": {
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews/{document_id}/questions/{question_id}/check`.",
+    "properties": {
+      "boxes": {
+        "description": "Lines of each passage on its page. Empty when the text layer doesn't hold it.",
+        "items": {
+          "items": {
+            "$ref": "#/$defs/BoundingBox"
+          },
+          "type": "array"
+        },
+        "title": "Boxes",
+        "type": "array"
+      },
+      "problems": {
+        "description": "What makes a passage hard to score.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Problems",
+        "type": "array"
+      }
+    },
+    "required": [
+      "boxes",
+      "problems"
+    ],
+    "title": "ReviewCheck",
+    "type": "object"
+  },
+  "ReviewDecision": {
+    "$defs": {
+      "Decision": {
+        "enum": [
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "Difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ReviewPassage": {
+        "additionalProperties": false,
+        "description": "A passage that answers a question.",
+        "properties": {
+          "page": {
+            "description": "1-based page of the PDF file.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "ReviewPassage",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `PUT /api/reviews/{document_id}/questions/{question_id}`: the question as edited.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "decision": {
+        "$ref": "#/$defs/Decision"
+      },
+      "difficulty": {
+        "$ref": "#/$defs/Difficulty"
+      },
+      "passages": {
+        "items": {
+          "$ref": "#/$defs/ReviewPassage"
+        },
+        "title": "Passages",
+        "type": "array"
+      },
+      "question": {
+        "title": "Question",
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/$defs/QuestionType"
+      }
+    },
+    "required": [
+      "decision",
+      "question",
+      "answer",
+      "type",
+      "difficulty",
+      "passages"
+    ],
+    "title": "ReviewDecision",
+    "type": "object"
+  },
+  "ReviewQuestionsResponse": {
+    "$defs": {
+      "Decision": {
+        "enum": [
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "Difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ReviewPassage": {
+        "additionalProperties": false,
+        "description": "A passage that answers a question.",
+        "properties": {
+          "page": {
+            "description": "1-based page of the PDF file.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "ReviewPassage",
+        "type": "object"
+      },
+      "ReviewQuestion": {
+        "additionalProperties": false,
+        "description": "A question and what was decided about it.",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/$defs/Decision"
+          },
+          "difficulty": {
+            "$ref": "#/$defs/Difficulty"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/$defs/ReviewPassage"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/$defs/QuestionType"
+          }
+        },
+        "required": [
+          "decision",
+          "question",
+          "answer",
+          "type",
+          "difficulty",
+          "passages",
+          "id"
+        ],
+        "title": "ReviewQuestion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews/{document_id}`.",
+    "properties": {
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "questions": {
+        "description": "Undecided ones first.",
+        "items": {
+          "$ref": "#/$defs/ReviewQuestion"
+        },
+        "title": "Questions",
+        "type": "array"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId",
+      "title",
+      "questions"
+    ],
+    "title": "ReviewQuestionsResponse",
+    "type": "object"
+  },
+  "ReviewsResponse": {
+    "$defs": {
+      "ReviewDocument": {
+        "additionalProperties": false,
+        "description": "Where the review of one document stands.",
+        "properties": {
+          "accepted": {
+            "minimum": 0,
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ready": {
+            "description": "Whether the PDF is on the backend's machine.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "rejected": {
+            "minimum": 0,
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "undecided": {
+            "minimum": 0,
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "ready",
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "title": "ReviewDocument",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews`.",
+    "properties": {
+      "documents": {
+        "description": "The documents that have questions.",
+        "items": {
+          "$ref": "#/$defs/ReviewDocument"
+        },
+        "title": "Documents",
+        "type": "array"
+      }
+    },
+    "required": [
+      "documents"
+    ],
+    "title": "ReviewsResponse",
+    "type": "object"
+  },
   "RunGraph": {
     "$defs": {
       "AgentName": {

@@ -107,7 +107,7 @@ async def review_questions(
         except ValidationError:
             opinion = None
         review = QuestionReview(
-            question=question, opinion=opinion, problems=_problems(question, pages)
+            question=question, opinion=opinion, problems=passage_problems(question, pages)
         )
         logger.info("%s: %s", question.id, opinion.verdict if opinion else "no usable reply")
         reviews.append(review)
@@ -144,7 +144,7 @@ def render_review(document_id: str, model: str, reviews: Sequence[QuestionReview
     return "\n".join(lines) + "\n"
 
 
-def _problems(question: GoldenQuestion, pages: Mapping[int, str]) -> list[str]:
+def passage_problems(question: GoldenQuestion, pages: Mapping[int, str]) -> list[str]:
     """Check that each passage can be scored: on its page, long enough and nowhere else."""
     problems = []
     for passage in question.expected_passages:
@@ -182,7 +182,7 @@ def _messages(
     ]
 
 
-async def _page_texts(path: Path, selected: Sequence[int] | None) -> dict[int, str]:
+async def page_texts(path: Path, selected: Sequence[int] | None) -> dict[int, str]:
     """Return the text of each page, as pypdf reads it."""
     document = await parser_registry.create("pypdf").parse(path, selected)
     texts: dict[int, str] = {}
@@ -210,7 +210,7 @@ async def _run(settings: Settings, document_id: str) -> bool:
         msg = f"{path} is missing: run `make corpus`"
         raise FileNotFoundError(msg)
 
-    pages = await _page_texts(path, entry.selected_pages() if entry.page_range else None)
+    pages = await page_texts(path, entry.selected_pages() if entry.page_range else None)
     reviews = await review_questions(questions, pages, create_llm(settings))
     report = settings.review_dir / f"{entry.id}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}.md"
     await asyncio.to_thread(report.parent.mkdir, parents=True, exist_ok=True)

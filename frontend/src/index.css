@@ -160,9 +160,13 @@ select {
     grid-column: 1 / -1;
     grid-row: 2;
   }
+  .topbar nav {
+    gap: 0;
+  }
   .topbar nav a {
-    flex: 1;
+    flex: 1 1 auto;
     padding: 0 6px;
+    white-space: nowrap;
   }
 }
 
@@ -1451,6 +1455,292 @@ select {
   }
   .row-error {
     grid-column: 1 / -1;
+  }
+}
+
+/* Review: a question, the page it comes from, and a comb of all the questions */
+.review-list > header {
+  display: grid;
+  gap: 14px;
+  padding: clamp(24px, 4vw, 56px) var(--gutter);
+  background: var(--sulphur);
+}
+.review-list > p {
+  padding: 24px var(--gutter);
+}
+.review-list ul {
+  padding: 12px var(--gutter) 48px;
+}
+.review-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 24px;
+  padding: 16px 0;
+  border-bottom: 3px solid var(--mist);
+  text-decoration: none;
+}
+.review-list a span {
+  font-weight: 650;
+}
+.review-list a:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--violet);
+  text-underline-offset: 5px;
+}
+.review-list a small {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.review-page {
+  display: flex;
+  flex-direction: column;
+}
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  padding: 14px var(--gutter);
+  background: var(--sulphur);
+}
+.review-count {
+  margin-left: auto;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.review-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+}
+.review-question {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 44px) clamp(16px, 3vw, 44px) 40px var(--gutter);
+}
+.review-question h1 {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem);
+}
+.review-kind {
+  display: flex;
+  gap: 12px;
+  color: var(--quiet);
+}
+.review-kind b {
+  padding: 0 10px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.review-answer {
+  max-width: 40rem;
+  font-size: 1.2rem;
+}
+.review-question blockquote {
+  max-width: 40rem;
+  padding: 14px 18px;
+  background: var(--wax);
+  overflow-wrap: anywhere;
+}
+.review-question cite {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+}
+.review-problems {
+  max-width: 40rem;
+  padding: 14px 18px;
+  border: 2px solid var(--ink);
+}
+.review-problems h2 {
+  margin-bottom: 6px;
+  font-size: 1.1rem;
+}
+.review-evidence {
+  padding: 20px var(--gutter) 28px clamp(16px, 2vw, 28px);
+  background: var(--mist);
+}
+.review-form,
+.review-form fieldset {
+  display: grid;
+  gap: 16px;
+}
+.review-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 650;
+}
+.review-form textarea,
+.review-form input,
+.review-form select {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 450;
+}
+.review-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.review-form legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.review-form .text-button {
+  justify-self: start;
+}
+.review-done {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 48px var(--gutter);
+}
+.review-comb {
+  padding: 28px var(--gutter) 40px;
+  background: var(--night);
+  color: #fff;
+}
+.review-comb :focus-visible {
+  outline-color: #fff;
+}
+.review-comb h2 {
+  margin-bottom: 16px;
+  font-size: 1.25rem;
+}
+.review-comb ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.review-cell {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 43px;
+  clip-path: var(--hexagon);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.review-accepted {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.review-rejected {
+  background: #978abb;
+  color: var(--ink);
+  text-decoration: line-through;
+}
+.review-undecided {
+  background: var(--lilac);
+  color: var(--ink);
+}
+.review-cell:hover,
+.review-cell:focus-visible,
+.review-cell[aria-current] {
+  background: #fff;
+  color: var(--ink);
+}
+/* The clipped cell would cut the outline off. */
+.review-comb li:has(:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.review-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.review-legend i {
+  width: 14px;
+  height: 16px;
+  clip-path: var(--hexagon);
+}
+.review-legend i + i {
+  margin-left: 10px;
+}
+/* Always at hand, and in the same place from one question to the next. */
+.review-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: #fff;
+}
+.review-bar:not(:has(button, [role="alert"])) {
+  display: none;
+}
+.review-bar :focus-visible {
+  outline-color: #fff;
+}
+.review-bar > div {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.review-bar > div button {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 2px solid var(--lilac);
+  border-radius: 6px;
+  font-weight: 650;
+}
+.review-bar > div button:hover,
+.review-bar > div button[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+.review-bar > div .review-accept {
+  border-color: var(--sulphur);
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.review-bar > div button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.review-page :is(section, button, textarea, input) {
+  scroll-margin-bottom: 90px;
+}
+@media (max-width: 860px) {
+  .review-body {
+    display: block;
+  }
+  .review-question,
+  .review-evidence {
+    padding-inline: var(--gutter);
+  }
+  .review-count {
+    margin-left: 0;
+  }
+  .review-bar > div {
+    flex: 1 1 100%;
+  }
+  .review-bar > div button {
+    flex: 1;
+    padding: 0 6px;
   }
 }
 
