@@ -16,21 +16,8 @@ class RunEventSource(Protocol):
             run_id: The run to stream.
             after_seq: When resuming, the last `seq` the client received. Sources should skip
                 events up to and including it; the endpoint filters them out regardless.
+
+        Raises:
+            UnknownRunError: If there is no such run. Raised by the call, before any event.
         """
         ...
-
-
-class EmptyEventSource:
-    """Placeholder source with no events, until the agent workflow publishes some."""
-
-    async def stream(self, run_id: str, after_seq: int | None) -> AsyncIterator[AgentEvent]:
-        """Yield nothing, so the stream closes right away."""
-        del run_id, after_seq
-        events: list[AgentEvent] = []
-        for event in events:
-            yield event
-
-
-def get_event_source() -> RunEventSource:
-    """FastAPI dependency returning the active event source. Overridden in tests."""
-    return EmptyEventSource()

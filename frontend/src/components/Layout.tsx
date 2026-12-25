@@ -1,42 +1,40 @@
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation, useMatch } from "react-router";
+import { DEMO_RUN_ID } from "../demo/demoRun";
 import { HealthBadge } from "./HealthBadge";
 
-/** Run id the nav links point at until runs can be created from the Upload page. */
-const PLACEHOLDER_RUN_ID = "example";
-
-const links = [
-  { to: "/", label: "Upload" },
-  { to: `/runs/${PLACEHOLDER_RUN_ID}/map`, label: "Agent Map" },
-  { to: `/runs/${PLACEHOLDER_RUN_ID}/results`, label: "Results" },
-] as const;
-
-/** App shell: title, navigation and backend health, above the current page. */
+/** App shell: wordmark, navigation and backend health, above the current page. */
 export function Layout() {
+  const { search } = useLocation();
+  const runId = useMatch("/runs/:runId/*")?.params.runId ?? DEMO_RUN_ID;
+  const run = `/runs/${encodeURIComponent(runId)}`;
+  const links = [
+    { to: "/", label: "Grid" },
+    { to: `${run}/map`, label: "Live map" },
+    { to: `${run}/results`, label: "Results" },
+    { to: "/review", label: "Review" },
+  ];
   return (
-    <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3">
-        <div className="flex items-center gap-8">
-          <span className="text-lg font-semibold">RAG Hive</span>
-          <nav className="flex gap-4 text-sm">
-            {links.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end
-                className={({ isActive }) =>
-                  isActive ? "font-medium text-slate-900" : "text-slate-500 hover:text-slate-900"
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
+    <>
+      <header className="topbar">
+        <Link to={{ pathname: "/", search }} className="wordmark">
+          <svg viewBox="0 0 26 30" aria-hidden="true">
+            <path d="M13 0 26 7.5v15L13 30 0 22.5v-15Z" />
+            <path className="wordmark-honey" d="M4 15h18v5.2L13 25.4 4 20.2Z" />
+          </svg>
+          RAG Hive
+        </Link>
+        <nav aria-label="Main">
+          {links.map(({ to, label }) => (
+            <NavLink key={label} to={{ pathname: to, search }} end={to !== "/review"}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
         <HealthBadge />
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main>
         <Outlet />
       </main>
-    </div>
+    </>
   );
 }

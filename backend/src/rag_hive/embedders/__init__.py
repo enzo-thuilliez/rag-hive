@@ -2,7 +2,7 @@
 
 Implementations register with `@embedder_registry.register`; importing this package registers
 them all. The only one is the local sentence-transformers embedder (BGE-M3 by default,
-ADR-005), and it is a stub.
+ADR-005). It needs the `embeddings` extra.
 """
 
 from rag_hive.embedders.base import Embedder, EmbedderConfig, embedder_registry

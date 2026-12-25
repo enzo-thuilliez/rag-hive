@@ -28,7 +28,12 @@
       "Bash(git push -u origin test/*)",
       "Bash(git push -u origin perf/*)",
       "Bash(git push -u origin ci/*)",
-      "Bash(gh pr create:*)"
+      "Bash(gh pr create:*)",
+      "Bash(uv lock:*)",
+      "Bash(pre-commit run:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)"
     ],
     "deny": [
       "Bash(rm -rf:*)",
@@ -38,7 +43,34 @@
       "Bash(git push * -f*)",
       "Bash(git push *+*)",
       "Bash(git push * main)",
-      "Bash(git push *:main*)"
+      "Bash(git push *:main*)",
+      "Bash(gh pr merge:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit|NotebookEdit|Grep|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect-secrets.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/after-edit.sh",
+            "timeout": 180
+          }
+        ]
+      }
     ]
   }
 }

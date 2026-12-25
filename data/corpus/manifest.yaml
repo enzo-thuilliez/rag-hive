@@ -23,7 +23,11 @@ documents:
   - id: msci-gimi-methodology
     title: MSCI Global Investable Market Indexes Methodology (March 2026)
     publisher: MSCI
-    url: https://support.msci.com/documents/10199/838d068c-7bac-8b96-03f6-6b2fe1067254
+    download: manual
+    source_page: https://support.msci.com/documents/10199/838d068c-7bac-8b96-03f6-6b2fe1067254
+    instructions: >-
+      Open the link in a browser and save the PDF it shows (March 2026 edition, 191 pages). The
+      site checks that you are not a bot first.
     sha256: 8147890bb504e2eff5941a7e4d38309ed9cbd5488d3fdcea1d2c8c3f050cc996
     pages: 191
     language: en
@@ -37,7 +41,7 @@ documents:
       First benchmark target. Pinned to the March 2026 edition on MSCI's support site, a
       versioned link. The "latest" link (msci.com/index/methodology/latest/GIMI) served the
       2026-10-15 edition (195 pages) when this was written and changes with every quarterly
-      review, so it is not used.
+      review, so it is not used. Downloaded automatically until the site added a bot check.
 
   - id: nvidia-10q-q2-fy2027
     title: NVIDIA Form 10-Q, quarter ended July 26, 2026 (Q2 fiscal 2027)

@@ -6,7 +6,9 @@ Planner later turns a benchmark config such as `{"parser": "pymupdf"}` into an i
 with `registry.create("pymupdf", {...})`.
 """
 
-from collections.abc import Mapping
+import importlib
+import pkgutil
+from collections.abc import Iterable, Mapping
 
 from rag_hive.core.component import Component
 
@@ -89,3 +91,18 @@ class Registry[T: Component]:
     def __contains__(self, name: object) -> bool:
         """Return whether a component is registered under `name`."""
         return name in self._classes
+
+
+def import_components(package: str, path: Iterable[str]) -> None:
+    """Import every public module of `package`, so its components register themselves.
+
+    Adding a component then only takes a new module. Modules starting with `_` are helpers and
+    are left out.
+
+    Args:
+        package: The package's `__name__`.
+        path: The package's `__path__`.
+    """
+    for module in pkgutil.iter_modules(path):
+        if not module.name.startswith("_"):
+            importlib.import_module(f"{package}.{module.name}")

@@ -1,0 +1,347 @@
+# DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
+- id: estimation-method
+  document_id: arxiv-ff-multifactor-instability
+  question: How do the authors measure whether the three-factor and five-factor models change from
+    one period to another?
+  answer: Fama and MacBeth's (1973) two-step estimation, based on the rolling window method.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 1
+    text: This paper investigates the time-varying structure of Fama and French’s (1993; 2015) multi-factor
+      models using Fama and MacBeth’s (1973) two-step estimation based on the rolling window method.
+- id: validity-exception-country
+  document_id: arxiv-ff-multifactor-instability
+  question: Where are the Fama-French models stable from one period to the next, unlike in the other
+    markets studied?
+  answer: Japan.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 1
+    text: Third, the validity of the FF3, FF5, and their nested models do not remain stable over time
+      except for Japan. This suggests that the efficient market hypothesis is supported in the Japanese
+      stock market.
+- id: redundancy-regions
+  document_id: arxiv-ff-multifactor-instability
+  question: Where does the choice of test portfolios change which factors turn out to be superfluous?
+  answer: The U.S. and Europe.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 1
+    text: Finally, the factor redundancy varies over time and is affected by the manner of portfolio
+      sorting mainly in the U.S. and Europe.
+- id: ff5-developed-markets
+  document_id: arxiv-ff-multifactor-instability
+  question: What international sample served to test the five-factor model in Fama and French's 2017
+    article?
+  answer: '23 markets in four regions: North America, Europe, Japan and Asia-Pacific.'
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 2
+    text: 'Fama and French (2017) examine whether the FF5 model is appropriate for explaining stock
+      re-
+
+      turns in 23 developed markets grouped into four regions (North America, Europe, Japan, and Asia-Pacific).'
+- id: foye-uk-result
+  document_id: arxiv-ff-multifactor-instability
+  question: According to Foye's 2018 study, do the Fama-French models work for British shares?
+  answer: They cannot offer a convincing description of U.K. stock returns.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 2
+    text: Foye (2018) shows that the FF3 and FF5 models are unable to offer a convincing description
+      of U.K. stock returns
+- id: value-premium-1991
+  document_id: arxiv-ff-multifactor-instability
+  question: Until when did cheap stocks still beat expensive ones, in the results of Linnainmaa and
+    Roberts (2018)?
+  answer: '1991.'
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 2
+    text: Linnainmaa and Roberts (2018) find that the value premium does not appear after 1991 and
+      the investment premium does not appear throughout the sample period.
+- id: harvey-liu-finding
+  document_id: arxiv-ff-multifactor-instability
+  question: What do Harvey and Liu (2021) find about the validity of risk factors?
+  answer: It depends strongly on the differences in portfolio sorting.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 2
+    text: they find that the validity of the risk factors in the models depends strongly on the differences
+      in portfolio sorting.
+- id: horvath-wang-periods
+  document_id: arxiv-ff-multifactor-instability
+  question: In which periods do Horváth and Wang (2021) find significant impacts on the effectiveness
+    of the FF5 model?
+  answer: The dot-com bubble in the early 2000s, the global financial crisis in 2008 and the COVID-19
+    outbreaks.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 2
+    text: They find significant impacts on the effectiveness of the model for the periods of the dot-com
+      bubble in the early 2000s, the global financial crisis in 2008, and the latest COVID-19 outbreaks
+- id: takehara-value-premium
+  document_id: arxiv-ff-multifactor-instability
+  question: What does Takehara (2018) find about the FF3 model in Japan?
+  answer: Its parameters change over time, and the value premium gradually disappears.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 2
+    text: He finds that the parameters of the FF3 model change over time in Japan; in particular,
+      the value premium gradually disappears over time.
+- id: factor-validity-criterion
+  document_id: arxiv-ff-multifactor-instability
+  question: How do the authors decide that a factor has stopped working during some months?
+  answer: In periods when its risk premium is not statistically significantly different from zero.
+  type: procedural
+  difficulty: medium
+  expected_passages:
+  - page: 3
+    text: We consider the validity of the factors in the model to be compromised for periods when
+      each risk premium is not statistically significantly different from zero.
+- id: smb-definition
+  document_id: arxiv-ff-multifactor-instability
+  question: Which difference between companies does the SMB factor capture, and which ones earn more?
+  answer: 'That stocks with small or large market caps earn different returns: small caps earn higher
+    ones.'
+  type: definition
+  difficulty: easy
+  expected_passages:
+  - page: 3
+    text: The size-risk factor (SMBt) explains that stocks with small (or large) market caps earn
+      higher returns
+- id: ff5-added-factors
+  document_id: arxiv-ff-multifactor-instability
+  question: What did Fama and French include in their 2015 model that their 1993 one lacked?
+  answer: Profitability (RMW) and investment (CMA).
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 4
+    text: They added two risk factors, the profitability-risk (RW Mt) and investment-risk (CMAt) factors,
+      to the FF3 model.
+- id: fgls-reason
+  document_id: arxiv-ff-multifactor-instability
+  question: What do the authors gain by replacing OLS with FGLS?
+  answer: To reduce estimation errors, as shown in Shanken (1992).
+  type: procedural
+  difficulty: medium
+  expected_passages:
+  - page: 4
+    text: we employ the feasible generalized least squares (FGLS) estimator instead of the ordinary
+      least squares (OLS) to reduce the estimation errors as shown in Shanken (1992).
+- id: grs-test-problem
+  document_id: arxiv-ff-multifactor-instability
+  question: Why can't the classic test that all intercepts are zero be trusted, in the view of Kamstra
+    and Shi (2024)?
+  answer: It rejects the null hypothesis too often.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 4
+    text: Many previous studies employ Gibbons et al.’s (1989) test (hereafter called the GRS test)
+      to confirm whether the above constant terms are zero or not, but the GRS test has an over-rejection
+      problem as shown in Kamstra and Shi (2024).
+- id: model-validity-alphas
+  document_id: arxiv-ff-multifactor-instability
+  question: How can one tell that a Fama-French model correctly captures stock returns?
+  answer: All the constant terms (alphas) of the portfolios are not significantly different from zero.
+  type: procedural
+  difficulty: hard
+  expected_passages:
+  - page: 4
+    text: We can understand that the models correctly capture the behavior of stock returns if all
+      constant terms αi for each portfolio in Equations (1) and (2) are not significantly different
+      from zero.
+- id: ranking-method-pvalue
+  document_id: arxiv-ff-multifactor-instability
+  question: What do Kamstra and Shi (2024) use to order asset pricing models from best to worst, and
+    what does it correct for?
+  answer: On the p-value of the generalized GRS statistic, which accounts for the degrees of freedom
+    of models with different numbers of factors.
+  type: procedural
+  difficulty: hard
+  expected_passages:
+  - page: 5
+    text: Kamstra and Shi (2024) propose the model ranking method based on the p-value of the generalized
+      GRS statistic, which internalizes the difference in the degree of freedom with different number
+      of factors.
+- id: risk-factor-source
+  document_id: arxiv-ff-multifactor-instability
+  question: What is the origin of the factor data used in the study?
+  answer: From Professor Kenneth French's website.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 5
+    text: We obtained the risk-free rate and returns on all risk factors from Professor Kenneth French’s
+      website.
+- id: us-sample-start
+  document_id: arxiv-ff-multifactor-instability
+  question: From what date does the paper use U.S. data, and why not earlier?
+  answer: From July 1, 1963, when the factors of the FF5 model become available.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 5
+    text: we use data from July 1, 1963, when the relevant risk factors for the FF5 model are available.
+- id: sample-end-date
+  document_id: arxiv-ff-multifactor-instability
+  question: On what date do all the sample periods end?
+  answer: June 30, 2023.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 5
+    text: While the starting sample periods differ by region, the ending sample periods are the same–June
+      30, 2023.
+- id: japan-europe-factors-start
+  document_id: arxiv-ff-multifactor-instability
+  question: What is the first date with three-factor and five-factor data on the Japanese and European
+    markets?
+  answer: July 2, 1990.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 5
+    text: For Japan and Europe, the FF3 and FF5 risk factors have been available since July 2, 1990.
+- id: lag-length-criterion
+  document_id: arxiv-ff-multifactor-instability
+  question: How is the optimal lag length of the unit root test selected?
+  answer: With Schwarz's (1978) Bayesian information criterion.
+  type: procedural
+  difficulty: medium
+  expected_passages:
+  - page: 6
+    text: whether the stationarity condition is satisfied. We also employ Schwarz’s (1978) Bayesian
+      information criterion to select the optimal lag length.
+- id: us-average-returns
+  document_id: arxiv-ff-multifactor-instability
+  question: Do American factor premia tend to be higher or lower than those of the other two regions
+    studied?
+  answer: They are greater for every factor except RMW.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 6
+    text: With the exception of RMW, the average returns on all risk factors are greater for the United
+      States than for Japan and Europe.
+- id: capm-jagannathan-wang
+  document_id: arxiv-ff-multifactor-instability
+  question: What do Jagannathan and Wang (1996) suggest about the CAPM?
+  answer: It fails to explain the variation of stock returns accurately after 1963.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 7
+    text: They suggest that the CAPM fails to accurately explain the variation of the stock returns
+      after 1963.
+- id: hml-us-portfolios
+  document_id: arxiv-ff-multifactor-instability
+  question: With which U.S. portfolios is the HML risk premium most often significant?
+  answer: The MB25 portfolios, sorted by size and book-to-market.
+  type: factual
+  difficulty: hard
+  expected_passages:
+  - page: 7
+    text: the percentage of periods where the risk premiums are not statistically significantly different
+      from zero for HML is low in MB25 portfolios are used but high in other portfolios are used.
+- id: rmw-cma-japan
+  document_id: arxiv-ff-multifactor-instability
+  question: Are the RMW and CMA factors needed to explain Japanese stock returns?
+  answer: 'No: their risk premiums are not significant in many decades across portfolios.'
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 8
+    text: This suggests that these factors are not necessary in explaining the Japanese stock returns,
+      consistent with Kubota and Takehara (2018).
+- id: rmw-europe-exception
+  document_id: arxiv-ff-multifactor-instability
+  question: On which set of test assets is the profitability factor still useful in Europe?
+  answer: Only with the MO25 portfolio, sorted by size and operating profitability.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 8
+    text: we find that the RMW factor lacks explanatory power for European stock returns, with the
+      exception of the MO25 portfolio.
+- id: capm-since-2010s
+  document_id: arxiv-ff-multifactor-instability
+  question: Which asset pricing model has done best on American stocks in the most recent years studied?
+  answer: The CAPM.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 9
+    text: we recognize that the CAPM outperform the other models since the late 2010s. This implies
+      that the CAPM is not dead, and the validity of the CAPM evolves over time in the U.S. stock
+      market.
+- id: us-1980s-validity
+  document_id: arxiv-ff-multifactor-instability
+  question: In which decade is no factor model valid for more than half of the time in the U.S. stock
+    market?
+  answer: The 1980s.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 9
+    text: any factor model, including the CAPM, is valid for more than half of the 2010’s and 2020’s,
+      while no factor model is valid for more than half of the 1980’s.
+- id: japan-hml-adf
+  document_id: arxiv-ff-multifactor-instability
+  question: What is the ADF statistic of the HML factor in Japan's FF3 model?
+  answer: −82.2832.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 15
+    text: RSMB 0.0000 0.0065 −0.0918 0.0459 −19.8051 19 8740 RHML 0.0002 0.0059 −0.0488 0.0457 −82.2832
+      0 8740
+- id: us-smb-range
+  document_id: arxiv-ff-multifactor-instability
+  question: What are the minimum and maximum daily returns of the SMB factor in the U.S. FF3 model?
+  answer: −0.1163 and 0.0624.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 15
+    text: RSMB 0.0001 0.0054 −0.1163 0.0624 −23.5958 19 15229 RHML 0.0001 0.0058 −0.0502 0.0673 −18.3823
+      32 15229
+- id: sorting-and-redundancy
+  document_id: arxiv-ff-multifactor-instability
+  question: Which characteristics define the paper's 25-portfolio sets, and up to which decade is
+    the three-factor model the best on one of them for American stocks?
+  answer: Size and book-to-market (MB25), size and operating profitability (MO25), size and investment
+    (MI25). FF3 wins on MB25 until the 2000s.
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 5
+    text: we use three types of returns for the 25 benchmark portfolios sorted by “Size and Book-to-Market
+  - page: 9
+    text: the FF3 (FF5) model outpeforms all of the nested models on the MB25 (MI25) portfolio until
+      the 2000’s, but not on the other portfolios.
+- id: china-market
+  document_id: arxiv-ff-multifactor-instability
+  question: How effective are the Fama-French models in China's stock market?
+  answer: 'The paper does not say: it only studies the U.S., Japan and Europe.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
+- id: trading-costs
+  document_id: arxiv-ff-multifactor-instability
+  question: What transaction costs do the authors assume when they form the portfolios?
+  answer: 'The paper gives none: it uses ready-made portfolio returns and estimates risk premiums.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []

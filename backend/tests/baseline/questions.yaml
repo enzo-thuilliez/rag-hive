@@ -1,0 +1,62 @@
+- id: free-capital
+  question: What part of the capital must investors be able to buy?
+  type: factual
+  passages:
+    - [1, can buy no less than fifteen percent of its capital]
+- id: excluded-vehicles
+  question: Which kinds of companies are excluded?
+  type: factual
+  passages:
+    - [1, "Funds, trusts and shell companies are left out"]
+- id: turnover-ratio
+  question: What is the turnover ratio?
+  type: definition
+  passages:
+    - [2, The ratio divides the median daily value traded over a quarter by the value of the shares available to investors]
+- id: rounding
+  question: How is the free part of the capital rounded?
+  type: procedural
+  passages:
+    - [2, The remaining share of the capital is rounded up to the next multiple of five percent]
+- id: review-months
+  question: When do reviews happen and when are changes announced?
+  type: multi_hop
+  passages:
+    - [3, The index is reviewed in May and in November]
+    - [3, Changes are announced ten business days before they take effect]
+- id: buffer
+  question: How far down the ranking can a member fall without losing its place?
+  type: factual
+  passages:
+    - [3, a current member keeps its place while it ranks among the first two hundred and thirty companies]
+- id: takeover
+  question: What happens after a takeover of a member?
+  type: procedural
+  passages:
+    - [4, it leaves the index on the day its shares stop trading]
+- id: halted
+  question: How long can a suspended share stay in the index?
+  type: factual
+  passages:
+    - [4, "After forty business days without trading, the committee removes it at a price of zero"]
+- id: cap
+  question: What is the largest weight of one company and where does the excess go?
+  type: multi_hop
+  passages:
+    - [5, No company may weigh more than eight percent of the index]
+    - [5, excess is spread over the other companies in proportion to their size]
+- id: net-version
+  question: Which tax does the net version take into account?
+  type: factual
+  passages:
+    - [5, The net version first removes the withholding tax paid by a foreign investor without a treaty]
+- id: small-errors
+  question: Are small mistakes republished?
+  type: factual
+  passages:
+    - [6, Smaller errors are corrected from the next day without a new publication]
+- id: conflicts
+  question: Can someone vote about a company they own shares of?
+  type: factual
+  passages:
+    - [6, A member who holds shares of a company does not vote on questions about that company]

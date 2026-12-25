@@ -1,0 +1,23 @@
+name: Release
+
+# Off until the project works: nothing runs while the repository variable RELEASES_ENABLED
+# is unset. Turn releases on with:  gh variable set RELEASES_ENABLED --body true
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Every action is pinned to a commit SHA, with its tag in a comment; Dependabot bumps both.
+
+jobs:
+  release-please:
+    if: vars.RELEASES_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

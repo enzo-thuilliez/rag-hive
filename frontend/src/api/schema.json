@@ -537,6 +537,211 @@
       }
     ]
   },
+  "ComponentsResponse": {
+    "$defs": {
+      "ComponentItem": {
+        "additionalProperties": false,
+        "description": "One registered component.",
+        "properties": {
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't run here, None if it can.",
+            "title": "Missing"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "missing"
+        ],
+        "title": "ComponentItem",
+        "type": "object"
+      },
+      "RetrieverItem": {
+        "additionalProperties": false,
+        "description": "One registered retriever, and what it combines with.",
+        "properties": {
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it can't run here, None if it can.",
+            "title": "Missing"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "onlyWith": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one chunker it runs with, None for any.",
+            "title": "Onlywith"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "usesEmbeddings": {
+            "title": "Usesembeddings",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "missing",
+          "usesEmbeddings",
+          "onlyWith"
+        ],
+        "title": "RetrieverItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/components`.",
+    "properties": {
+      "chunkers": {
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Chunkers",
+        "type": "array"
+      },
+      "embedders": {
+        "description": "Only the one set in `Settings`.",
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Embedders",
+        "type": "array"
+      },
+      "parsers": {
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Parsers",
+        "type": "array"
+      },
+      "rerankers": {
+        "description": "Off unless a run asks for them.",
+        "items": {
+          "$ref": "#/$defs/ComponentItem"
+        },
+        "title": "Rerankers",
+        "type": "array"
+      },
+      "retrievers": {
+        "items": {
+          "$ref": "#/$defs/RetrieverItem"
+        },
+        "title": "Retrievers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "parsers",
+      "chunkers",
+      "embedders",
+      "retrievers",
+      "rerankers"
+    ],
+    "title": "ComponentsResponse",
+    "type": "object"
+  },
+  "DocumentsResponse": {
+    "$defs": {
+      "DocumentItem": {
+        "additionalProperties": false,
+        "description": "One document of `GET /api/documents`.",
+        "properties": {
+          "goldenQuestions": {
+            "description": "Reviewed questions. 0: the LLM writes them.",
+            "minimum": 0,
+            "title": "Goldenquestions",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Start a run on the document with this id.",
+            "title": "Id",
+            "type": "string"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pages a run reads. None: not known yet.",
+            "title": "Pages"
+          },
+          "ready": {
+            "description": "Whether the PDF is on the backend's machine.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "pages",
+          "ready",
+          "goldenQuestions"
+        ],
+        "title": "DocumentItem",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/documents`.",
+    "properties": {
+      "documents": {
+        "items": {
+          "$ref": "#/$defs/DocumentItem"
+        },
+        "title": "Documents",
+        "type": "array"
+      }
+    },
+    "required": [
+      "documents"
+    ],
+    "title": "DocumentsResponse",
+    "type": "object"
+  },
   "HealthResponse": {
     "additionalProperties": false,
     "description": "Body of `GET /api/health`.",
@@ -556,6 +761,571 @@
       "version"
     ],
     "title": "HealthResponse",
+    "type": "object"
+  },
+  "QuestionDetail": {
+    "$defs": {
+      "BoundingBox": {
+        "additionalProperties": false,
+        "description": "Rectangle on a page, in PDF points, origin at the top-left corner.",
+        "properties": {
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      },
+      "ElementType": {
+        "enum": [
+          "text",
+          "heading",
+          "list",
+          "table",
+          "image",
+          "caption",
+          "code",
+          "formula"
+        ],
+        "type": "string"
+      },
+      "PipelineHits": {
+        "additionalProperties": false,
+        "description": "What one pipeline retrieved for the question.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the pipeline failed, None if it ran.",
+            "title": "Error"
+          },
+          "hits": {
+            "description": "Best first.",
+            "items": {
+              "$ref": "#/$defs/QuestionHit"
+            },
+            "title": "Hits",
+            "type": "array"
+          },
+          "pipelineId": {
+            "title": "Pipelineid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pipelineId",
+          "error",
+          "hits"
+        ],
+        "title": "PipelineHits",
+        "type": "object"
+      },
+      "QuestionHit": {
+        "additionalProperties": false,
+        "description": "A chunk one pipeline retrieved.",
+        "properties": {
+          "bbox": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BoundingBox"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where it is on `page`. None when the parser gives no position."
+          },
+          "elementType": {
+            "$ref": "#/$defs/ElementType"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageEnd": {
+            "title": "Pageend",
+            "type": "integer"
+          },
+          "passages": {
+            "description": "Positions in `QuestionDetail.passages` found with this chunk.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "page",
+          "pageEnd",
+          "elementType",
+          "bbox",
+          "passages"
+        ],
+        "title": "QuestionHit",
+        "type": "object"
+      },
+      "QuestionPassage": {
+        "additionalProperties": false,
+        "description": "A passage the pipelines had to find.",
+        "properties": {
+          "boxes": {
+            "description": "Its lines on the page. Empty when the text layer doesn't hold it.",
+            "items": {
+              "$ref": "#/$defs/BoundingBox"
+            },
+            "title": "Boxes",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text",
+          "boxes"
+        ],
+        "title": "QuestionPassage",
+        "type": "object"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs/{run_id}/questions/{question_id}`.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "id": {
+        "title": "Id",
+        "type": "string"
+      },
+      "passages": {
+        "items": {
+          "$ref": "#/$defs/QuestionPassage"
+        },
+        "title": "Passages",
+        "type": "array"
+      },
+      "pipelines": {
+        "description": "In the order of the plan.",
+        "items": {
+          "$ref": "#/$defs/PipelineHits"
+        },
+        "title": "Pipelines",
+        "type": "array"
+      },
+      "text": {
+        "title": "Text",
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/$defs/QuestionType"
+      }
+    },
+    "required": [
+      "id",
+      "documentId",
+      "text",
+      "answer",
+      "type",
+      "passages",
+      "pipelines"
+    ],
+    "title": "QuestionDetail",
+    "type": "object"
+  },
+  "ReviewCheck": {
+    "$defs": {
+      "BoundingBox": {
+        "additionalProperties": false,
+        "description": "Rectangle on a page, in PDF points, origin at the top-left corner.",
+        "properties": {
+          "x0": {
+            "title": "X0",
+            "type": "number"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "number"
+          },
+          "y0": {
+            "title": "Y0",
+            "type": "number"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x0",
+          "y0",
+          "x1",
+          "y1"
+        ],
+        "title": "BoundingBox",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews/{document_id}/questions/{question_id}/check`.",
+    "properties": {
+      "boxes": {
+        "description": "Lines of each passage on its page. Empty when the text layer doesn't hold it.",
+        "items": {
+          "items": {
+            "$ref": "#/$defs/BoundingBox"
+          },
+          "type": "array"
+        },
+        "title": "Boxes",
+        "type": "array"
+      },
+      "problems": {
+        "description": "What makes a passage hard to score.",
+        "items": {
+          "type": "string"
+        },
+        "title": "Problems",
+        "type": "array"
+      }
+    },
+    "required": [
+      "boxes",
+      "problems"
+    ],
+    "title": "ReviewCheck",
+    "type": "object"
+  },
+  "ReviewDecision": {
+    "$defs": {
+      "Decision": {
+        "enum": [
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "Difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ReviewPassage": {
+        "additionalProperties": false,
+        "description": "A passage that answers a question.",
+        "properties": {
+          "page": {
+            "description": "1-based page of the PDF file.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "ReviewPassage",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `PUT /api/reviews/{document_id}/questions/{question_id}`: the question as edited.",
+    "properties": {
+      "answer": {
+        "title": "Answer",
+        "type": "string"
+      },
+      "decision": {
+        "$ref": "#/$defs/Decision"
+      },
+      "difficulty": {
+        "$ref": "#/$defs/Difficulty"
+      },
+      "passages": {
+        "items": {
+          "$ref": "#/$defs/ReviewPassage"
+        },
+        "title": "Passages",
+        "type": "array"
+      },
+      "question": {
+        "title": "Question",
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/$defs/QuestionType"
+      }
+    },
+    "required": [
+      "decision",
+      "question",
+      "answer",
+      "type",
+      "difficulty",
+      "passages"
+    ],
+    "title": "ReviewDecision",
+    "type": "object"
+  },
+  "ReviewQuestionsResponse": {
+    "$defs": {
+      "Decision": {
+        "enum": [
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "Difficulty": {
+        "enum": [
+          "easy",
+          "medium",
+          "hard"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ReviewPassage": {
+        "additionalProperties": false,
+        "description": "A passage that answers a question.",
+        "properties": {
+          "page": {
+            "description": "1-based page of the PDF file.",
+            "title": "Page",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "text"
+        ],
+        "title": "ReviewPassage",
+        "type": "object"
+      },
+      "ReviewQuestion": {
+        "additionalProperties": false,
+        "description": "A question and what was decided about it.",
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/$defs/Decision"
+          },
+          "difficulty": {
+            "$ref": "#/$defs/Difficulty"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/$defs/ReviewPassage"
+            },
+            "title": "Passages",
+            "type": "array"
+          },
+          "question": {
+            "title": "Question",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/$defs/QuestionType"
+          }
+        },
+        "required": [
+          "decision",
+          "question",
+          "answer",
+          "type",
+          "difficulty",
+          "passages",
+          "id"
+        ],
+        "title": "ReviewQuestion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews/{document_id}`.",
+    "properties": {
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "questions": {
+        "description": "Undecided ones first.",
+        "items": {
+          "$ref": "#/$defs/ReviewQuestion"
+        },
+        "title": "Questions",
+        "type": "array"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId",
+      "title",
+      "questions"
+    ],
+    "title": "ReviewQuestionsResponse",
+    "type": "object"
+  },
+  "ReviewsResponse": {
+    "$defs": {
+      "ReviewDocument": {
+        "additionalProperties": false,
+        "description": "Where the review of one document stands.",
+        "properties": {
+          "accepted": {
+            "minimum": 0,
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ready": {
+            "description": "Whether the PDF is on the backend's machine.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "rejected": {
+            "minimum": 0,
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "undecided": {
+            "minimum": 0,
+            "title": "Undecided",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "ready",
+          "undecided",
+          "accepted",
+          "rejected"
+        ],
+        "title": "ReviewDocument",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/reviews`.",
+    "properties": {
+      "documents": {
+        "description": "The documents that have questions.",
+        "items": {
+          "$ref": "#/$defs/ReviewDocument"
+        },
+        "title": "Documents",
+        "type": "array"
+      }
+    },
+    "required": [
+      "documents"
+    ],
+    "title": "ReviewsResponse",
     "type": "object"
   },
   "RunGraph": {
@@ -671,5 +1441,409 @@
     "title": "RunGraph",
     "type": "object"
   },
-  "apiPrefix": "/api"
+  "RunResults": {
+    "$defs": {
+      "PipelineResult": {
+        "additionalProperties": false,
+        "description": "One pipeline's place in the ranking.",
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it failed, None if it ran.",
+            "title": "Error"
+          },
+          "indexSeconds": {
+            "description": "From the PDF to a searchable index.",
+            "title": "Indexseconds",
+            "type": "number"
+          },
+          "pipeline": {
+            "$ref": "#/$defs/ResultPipeline"
+          },
+          "queryMs": {
+            "description": "Mean time to search for one question.",
+            "title": "Queryms",
+            "type": "number"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mean of `values`. None if it could not be scored.",
+            "title": "Score"
+          },
+          "tiedWithBest": {
+            "description": "The questions asked cannot separate it from the first pipeline.",
+            "title": "Tiedwithbest",
+            "type": "boolean"
+          },
+          "values": {
+            "description": "The metric for each of `RunResults.questions`.",
+            "items": {
+              "type": "number"
+            },
+            "title": "Values",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pipeline",
+          "score",
+          "values",
+          "tiedWithBest",
+          "error",
+          "indexSeconds",
+          "queryMs"
+        ],
+        "title": "PipelineResult",
+        "type": "object"
+      },
+      "QuestionSource": {
+        "enum": [
+          "golden",
+          "generated",
+          "mixed"
+        ],
+        "type": "string"
+      },
+      "QuestionType": {
+        "enum": [
+          "factual",
+          "table",
+          "definition",
+          "multi_hop",
+          "procedural",
+          "unanswerable"
+        ],
+        "type": "string"
+      },
+      "ResultPipeline": {
+        "additionalProperties": false,
+        "description": "The components of a pipeline.",
+        "properties": {
+          "chunker": {
+            "title": "Chunker",
+            "type": "string"
+          },
+          "embedder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Embedder"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "parser": {
+            "title": "Parser",
+            "type": "string"
+          },
+          "reranker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reranker"
+          },
+          "retriever": {
+            "title": "Retriever",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "parser",
+          "chunker",
+          "embedder",
+          "retriever",
+          "reranker"
+        ],
+        "title": "ResultPipeline",
+        "type": "object"
+      },
+      "ResultQuestion": {
+        "additionalProperties": false,
+        "description": "A question the pipelines were scored on.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/$defs/QuestionType"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "type"
+        ],
+        "title": "ResultQuestion",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs/{run_id}/results`.",
+    "properties": {
+      "documentId": {
+        "title": "Documentid",
+        "type": "string"
+      },
+      "metric": {
+        "description": "What `ranking` sorts on, one of `metrics`.",
+        "title": "Metric",
+        "type": "string"
+      },
+      "metrics": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Metrics",
+        "type": "array"
+      },
+      "questionSource": {
+        "$ref": "#/$defs/QuestionSource",
+        "description": "`golden`: reviewed by a person. `generated`: written by the LLM."
+      },
+      "questionTypes": {
+        "description": "Those with a question to score.",
+        "items": {
+          "$ref": "#/$defs/QuestionType"
+        },
+        "title": "Questiontypes",
+        "type": "array"
+      },
+      "questions": {
+        "items": {
+          "$ref": "#/$defs/ResultQuestion"
+        },
+        "title": "Questions",
+        "type": "array"
+      },
+      "ranking": {
+        "description": "Best first; pipelines without score last.",
+        "items": {
+          "$ref": "#/$defs/PipelineResult"
+        },
+        "title": "Ranking",
+        "type": "array"
+      },
+      "summary": {
+        "description": "The Reporter's text.",
+        "title": "Summary",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId",
+      "questionSource",
+      "summary",
+      "metric",
+      "metrics",
+      "questionTypes",
+      "questions",
+      "ranking"
+    ],
+    "title": "RunResults",
+    "type": "object"
+  },
+  "RunsResponse": {
+    "$defs": {
+      "RunItem": {
+        "additionalProperties": false,
+        "description": "One run, on this backend or saved by an earlier one.",
+        "properties": {
+          "documentId": {
+            "title": "Documentid",
+            "type": "string"
+          },
+          "runId": {
+            "title": "Runid",
+            "type": "string"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "title": "Startedat",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/RunStatus"
+          }
+        },
+        "required": [
+          "runId",
+          "documentId",
+          "startedAt",
+          "status"
+        ],
+        "title": "RunItem",
+        "type": "object"
+      },
+      "RunStatus": {
+        "description": "Where a run stands.",
+        "enum": [
+          "running",
+          "finished",
+          "failed",
+          "cancelled"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `GET /api/runs`.",
+    "properties": {
+      "runs": {
+        "description": "Latest first.",
+        "items": {
+          "$ref": "#/$defs/RunItem"
+        },
+        "title": "Runs",
+        "type": "array"
+      }
+    },
+    "required": [
+      "runs"
+    ],
+    "title": "RunsResponse",
+    "type": "object"
+  },
+  "StartRunRequest": {
+    "$defs": {
+      "ChosenComponents": {
+        "additionalProperties": false,
+        "description": "The components switched on in the grid. The embedder comes from `Settings`.",
+        "properties": {
+          "chunkers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Chunkers",
+            "type": "array"
+          },
+          "parsers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Parsers",
+            "type": "array"
+          },
+          "rerankers": {
+            "description": "Each pipeline runs without, then with each of these.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Rerankers",
+            "type": "array"
+          },
+          "retrievers": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Retrievers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parsers",
+          "chunkers",
+          "retrievers",
+          "rerankers"
+        ],
+        "title": "ChosenComponents",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "Body of `POST /api/runs`.",
+    "properties": {
+      "components": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ChosenComponents"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "What the Planner may choose from. None: everything that can run here."
+      },
+      "documentId": {
+        "description": "A corpus document or an uploaded PDF.",
+        "title": "Documentid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId",
+      "components"
+    ],
+    "title": "StartRunRequest",
+    "type": "object"
+  },
+  "StartRunResponse": {
+    "additionalProperties": false,
+    "description": "What `POST /api/runs` returns.",
+    "properties": {
+      "runId": {
+        "description": "Stream the run's events with this id.",
+        "title": "Runid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "runId"
+    ],
+    "title": "StartRunResponse",
+    "type": "object"
+  },
+  "UploadResponse": {
+    "additionalProperties": false,
+    "description": "Body of `POST /api/documents`.",
+    "properties": {
+      "documentId": {
+        "description": "Start a run on the PDF with this id.",
+        "title": "Documentid",
+        "type": "string"
+      }
+    },
+    "required": [
+      "documentId"
+    ],
+    "title": "UploadResponse",
+    "type": "object"
+  },
+  "apiPrefix": "/api",
+  "pageImageScale": 2
 }

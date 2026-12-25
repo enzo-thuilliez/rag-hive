@@ -1,10 +1,14 @@
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
+import pytest
 from fastapi.testclient import TestClient
 
+from rag_hive.events.bus import get_event_bus
 from rag_hive.events.schema import AgentEvent, AgentName, ProgressEvent, agent_event_adapter
-from rag_hive.events.source import get_event_source
+from rag_hive.events.sse import KEEPALIVE, format_sse, sse_frames
+from rag_hive.runs.source import get_event_source
 
 
 class FakeEventSource:
@@ -47,12 +51,24 @@ def use_source(client: TestClient, source: FakeEventSource) -> None:
     client.app.dependency_overrides[get_event_source] = lambda: source  # type: ignore[attr-defined]
 
 
-def test_default_source_streams_nothing(client: TestClient) -> None:
-    response = client.get("/api/runs/run-1/events")
+def test_default_source_is_the_event_bus(client: TestClient) -> None:
+    bus = get_event_bus()
+    bus.open("sse-test")
+    bus.publish(make_events(1)[0].model_copy(update={"run_id": "sse-test"}))
+    bus.close("sse-test")
+
+    response = client.get("/api/runs/sse-test/events")
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
-    assert response.text == ""
+    assert [frame["id"] for frame in parse_frames(response.text)] == ["0"]
+
+
+def test_unknown_run_is_not_found(client: TestClient) -> None:
+    response = client.get("/api/runs/nope/events")
+
+    assert response.status_code == 404
+    assert "nope" in response.json()["detail"]
 
 
 def test_frames_carry_seq_as_id_and_type_as_event(client: TestClient) -> None:
@@ -82,3 +98,40 @@ def test_invalid_last_event_id_is_rejected(client: TestClient) -> None:
     for bad in ("abc", "-1"):
         response = client.get("/api/runs/run-1/events", headers={"Last-Event-ID": bad})
         assert response.status_code == 400
+
+
+@pytest.mark.anyio
+async def test_a_silent_stream_sends_comments_and_loses_no_event() -> None:
+    first, second = make_events(2)
+    resume = asyncio.Event()
+
+    async def events() -> AsyncIterator[AgentEvent]:
+        yield first
+        await resume.wait()
+        yield second
+
+    stream = sse_frames(events(), keepalive_seconds=0.01)
+    seen = [await anext(stream) for _ in range(3)]
+    resume.set()
+    rest = [frame async for frame in stream if frame != KEEPALIVE]
+
+    assert seen == [format_sse(first), KEEPALIVE, KEEPALIVE]
+    assert rest == [format_sse(second)]
+
+
+@pytest.mark.anyio
+async def test_a_client_that_leaves_stops_the_read() -> None:
+    stopped = asyncio.Event()
+
+    async def events() -> AsyncIterator[AgentEvent]:
+        try:
+            await asyncio.Event().wait()
+        finally:
+            stopped.set()
+        yield make_events(1)[0]
+
+    stream = sse_frames(events(), keepalive_seconds=0.01)
+    assert await anext(stream) == KEEPALIVE
+    await stream.aclose()  # type: ignore[attr-defined]  # an async generator
+
+    await asyncio.wait_for(stopped.wait(), timeout=1)

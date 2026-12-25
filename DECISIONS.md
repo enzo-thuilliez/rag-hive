@@ -146,3 +146,190 @@ ones, supersede them instead.
   so results that depend on their exact pixels name the library versions from `uv.lock`.
   pypdfium2 and Pillow become runtime dependencies (permissive licenses; PyMuPDF, AGPL, was
   avoided).
+
+## ADR-009: Pipeline interfaces that components and scoring can be built on
+
+- **Status:** accepted (2026-12-24). Amends the interfaces frozen by ADR-006.
+- **Context:** An audit before the first component found stubs that cannot be implemented as
+  frozen, or that would give misleading scores. A retriever has no way to receive vectors, so
+  dense and hybrid retrieval cannot be built. ADR-008's page range never reaches a parser.
+  Tables lose their structure and headings their level before the chunker sees them. At a fixed
+  k, a chunker with larger chunks retrieves more text and wins for that reason alone. Requiring
+  one contiguous run of tokens rejects a correctly extracted table whose cells are separated by
+  markup. Averages alone cannot tell a real difference from noise.
+- **Decision:**
+  - *Embeddings:* `Retriever.index` and `search` take optional vectors, and retrievers that need
+    them set `uses_embeddings`. The Worker does the embedding. `PipelineConfig.embedder` may be
+    None. The sentence-transformers model is loaded once per process, not once per instance.
+  - *Pages:* `Parser.parse` takes `pages`; the workflow state and the inputs of the Profiler, QA
+    Generator and Worker carry it.
+  - *Provenance:* `DocumentElement` gets `html` (tables) and `level` (headings), `Chunk` gets
+    `page_end`. Hierarchical chunkers return the chunks to retrieve, with the parent's text in
+    their metadata.
+  - *Matching:* a chunk contributes the longest common subsequence of tokens instead of one
+    contiguous run, contributions of several retrieved chunks add up, and page tolerance applies
+    to every page a chunk spans.
+  - *Scoring:* `recall_at_tokens` is the ranking metric. The @k metrics stay for comparison with
+    other work. `RetrievalScores` keeps the scores of each question. nDCG is defined per passage
+    and capped at 1. `RankedConfig.tied_with_best` marks configs that a paired bootstrap cannot
+    separate from the first.
+  - *Events:* the Planner, QA Generator and Judge inputs get `run_id`, which every event needs.
+  - *Validation:* `ks` and token budgets are at least 1, and config ids are unique in a plan.
+- **Consequences:** Every retriever in the plan can be built, and BM25 pipelines need no model.
+  Embedding outside the retriever lets workers share vectors later. Matching with gaps is more
+  permissive: a long chunk can hold a short passage's words in order by accident, so
+  `min_coverage` has to be checked against hand-labelled matches before results are published.
+  Small question sets will often report ties, which is the honest result.
+
+## ADR-010: A passage match must be dense, not only in order
+
+- **Status:** accepted (2026-12-24). Amends the matching rule of ADR-009.
+- **Context:** ADR-009 let a chunk contribute the longest common subsequence of its tokens and a
+  passage's, and warned that this could match by accident. Measured on three software licences
+  (dense, repetitive legal English, 400-word pages), it does: with passages of 8 to 50 words and
+  `min_coverage` 0.5, up to ten nearby chunks that do not contain the passage still covered it
+  in 50% to 92% of cases, because their common words added up. Raising `min_coverage` to 0.8
+  still left up to 23%, and would reject passages split between chunks.
+- **Decision:** A chunk contributes its best local alignment with the passage (Smith-Waterman:
+  1 per matching token, -1 per different, missing or extra one). Contributions of fewer than 4
+  tokens are ignored unless they cover the passage alone. Merging, page tolerance and the
+  default `min_coverage` of 0.5 stay as in ADR-009.
+- **Consequences:** In the same setting, false matches fall to 0% to 6% for passages of 20 to 50
+  words, and 98% to 100% of the true ones are still found when 10% to 15% of the chunk's words
+  are altered. Passages of 8 words still match by accident in 9% to 15% of cases, partly because
+  licences repeat phrases, so golden passages should be at least 15 to 20 words where the
+  document allows it.
+
+  On three corpus documents (ECB bulletin, 1920 Federal Reserve report, NVIDIA slides) other
+  chunks matched more often: 0% to 27% for passages of 20 to 40 words. The ECB and NVIDIA
+  matches inspected were text the document repeats, such as running headers and footnotes, so
+  golden passages should avoid those. Passages taken from pypdf's text were found in
+  pdfplumber's in at least 97% of cases for ECB and NVIDIA, but only 32% to 51% for the 1920
+  report: its scanned tables come out by columns in one parser and by rows in the other, and
+  this rule does not match those.
+
+## ADR-011: Agents get the LLM and their event publisher from the run's context
+
+- **Status:** accepted (2026-12-24). Amends the `run_*` signatures frozen by ADR-006.
+- **Context:** Agent nodes take only their input model, so they have no way to reach an
+  `LLMProvider` or to publish events. Both change per run and must be replaced by fakes in tests.
+  The event schema leaves open who numbers events and when a run's stream ends.
+- **Decision:**
+  - *Context:* an `AgentContext` (the LLM and the event publisher) is given to the graph as
+    LangGraph's runtime context: `StateGraph(WorkflowState, context_schema=AgentContext)`, then
+    `ainvoke(state, context=...)`. Node signatures do not change: a node reads it with
+    `get_runtime(AgentContext)` and passes it on. `run_*` functions take it as a second
+    parameter, so a test calls them directly with fakes.
+  - *Numbering:* the event bus assigns `seq` when an event is published, from 0 and per run.
+    Agents never choose it. One bus serves every run of the process, keyed by `run_id`.
+  - *Order:* an agent emits `agent_started`, any `tool_call` and `progress`, its `handoff`, then
+    `result` or `error`. A `handoff` therefore comes before the `result` that closes the agent.
+  - *Failures:* an agent that raises emits `error` with `recoverable` false and the run stops. A
+    failing worker emits `error` with `recoverable` true and the run goes on.
+  - *End of a run:* the Reporter's `result`, or an `error` with `recoverable` false, is the last
+    event. The code that started the run then closes it on the bus, which ends the streams.
+- **Rejected:** *Closures built in `build_workflow`* would need one graph per run and nodes that
+  cannot be imported on their own. *`config["configurable"]`* is an untyped dictionary. *A
+  module-level registry* is global state that parallel tests and runs would share. *A new
+  `run_finished` event* would change the contract for something the last event already says.
+- **Consequences:** The graph is built once and serves every run. Agents can be tested without
+  LangGraph. `build_run_graph` is unaffected. Calling a node outside a graph fails, so tests
+  use `run_*` or a compiled graph.
+
+## ADR-012: Rerankers are a component kind, page-image retrieval is a retriever
+
+- **Status:** accepted (2026-12-24). Extends the component model of ADR-003 and ADR-006.
+- **Context:** Two additions do not fit the four component kinds. A cross-encoder reranker
+  reorders another retriever's results. ColPali retrieves page images, while retrievers receive
+  text `Chunk`s.
+- **Decision:**
+  - *Rerankers* get their own package and registry, `rerankers/` and `reranker_registry`, with one
+    async method: `rerank(query, hits)` returns the same hits, rescored and best first.
+    `PipelineConfig` gets `reranker` (None by default), `reranker_options` and
+    `rerank_candidates`, the number of hits retrieved for it.
+  - *Page images:* ColPali is a `Retriever` that sets `uses_page_images`. The Worker then renders
+    the document's pages once and passes them with `set_page_images` before `index`. It runs on
+    chunks that hold one page each, from a `page` chunker, so its hits have text and a page and
+    are matched and scored like any other.
+  - *Planner grid:* rerankers multiply the grid only when asked for; the default is None alone.
+    A retriever with `uses_page_images` is only paired with the `page` chunker.
+- **Rejected:** *A reranker as a retriever wrapper*: every reranker and retriever pair would need
+  a name, or a retriever nested in another's options, which the registries cannot validate.
+  *Images inside `Chunk`*: every chunker would have to carry them for one retriever.
+- **Consequences:** Existing configs, retrievers and results stay valid, since every new field has
+  a default. The Worker gets two more steps. Whole-page chunks spend a token budget quickly, which
+  is a real cost of page retrieval and should show in the ranking.
+
+## ADR-013: Runs are saved as files, one folder each
+
+- **Status:** accepted (2026-12-24). Extends ADR-011, whose event bus stays in memory.
+- **Context:** Events and results lived in memory, so a restart lost every run. `make dev`
+  restarts the backend at each code change, and a run with an LLM can take very long.
+- **Decision:**
+  - *Layout:* `RUN_DIR` (`data/runs/`, gitignored) holds a folder per run: `run.json` with its
+    document and start time, `events.jsonl` with one event per line, and `state.json`, the final
+    `WorkflowState`.
+  - *Writing:* events are appended while the run goes on. `state.json` is written once, under
+    another name first, so it is whole or absent. A write that fails is logged and the run goes on.
+  - *Reading:* the runs of the current process come from memory, older ones from their folder. The
+    event stream replays `events.jsonl` with the same `seq`, so `Last-Event-ID` still works.
+  - *Runs cut short:* a saved run without a final event failed. Reading it adds an `error` event
+    that says so.
+- **Rejected:** *SQLite*: the results are one nested document that is always read whole, and
+  nothing queries across runs yet. *LangGraph checkpoints*: they serve to resume a graph, need one
+  more package, and don't hold the events. *Only the final state*: a failed run would leave no
+  trace.
+- **Consequences:** A run can be copied, read or deleted as a folder. When `WorkflowState`
+  changes, older results may become unreadable: the API then answers 409 and asks to run again.
+  Nothing deletes old runs. Results hold every retrieved passage, so they contain text from the
+  document and stay on the machine.
+
+## ADR-014: A table is matched by its numbers, in any order
+
+- **Status:** accepted (2026-12-24). Extends the matching rule of ADR-010.
+- **Context:** ADR-010 needs the words of a passage in the same order. Parsers read a scanned
+  table by rows or by columns, so on the tables of the 1920 Federal Reserve report a passage
+  taken from one parser was found in the other's text in 0% of cases. A question on such a
+  table would reward the parser its passage was copied from, not the pipeline that found it.
+- **Decision:** A passage is a table when a quarter of its tokens are precise numbers, with at
+  least 4 distinct ones. It is then also covered when the chunks hold 80% of those numbers
+  (or `min_coverage` if higher), in any order. A chunk contributes when it holds at least 4. A
+  precise number has 3 significant digits or more and is not a year. The page tolerance and
+  the way chunks add up do not change, and the rule of ADR-010 still applies to every passage.
+- **Consequences:** Measured on 300 passages of 25 words per document, chunks of 150 words, pypdf
+  against pdfplumber:
+
+  | Tables of | Found before | Found after | False matches before | After |
+  | --- | --- | --- | --- | --- |
+  | 1920 Federal Reserve report (scan) | 0% | 90% | 0.3% | 0.3% |
+  | ECB bulletin | 98% | 100% | 0.7% | 0.7% |
+
+  False matches are counted on up to 10 nearby chunks that do not contain the passage. Text
+  passages are matched as before. Tables of small or round numbers, or of words, still need the
+  same reading order.
+- **Rejected:** *Every word in any order*: common words add up to a passage, which ADR-010 fixed.
+  *70% of the numbers*: finds 96% on the scan, but tables of similar rates start to match by
+  accident. *Rebuilding rows from cell positions*: scans often have none. *Marking tables in the
+  golden set*: the numbers already tell, and questions written by the LLM would need it too.
+
+## ADR-015: Over several documents, each document weighs the same
+
+- **Status:** accepted (2026-12-25). Extends the ranking of ADR-009.
+- **Context:** One document has too few questions to separate most pipelines, so `make bench`
+  ranks them over several. Golden sets have very different sizes: pooling all the questions would
+  let the longest set decide alone.
+- **Decision:**
+  - *Score:* a pipeline's overall score is the mean of its scores on each document. A document
+    with 20 questions counts as much as one with 85.
+  - *Ties:* the paired bootstrap draws questions within each document, then averages the
+    documents' mean differences. It uses the questions of every document and the same weights as
+    the score.
+  - *Failures:* a pipeline that failed on one document is listed but not ranked, since its mean
+    would be over other questions. A document on which no pipeline was scored doesn't count.
+- **Rejected:** *Pooling the questions*: simplest and least noisy, but it ranks pipelines for the
+  documents with the most questions. *Averaging ranks*: a rank hides how far apart scores are, and
+  most of them are ties. *Drawing the documents too*: it would tell whether a result holds for
+  other documents, but needs far more than a handful of them.
+- **Consequences:** A document with few questions adds noise, since each of its questions weighs
+  more. That can keep pipelines tied that a larger set alone would separate. The result is about
+  the documents benchmarked, not about PDFs in general, so the report keeps a column per document.
