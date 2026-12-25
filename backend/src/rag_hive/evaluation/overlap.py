@@ -115,12 +115,8 @@ def describe_overlap(settings: Settings, listed: float | None = None) -> list[st
         listed: Smallest overlap of the questions to list. None: list none.
     """
     lines = []
-    for path in sorted(
-        [
-            *settings.golden_dir.glob("*.yaml"),
-            *(settings.golden_dir / "drafts").glob("*.yaml"),
-        ]
-    ):
+    folders = (settings.golden_dir, settings.golden_dir / "drafts")
+    for path in [path for folder in folders for path in sorted(folder.glob("*.yaml"))]:
         overlaps = [
             (overlap, question)
             for question in load_golden_set(path)
