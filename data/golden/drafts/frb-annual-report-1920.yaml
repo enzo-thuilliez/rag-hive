@@ -47,7 +47,7 @@
       of credit.
 - id: self-liquidating-loans
   document_id: frb-annual-report-1920
-  question: What character should the loans and advances of a Federal Reserve Bank have?
+  question: What kind of lending is suitable for a Reserve Bank, in the Board's view?
   answer: They should be as nearly as possible self-liquidating.
   type: factual
   difficulty: medium
@@ -57,7 +57,7 @@
       character.
 - id: unsold-goods-risk
   document_id: frb-annual-report-1920
-  question: Why did the Board oppose continued advances against unsold goods in storage?
+  question: What was wrong, for the Board, with lending to firms that were stockpiling merchandise?
   answer: They would expose the banking system to needless risks from changes in business conditions
     without improving the situation.
   type: factual
@@ -89,8 +89,8 @@
       months before the slowing down in industry
 - id: may-rate-increase
   document_id: frb-annual-report-1920
-  question: To what level were some Federal Reserve Banks' discount rates raised toward the end of
-    May 1920?
+  question: How high did borrowing from some Reserve Banks become in late spring 1920, to deter loans
+    for nonessential purposes?
   answer: 7 per cent, for paper of 90 days' maturity.
   type: factual
   difficulty: easy
@@ -126,7 +126,8 @@
       reduce the total volume of credit available and to contract the amount of currency in circulation.
 - id: war-finance-paper-rate
   document_id: frb-annual-report-1920
-  question: When were the special rates on paper secured by War Finance Corporation bonds established?
+  question: Since when had borrowing against the War Finance Corporation's securities had its own
+    price?
   answer: In April 1919.
   type: factual
   difficulty: hard
@@ -171,8 +172,8 @@
       was merely to slow down the immediate tendency toward expansion.
 - id: agricultural-paper-maturity
   document_id: frb-annual-report-1920
-  question: What is the maximum maturity of agricultural paper eligible for rediscount under Section
-    13 of the Federal Reserve Act?
+  question: How long can a farmer's note run and still be accepted by a Reserve Bank, and how does
+    that compare with other notes?
   answer: Six months, against 90 days in all other cases.
   type: factual
   difficulty: easy
@@ -184,8 +185,7 @@
       maturity in all other cases being 90 days.
 - id: agricultural-credit-volume
   document_id: frb-annual-report-1920
-  question: How did the volume of agricultural credit from the Federal Reserve Banks in 1920 compare
-    with 1919?
+  question: Did the Reserve Banks lend less to farming in 1920 than the year before?
   answer: It was nearly three times as great.
   type: factual
   difficulty: medium
@@ -208,7 +208,7 @@
       man of the Senate Committee on Agriculture and Forestry'
 - id: new-york-farm-paper
   document_id: frb-annual-report-1920
-  question: Why do the agricultural credit figures leave out the Federal Reserve Bank of New York?
+  question: Why is one Reserve Bank missing from the statistics on lending to farming?
   answer: It rediscounts only a negligible amount of farmers' paper.
   type: factual
   difficulty: medium
@@ -218,8 +218,7 @@
       York, which has occasion to rediscount only a negligible amount of
 - id: farmers-notes-understate
   document_id: frb-annual-report-1920
-  question: Why do farmers' notes rediscounted by Federal Reserve Banks understate the money advanced
-    to agriculture?
+  question: Why was more central bank money reaching farms than the statistics on farmers' notes suggest?
   answer: Large amounts advanced to member banks on commercial and industrial paper are also lent
     on to farmers.
   type: factual
@@ -269,7 +268,8 @@
       quired to effect settlements in stock-exchange transactions.'
 - id: outside-new-york-growth
   document_id: frb-annual-report-1920
-  question: How much larger was the total of bank debits outside New York in 1920 than in 1919?
+  question: Leaving aside the country's largest financial centre, by how much did payments from bank
+    accounts grow in 1920?
   answer: 30 billion dollars, or 14.4 per cent.
   type: factual
   difficulty: medium

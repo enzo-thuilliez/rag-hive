@@ -1,7 +1,7 @@
 # DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
 - id: oil-price-review-period
   document_id: ecb-economic-bulletin-2026-06
-  question: By how much did oil prices rise between 11 June and 9 September 2026?
+  question: How did the cost of crude change over the summer of 2026?
   answer: By 18%, which left them 54% above their level before the conflict in the Middle East.
   type: factual
   difficulty: easy
@@ -48,7 +48,8 @@
       raising prices outside the United States.
 - id: oecd-inflation-peak
   document_id: ecb-economic-bulletin-2026-06
-  question: When did headline inflation in the OECD excluding Türkiye peak in 2026, and at what rate?
+  question: In which month of 2026 were consumer prices rising fastest across advanced economies,
+    Türkiye left out, and how fast?
   answer: In May 2026, at 3.5%. It fell to 3.0% in June and stayed there in July.
   type: factual
   difficulty: easy
@@ -59,7 +60,7 @@
       after peaking at 3.5% in May
 - id: global-inflation-projection
   document_id: ecb-economic-bulletin-2026-06
-  question: What global headline inflation do ECB staff project for 2026, 2027 and 2028?
+  question: How quickly do ECB staff think consumer prices will rise worldwide each year until 2028?
   answer: 3.5% in 2026, 3.0% in 2027 and 2.5% in 2028, after 3.1% in 2025.
   type: factual
   difficulty: medium
@@ -69,7 +70,8 @@
       declining to 3.0% in 2027 and 2.5% in 2028.
 - id: composite-pmi-summer
   document_id: ecb-economic-bulletin-2026-06
-  question: What was the average euro area composite output PMI over July and August 2026?
+  question: What did the survey of purchasing managers show for euro area activity in the summer of
+    2026?
   answer: 52.0, up from 49.1 in the second quarter.
   type: factual
   difficulty: easy
@@ -107,8 +109,8 @@
       output tables for 2023.'
 - id: non-construction-investment-q2
   document_id: ecb-economic-bulletin-2026-06
-  question: How did euro area non-construction investment, excluding Irish intellectual property products,
-    change in the second quarter of 2026?
+  question: Did euro area companies spend more or less on equipment and other assets than buildings
+    in spring 2026, leaving out Ireland's volatile intangibles?
   answer: It contracted by 0.1% quarter on quarter.
   type: factual
   difficulty: easy
@@ -132,8 +134,7 @@
       trade momentum.
 - id: gdp-projection-2026-2028
   document_id: ecb-economic-bulletin-2026-06
-  question: What annual real GDP growth do the baseline projections foresee for the euro area in 2026,
-    2027 and 2028?
+  question: How fast is the euro area economy forecast to expand each year until 2028?
   answer: 0.9% in 2026, 1.4% in 2027 and 1.5% in 2028.
   type: factual
   difficulty: easy
@@ -143,7 +144,8 @@
       1.5% in 2028.
 - id: net-trade-contribution
   document_id: ecb-economic-bulletin-2026-06
-  question: How much did net trade contribute to euro area GDP growth in the second quarter of 2026?
+  question: Did exports minus imports help or hurt the euro area economy in spring 2026, and by how
+    much?
   answer: 0.9 percentage points, with imports up 1.5% quarter on quarter.
   type: factual
   difficulty: medium
@@ -153,8 +155,7 @@
       implying a positive contribution from net trade to euro area GDP growth of 0.9 percentage points.
 - id: building-permits-may
   document_id: ecb-economic-bulletin-2026-06
-  question: What was the three-month-on-three-month growth rate of residential building permits in
-    May 2026?
+  question: How quickly were authorisations to build homes in the euro area growing in May 2026?
   answer: 1.2%.
   type: factual
   difficulty: easy
@@ -188,8 +189,7 @@
       of 2026, down from 2.6% in the first quarter
 - id: wage-tracker-2027
   document_id: ecb-economic-bulletin-2026-06
-  question: What does the ECB wage tracker suggest for negotiated wages in 2026 and the first half
-    of 2027?
+  question: Where are collectively agreed pay rises heading in the euro area until mid-2027?
   answer: They stabilise at 2.6% in 2026, then increase slightly to 2.7% in the first half of 2027.
   type: factual
   difficulty: medium
@@ -199,8 +199,8 @@
       slightly to 2.7% in the first half of 2027.
 - id: compensation-per-employee-projection
   document_id: ecb-economic-bulletin-2026-06
-  question: What growth in compensation per employee do the September 2026 projections expect for
-    2026?
+  question: How fast is pay per worker in the euro area forecast to rise in 2026, in the staff exercise
+    of September 2026?
   answer: 3.3%, down from 3.8% in 2025.
   type: factual
   difficulty: easy
@@ -210,7 +210,7 @@
       to slow from 3.8% in 2025 to 3.3% in 2026.
 - id: bank-debt-financing-cost
   document_id: ecb-economic-bulletin-2026-06
-  question: What was the composite cost of debt financing for euro area banks in July 2026?
+  question: How expensive was it for euro area banks to borrow, all sources together, in July 2026?
   answer: 1.7%.
   type: factual
   difficulty: easy
@@ -221,7 +221,8 @@
       but their spreads remained compressed.
 - id: composite-cost-debt-definition
   document_id: ecb-economic-bulletin-2026-06
-  question: How is the composite cost of debt financing of banks calculated?
+  question: What goes into the ECB's indicator of how expensive it is for banks to borrow, and how
+    are the parts combined?
   answer: As an average of new business costs for overnight deposits, deposits redeemable at notice,
     time deposits, bonds and interbank borrowing, weighted by their outstanding amounts.
   type: definition
@@ -244,8 +245,8 @@
       five years).
 - id: edp-bulgaria
   document_id: ecb-economic-bulletin-2026-06
-  question: For which euro area country did the Council of the European Union open an excessive deficit
-    procedure on 10 July 2026?
+  question: Which government was newly placed under the EU's corrective budget procedure in the summer
+    of 2026?
   answer: Bulgaria.
   type: factual
   difficulty: medium
@@ -256,7 +257,8 @@
       abeyance.
 - id: edp-countries
   document_id: ecb-economic-bulletin-2026-06
-  question: Which euro area countries are currently subject to an excessive deficit procedure?
+  question: Which governments of the currency union are under the EU's corrective procedure for running
+    too large a budget shortfall?
   answer: Belgium, Bulgaria, France, Italy, Austria, Slovakia and Finland.
   type: factual
   difficulty: medium
@@ -302,8 +304,8 @@
       intensive products.'
 - id: safe-exposure-sme
   document_id: ecb-economic-bulletin-2026-06
-  question: What share of large firms and of SMEs reported an exposure score above seven to the Middle
-    East conflict?
+  question: Did small businesses feel more affected than big ones by the war in the Middle East, and
+    by how much?
   answer: 28% of large firms and 35% of SMEs.
   type: factual
   difficulty: medium
@@ -325,8 +327,7 @@
       more reliant on consumer demand and more sensitive to the energy shock associated with the conflict.
 - id: firms-coping-strategies
   document_id: ecb-economic-bulletin-2026-06
-  question: What were the most common strategies reported by firms in response to the Middle East
-    conflict?
+  question: How did companies adapt to the war in the Middle East, according to the survey?
   answer: Seeking alternative suppliers for inputs (36%), accelerating investment in energy efficiency
     or renewables (31%) and seeking alternative energy suppliers or fuels (29%).
   type: factual
@@ -350,7 +351,7 @@
       for inputs (44%).
 - id: net-percentage-calculation
   document_id: ecb-economic-bulletin-2026-06
-  question: How are the net percentages of expected increases calculated in the box on firms' expectations?
+  question: In the box on companies' expectations, how is a net percentage obtained?
   answer: The share of firms whose expectations had increased minus the share whose expectations had
     decreased.
   type: procedural
@@ -361,7 +362,8 @@
       their expectations had increased minus those replying that their expectations had decreased.
 - id: population-peak
   document_id: ecb-economic-bulletin-2026-06
-  question: When is the euro area population projected to peak, and at what level?
+  question: In which year will the number of euro area inhabitants start to shrink, and how many will
+    there be by then?
   answer: In 2037, at 361.4 million.
   type: factual
   difficulty: easy
@@ -371,7 +373,7 @@
       before falling afterwards.
 - id: old-age-ratio-definition
   document_id: ecb-economic-bulletin-2026-06
-  question: How is the old-age dependency ratio defined?
+  question: What does the old-age dependency ratio compare?
   answer: The number of people aged 65 or older relative to the working-age population.
   type: definition
   difficulty: easy
@@ -381,7 +383,8 @@
       or older relative to the working-age population.
 - id: old-age-ratio-2100
   document_id: ecb-economic-bulletin-2026-06
-  question: What old-age dependency ratio is projected for the euro area in 2050 and 2100?
+  question: How many people over 65 will there be per 100 of working age in the euro area by the middle
+    and the end of the century?
   answer: 51% in 2050 and 62% in 2100, up from 35% in 2025.
   type: factual
   difficulty: easy
@@ -391,8 +394,7 @@
       and 62% in 2100.
 - id: migration-revision-spain
   document_id: ecb-economic-bulletin-2026-06
-  question: Which country accounts for more than half of the upward revision to projected euro area
-    net immigration?
+  question: Who is mainly behind the higher forecast of arrivals from abroad in the euro area?
   answer: Spain, which receives one-third of the projected net inward migration.
   type: factual
   difficulty: hard
@@ -435,8 +437,7 @@
       war in Ukraine
 - id: taxes-share-energy-prices
   document_id: ecb-economic-bulletin-2026-06
-  question: What share of euro area retail gas and electricity prices did taxes and charges represent
-    in 2025?
+  question: How much of what people paid for gas and power in the euro area went to levies in 2025?
   answer: 31% of gas prices and 27% of electricity prices, on average.
   type: factual
   difficulty: easy
@@ -446,8 +447,8 @@
       on average, in the euro area
 - id: gas-pass-through-months
   document_id: ecb-economic-bulletin-2026-06
-  question: In how much of the euro area are wholesale gas price changes expected to reach HICP gas
-    inflation within 1-3 months?
+  question: How widespread is a quick effect, in under a quarter, of wholesale gas costs on what euro
+    area households pay?
   answer: In more than half of the euro area.
   type: factual
   difficulty: medium
@@ -478,7 +479,8 @@
     text: the coefficients are normalised such that the sum of their squared values is equal to 1.
 - id: cape-negative-coefficient
   document_id: ecb-economic-bulletin-2026-06
-  question: Why does the CAPE ratio have a negative coefficient in the US Financial Conditions Index?
+  question: In the index of how easy funding is in America, why do expensive shares push the reading
+    down?
   answer: Higher equity valuations imply looser financial conditions.
   type: factual
   difficulty: hard
@@ -500,7 +502,8 @@
       the economy and rapidly rising equity valuations.
 - id: dividend-discount-factors
   document_id: ecb-economic-bulletin-2026-06
-  question: Which three factors can support rising equity valuations in a dividend discount model?
+  question: In theory, what can justify more expensive shares when they are valued from their future
+    payouts?
   answer: Higher earnings expectations, lower discount rates and lower risk premia.
   type: factual
   difficulty: medium
@@ -522,7 +525,8 @@
       S&P 500 and above its 75th percentile for the IT sector
 - id: app-reinvestment-end
   document_id: ecb-economic-bulletin-2026-06
-  question: When did reinvestments under the APP and the PEPP end?
+  question: Since when has the Eurosystem stopped replacing the maturing bonds of its two purchase
+    programmes?
   answer: At the beginning of July 2023 for the APP and at the end of December 2024 for the PEPP.
   type: factual
   difficulty: medium
@@ -532,8 +536,8 @@
       reinvestments at the end of December 2024.
 - id: liquidity-needs
   document_id: ecb-economic-bulletin-2026-06
-  question: What were the average daily liquidity needs of the euro area banking system between 6
-    May and 28 July 2026?
+  question: How much central bank money did euro area banks require each day in late spring and early
+    summer 2026?
   answer: €1,284 billion, €11 billion more than in the previous review period.
   type: factual
   difficulty: medium
@@ -577,8 +581,7 @@
       provision 0 (+0) 0 (+0) 0 (+0) 0 0'
 - id: micro-firms-employment
   document_id: ecb-economic-bulletin-2026-06
-  question: What share of EU employment is in firms with fewer than ten workers, compared with the
-    United States?
+  question: How many people work in very small companies in the EU, and is that more than in America?
   answer: Just over 20%, around double the US share.
   type: factual
   difficulty: medium
@@ -588,7 +591,7 @@
       around double the share of that in the United States
 - id: firm-size-productivity-gap
   document_id: ecb-economic-bulletin-2026-06
-  question: How much of the EU-US productivity gap can be attributed to differences in firm size?
+  question: What part of the EU's productivity lag behind America comes from its companies being smaller?
   answer: Around one-third.
   type: factual
   difficulty: hard
@@ -600,7 +603,8 @@
       of the United States.
 - id: delaware-vc-startups
   document_id: ecb-economic-bulletin-2026-06
-  question: What share of venture capital-backed start-ups were initially incorporated in Delaware?
+  question: How common is it for young companies funded by venture capital to choose Delaware as their
+    first legal home?
   answer: 67.8%, rising to 79% once later re-incorporations are counted.
   type: factual
   difficulty: medium
@@ -658,7 +662,8 @@
       on R&D deductions, depreciation and interest deductibility also diverge.
 - id: enhanced-cooperation-definition
   document_id: ecb-economic-bulletin-2026-06
-  question: How does enhanced cooperation differ from a coalition of the willing in the EU?
+  question: When only some EU governments want to move ahead together, what are the two ways to do
+    it and which one is legally binding?
   answer: Enhanced cooperation is a formal Treaty-based mechanism for binding rules among some Member
     States, while a coalition of the willing is an informal arrangement outside a specific EU legal
     framework.
@@ -681,7 +686,7 @@
       be devoted to other defence and security-related activities.
 - id: safe-instrument-capacity
   document_id: ecb-economic-bulletin-2026-06
-  question: What is the total capacity of the Security Action for Europe instrument?
+  question: How much money can SAFE lend to EU governments for defence?
   answer: €150 billion, in loans to EU Member States.
   type: factual
   difficulty: easy
@@ -703,7 +708,7 @@
       on preserving medium-term debt sustainability.
 - id: gni-star-definition
   document_id: ecb-economic-bulletin-2026-06
-  question: What does modified gross national income (GNI*) exclude?
+  question: What does Ireland's adjusted measure of national income remove, and why?
   answer: 'Globalisation effects: depreciation on intellectual property and leased aircraft, and the
     net factor income of redomiciled public limited companies.'
   type: definition
@@ -727,7 +732,7 @@
       which spent 1.8% of GDP.
 - id: ammunition-national-accounts
   document_id: ecb-economic-bulletin-2026-06
-  question: How is ammunition recorded in national accounts?
+  question: Do statisticians count shells and missiles as investment?
   answer: As inventories until it is used, then as intermediate consumption, not as fixed assets.
   type: procedural
   difficulty: hard
@@ -738,7 +743,8 @@
       used and afterwards classified as intermediate consumption.
 - id: military-pensions-cofog
   document_id: ecb-economic-bulletin-2026-06
-  question: Under which COFOG category are pensions for military employees recorded?
+  question: In the classification of government spending by function, where do payments to retired
+    soldiers go?
   answer: Social protection (category 10).
   type: factual
   difficulty: hard
@@ -760,8 +766,8 @@
       panel).
 - id: defence-inflation-peak
   document_id: ecb-economic-bulletin-2026-06
-  question: When does the cumulative effect on HICP inflation of a 1% of GDP rise in defence spending
-    peak, and how large is it?
+  question: If governments spend an extra 1% of GDP on the military, how much higher do consumer prices
+    end up at most, and after how long?
   answer: In the third year, at 1.3 percentage points in the adjusted specification.
   type: factual
   difficulty: hard
@@ -783,7 +789,8 @@
       at two years.
 - id: public-rd-private-rd
   document_id: ecb-economic-bulletin-2026-06
-  question: By how much does private R&D rise when public R&D spending increases by 10%?
+  question: Does government money for research crowd out or encourage company research, and by how
+    much?
   answer: By 5-6%.
   type: factual
   difficulty: medium
@@ -876,7 +883,8 @@
       1.5% in 2028.
 - id: defence-commitment-vs-actual
   document_id: ecb-economic-bulletin-2026-06
-  question: How far was euro area defence spending in 2025 from NATO's target for core defence spending?
+  question: In 2025, how much more would euro area governments have had to spend on their armies to
+    meet NATO's core goal?
   answer: 'About 2 percentage points of GDP: almost 1.5% was spent, for a core target of 3.5%.'
   type: multi_hop
   difficulty: hard
@@ -904,8 +912,8 @@
       changes to HICP gas and electricity inflation.
 - id: lending-rates-deposit-cost
   document_id: ecb-economic-bulletin-2026-06
-  question: Why did interbank rates and banks' marginal cost of deposit funding rise in the summer
-    of 2026?
+  question: What made funding dearer for euro area banks in the summer of 2026, on the money market
+    and from savers?
   answer: The Governing Council raised the three key ECB rates in June, which lifted interbank rates,
     and banks passed the increase on to time deposits.
   type: multi_hop

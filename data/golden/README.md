@@ -24,5 +24,10 @@ least two. `load_golden_set` (`backend/src/rag_hive/evaluation/golden.py`) check
 supports the answer. The report goes to `data/reviews/` (not committed). It never edits this folder:
 what to change is your decision.
 
+`make overlap` shows, for each golden set, the share of the questions' words that are also in their
+passages. A question that copies its passage favours BM25, which only compares words. Names, dates and
+technical terms are hard to avoid, so there is no target to reach, but `make overlap ARGS="--list 0.6"`
+lists the questions worth rephrasing.
+
 [`drafts/`](drafts/README.md) holds questions that no person has reviewed yet. Nothing reads that folder
 unless `GOLDEN_DIR` points to it.
