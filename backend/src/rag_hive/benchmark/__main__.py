@@ -90,7 +90,7 @@ async def _run(settings: Settings, args: argparse.Namespace) -> bool:
     output_dir = settings.benchmark_dir / entry.id / started.strftime("%Y%m%dT%H%M%SZ")
     logger.info("%s: %d configs, %d questions", entry.id, len(grid), len(questions))
     results = await run_grid(
-        PipelineRunner(pdf_path, pages),
+        PipelineRunner(pdf_path, pages, settings.parsed_dir),
         grid,
         questions,
         ks=settings.benchmark_ks,

@@ -76,6 +76,7 @@ class Settings(BaseSettings):
     worker_concurrency: int = Field(
         default=4, ge=1, description="Pipelines a run of the dashboard executes at once."
     )
+    parsed_dir: Path = REPO_ROOT / "data" / "parsed"
     benchmark_dir: Path = REPO_ROOT / "data" / "benchmarks"
     benchmark_ks: list[PositiveInt] = Field(default=[1, 3, 5, 10], min_length=1)
     benchmark_token_budgets: list[PositiveInt] = Field(

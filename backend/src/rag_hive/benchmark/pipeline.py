@@ -11,6 +11,7 @@ from typing import cast
 from pydantic import JsonValue
 
 from rag_hive.benchmark.models import PipelineConfig, PipelineRun, QuestionRetrieval
+from rag_hive.benchmark.parse_cache import parse_cached
 from rag_hive.chunkers import chunker_registry
 from rag_hive.core.models import Chunk, ParsedDocument, ScoredChunk
 from rag_hive.core.pages import render_page
@@ -43,15 +44,22 @@ class PipelineRunner:
     it.
     """
 
-    def __init__(self, pdf_path: Path, pages: Sequence[int] | None = None) -> None:
+    def __init__(
+        self,
+        pdf_path: Path,
+        pages: Sequence[int] | None = None,
+        parsed_dir: Path | None = None,
+    ) -> None:
         """Prepare to run configs on a PDF.
 
         Args:
             pdf_path: The document.
             pages: 1-based pages to read, or None for the whole file.
+            parsed_dir: Folder of the documents already parsed. None: always parse.
         """
         self._pdf_path = pdf_path
         self._pages = pages
+        self._parsed_dir = parsed_dir
         self._stages: dict[str, asyncio.Task[object]] = {}
 
     async def run(
@@ -162,11 +170,13 @@ class PipelineRunner:
     async def _parse(self, config: PipelineConfig) -> _Timed[ParsedDocument]:
         key = _key("parse", config.parser, config.parser_options)
 
-        async def work() -> ParsedDocument:
+        async def work() -> _Timed[ParsedDocument]:
             parser = parser_registry.create(config.parser, config.parser_options)
-            return await parser.parse(self._pdf_path, self._pages)
+            parsed = await parse_cached(parser, self._pdf_path, self._pages, self._parsed_dir)
+            return _Timed(parsed.document, parsed.seconds)
 
-        return await self._stage(key, work)
+        # The time of the parse itself: reading it back from the disk is not what costs.
+        return (await self._stage(key, work)).value
 
     async def _chunk(self, config: PipelineConfig) -> _Timed[list[Chunk]]:
         document = (await self._parse(config)).value
