@@ -65,13 +65,34 @@ def is_tied(best: Sequence[float], other: Sequence[float]) -> bool:
     Raises:
         ValueError: If the two don't have the same, non-zero, number of questions.
     """
-    if not best or len(best) != len(other):
-        msg = f"comparing configs needs the same questions, got {len(best)} and {len(other)}"
+    return is_tied_over([best], [other])
+
+
+def is_tied_over(best: Sequence[Sequence[float]], other: Sequence[Sequence[float]]) -> bool:
+    """Return whether the questions about several documents cannot separate two configs.
+
+    As `is_tied`, with questions drawn within each document. The difference is the mean of the
+    documents' mean differences, so each document weighs the same (ADR-015).
+
+    Args:
+        best: Scores of the first config: for each document, one per question.
+        other: Scores of the other config, for the same documents and questions, in the same order.
+
+    Raises:
+        ValueError: If the two don't have the same, non-zero, numbers of questions.
+    """
+    sizes, others = [len(scores) for scores in best], [len(scores) for scores in other]
+    if not sizes or 0 in sizes or sizes != others:
+        msg = f"comparing configs needs the same questions, got {sizes} and {others}"
         raise ValueError(msg)
-    differences = [a - b for a, b in zip(best, other, strict=True)]
+    differences = [
+        [a - b for a, b in zip(first, second, strict=True)]
+        for first, second in zip(best, other, strict=True)
+    ]
     generator = random.Random(_SEED)  # noqa: S311 -- statistics, not security
     means = sorted(
-        fmean(generator.choices(differences, k=len(differences))) for _ in range(_RESAMPLES)
+        fmean(fmean(generator.choices(document, k=len(document))) for document in differences)
+        for _ in range(_RESAMPLES)
     )
     margin = _RESAMPLES // 40
     return means[margin] <= 0 <= means[-margin - 1]

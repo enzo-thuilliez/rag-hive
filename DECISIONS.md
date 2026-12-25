@@ -311,3 +311,25 @@ ones, supersede them instead.
   *70% of the numbers*: finds 96% on the scan, but tables of similar rates start to match by
   accident. *Rebuilding rows from cell positions*: scans often have none. *Marking tables in the
   golden set*: the numbers already tell, and questions written by the LLM would need it too.
+
+## ADR-015: Over several documents, each document weighs the same
+
+- **Status:** accepted (2026-12-25). Extends the ranking of ADR-009.
+- **Context:** One document has too few questions to separate most pipelines, so `make bench`
+  ranks them over several. Golden sets have very different sizes: pooling all the questions would
+  let the longest set decide alone.
+- **Decision:**
+  - *Score:* a pipeline's overall score is the mean of its scores on each document. A document
+    with 20 questions counts as much as one with 85.
+  - *Ties:* the paired bootstrap draws questions within each document, then averages the
+    documents' mean differences. It uses the questions of every document and the same weights as
+    the score.
+  - *Failures:* a pipeline that failed on one document is listed but not ranked, since its mean
+    would be over other questions. A document on which no pipeline was scored doesn't count.
+- **Rejected:** *Pooling the questions*: simplest and least noisy, but it ranks pipelines for the
+  documents with the most questions. *Averaging ranks*: a rank hides how far apart scores are, and
+  most of them are ties. *Drawing the documents too*: it would tell whether a result holds for
+  other documents, but needs far more than a handful of them.
+- **Consequences:** A document with few questions adds noise, since each of its questions weighs
+  more. That can keep pipelines tied that a larger set alone would separate. The result is about
+  the documents benchmarked, not about PDFs in general, so the report keeps a column per document.

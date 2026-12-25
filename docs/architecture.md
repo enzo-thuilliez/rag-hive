@@ -52,6 +52,7 @@ Interfaces are frozen
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
+| `benchmark/overall.py` | one ranking over several documents, each with the same weight | real |
 | `benchmark/available.py` | which registered components can run here, and what the others need | real |
 | `benchmark/parse_cache.py` | parsed documents kept in `data/parsed/`, shared by runs and benchmarks | real |
 | `benchmark/planner_gap.py` | the Planner's grid against every grid of the same shape, `make planner-gap` | real |

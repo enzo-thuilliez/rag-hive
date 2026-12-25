@@ -11,6 +11,7 @@ import yaml
 from rag_hive.benchmark.__main__ import main
 from rag_hive.benchmark.grid import build_grid
 from rag_hive.benchmark.models import PipelineConfig
+from rag_hive.benchmark.overall import OverallReport
 from rag_hive.benchmark.pipeline import PipelineRunner
 from rag_hive.benchmark.report import BenchmarkReport
 from rag_hive.benchmark.runner import run_grid
@@ -232,6 +233,29 @@ def test_command_runs_a_subset(folders: Path) -> None:
     report = BenchmarkReport.model_validate_json(results.read_text(encoding="utf-8"))
     assert report.question_count == 2
     assert "| 1 | pypdf | fixed |" in (results.parent / "report.md").read_text(encoding="utf-8")
+
+
+def test_command_ranks_over_several_documents(
+    folders: Path, pdf: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    other = "nvidia-q3-fy2026-presentation"
+    arguments = [DOCUMENT, other, DOCUMENT, "--parser", "pypdf", "--retriever", "bm25"]
+    golden = (folders / f"{DOCUMENT}.yaml").read_text(encoding="utf-8")
+    (folders / f"{other}.yaml").write_text(golden.replace(DOCUMENT, other), encoding="utf-8")
+
+    assert main(arguments) == 1
+    assert not (folders / "out").exists(), "a missing PDF must be noticed before anything runs"
+
+    (folders / f"{other}.pdf").write_bytes(pdf.read_bytes())
+    caplog.clear()
+    assert main(arguments) == 0
+
+    (saved,) = folders.glob("out/overall/*/results.json")
+    report = OverallReport.model_validate_json(saved.read_text(encoding="utf-8"))
+    assert [document.document_id for document in report.documents] == [DOCUMENT, other]
+    for document in report.documents:
+        assert (folders / "out" / document.report).is_file()
+    assert (saved.parent / "report.md").is_file()
 
 
 @pytest.mark.usefixtures("pdf")
