@@ -82,3 +82,9 @@ def test_missing_file_is_reported(tmp_path: Path) -> None:
 def test_every_committed_golden_set_loads() -> None:
     for path in get_settings().golden_dir.glob("*.yaml"):
         assert load_golden_set(path)
+
+
+def test_every_draft_loads_and_says_it_is_a_draft() -> None:
+    for path in (get_settings().golden_dir / "drafts").glob("*.yaml"):
+        assert load_golden_set(path)
+        assert path.read_text(encoding="utf-8").startswith("# DRAFT")

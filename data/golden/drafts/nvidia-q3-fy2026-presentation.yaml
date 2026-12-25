@@ -1,0 +1,200 @@
+# DRAFT: written by an AI, not reviewed by a person. See data/golden/drafts/README.md.
+- id: annual-ai-infrastructure
+  document_id: nvidia-q3-fy2026-presentation
+  question: How large does NVIDIA expect the annual AI infrastructure build to become?
+  answer: $3 to $4 trillion.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 3
+    text: Three platform shifts – accelerated computing, powerful AI models, and agentic applications
+      – on the path to $3 to $4 trillion in annual AI infrastructure build
+- id: blackwell-rubin-visibility
+  document_id: nvidia-q3-fy2026-presentation
+  question: How large are the sales that NVIDIA can already foresee for its two latest chip generations
+    by December 2026?
+  answer: $0.5 trillion, counted from the start of 2025.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 3
+    text: Visibility into $0.5 trillion of Blackwell and Rubin revenue from the start of this year
+      through the end of calendar 2026
+- id: networking-revenue
+  document_id: nvidia-q3-fy2026-presentation
+  question: What was NVIDIA's Data Center networking revenue in Q3 FY26?
+  answer: $8.2 billion, up from $3.1 billion a year earlier.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 4
+    text: $3.1B $8.2B Q3 FY25 Q3 FY26 Networking Blackwell Ultra now our leading architecture across
+      all customer categories
+- id: compute-revenue
+  document_id: nvidia-q3-fy2026-presentation
+  question: How much did NVIDIA sell in data center chips and systems in the third quarter of fiscal
+    2026, without networking?
+  answer: $43.0 billion, up from $27.6 billion a year earlier.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 4
+    text: Data Center Revenue $ in billions $27.6B $43.0B Q3 FY25 Q3 FY26 Compute $3.1B $8.2B
+- id: gross-margin-transition
+  document_id: nvidia-q3-fy2026-presentation
+  question: What explains the lower gross margin of NVIDIA in Q3 FY26?
+  answer: The transition from Hopper HGX systems to full-scale Blackwell data center solutions.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 5
+    text: Transitioning from offering Hopper HGX systems to Blackwell full-scale data center solutions
+      Blackwell ramping with improved mix and cost structure
+- id: free-cash-flow-q3
+  document_id: nvidia-q3-fy2026-presentation
+  question: How much money was left to NVIDIA after its investments in the third quarter of fiscal
+    2026?
+  answer: $22.1 billion, up from $16.8 billion a year earlier.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 8
+    text: Summary Cash Flow Items $ in billions $16.8B $22.1B Q3 FY25 Q3 FY26 Free Cash Flow
+- id: capital-return
+  document_id: nvidia-q3-fy2026-presentation
+  question: What did NVIDIA's investors get back from the company in its third fiscal quarter of 2026,
+    dividends and buybacks together?
+  answer: $12.7 billion, in dividends and share repurchases.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 8
+    text: $11.2B $12.7B Q3 FY25 Q3 FY26 Capital Return Investing for growth while returning capital
+      to shareholders Dividends Share Repurchases
+- id: gaap-net-income
+  document_id: nvidia-q3-fy2026-presentation
+  question: What was NVIDIA's GAAP net income in Q3 FY26, and how much did it grow?
+  answer: $31.9 billion, up 65% from a year earlier.
+  type: table
+  difficulty: easy
+  expected_passages:
+  - page: 9
+    text: Operating Income $36.0 65% $21.9 Net Income $31.9 65% $19.3 Diluted EPS $1.30 67% $0.78
+- id: non-gaap-operating-income
+  document_id: nvidia-q3-fy2026-presentation
+  question: What was NVIDIA's non-GAAP operating income in Q3 FY26?
+  answer: $37.8 billion, up 62% from $23.3 billion.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 10
+    text: Operating Income $37.8 62% $23.3 Net Income $31.8 59% $20.0 Diluted EPS $1.30 60% $0.81
+- id: q4-revenue-outlook
+  document_id: nvidia-q3-fy2026-presentation
+  question: What sales does NVIDIA forecast for the last quarter of its 2026 fiscal year?
+  answer: $65.0 billion, plus or minus 2%.
+  type: factual
+  difficulty: easy
+  expected_passages:
+  - page: 11
+    text: Q4 FY26 Outlook – Non-GAAP Q4 FY26 Revenue $65.0 billion + / - 2% Gross Margin % 75.0% +
+      / - 50 bps
+- id: q4-tax-rate
+  document_id: nvidia-q3-fy2026-presentation
+  question: What tax rate does NVIDIA expect for Q4 FY26?
+  answer: 17.0%, excluding discrete items.
+  type: factual
+  difficulty: medium
+  expected_passages:
+  - page: 11
+    text: Other Income and Expense $500 million Excl. gains / losses from non-marketable and publicly-held
+      equity securities Tax Rate 17.0% Excl. discrete items
+- id: stock-compensation-opex
+  document_id: nvidia-q3-fy2026-presentation
+  question: By how much did stock-based compensation raise NVIDIA's GAAP operating expenses in Q3
+    FY26?
+  answer: By $1,585 million.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 13
+    text: Operating expense ($ in million) $4,215 39 1,585 — — $5,839 Operating income ($ in million)
+      $37,752 (87) (1,655) — — $36,010
+- id: diluted-shares-q3-fy25
+  document_id: nvidia-q3-fy2026-presentation
+  question: How many diluted shares did NVIDIA have in Q3 FY25?
+  answer: 24,774 million.
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 14
+    text: Diluted shares (millions) 24,774 — — — — 24,774 Diluted EPS $0.81 (0.01) (0.05) — 0.03 $0.78
+- id: other-costs-definition
+  document_id: nvidia-q3-fy2026-presentation
+  question: What does the "Other" column contain in NVIDIA's reconciliation for Q3 FY26?
+  answer: The net gain from equity securities and the interest expense related to amortization of
+    debt discount.
+  type: definition
+  difficulty: medium
+  expected_passages:
+  - page: 13
+    text: C. Other consists of net gain from non-marketable equity securities and publicly-held equity
+      securities, and interest expense related to amortization of debt discount.
+- id: stock-comp-allocation
+  document_id: nvidia-q3-fy2026-presentation
+  question: In which expense lines does NVIDIA book the shares it gives employees?
+  answer: To cost of goods sold, research and development, and sales, general and administrative expense.
+  type: procedural
+  difficulty: medium
+  expected_passages:
+  - page: 13
+    text: A. Consists of amortization of intangible assets, transaction costs, and certain compensation
+      charges. B. Stock-based compensation charge was allocated to cost of goods sold, research and
+      development expense, and sales, general and administrative expense.
+- id: gaap-opex-outlook
+  document_id: nvidia-q3-fy2026-presentation
+  question: What GAAP operating expenses does NVIDIA expect in Q4 FY26?
+  answer: '$6,650 million: $5,000 million non-GAAP plus $1,650 million of stock-based compensation,
+    acquisition-related and other costs.'
+  type: table
+  difficulty: medium
+  expected_passages:
+  - page: 15
+    text: Non-GAAP operating expenses $5,000 Stock-based compensation expense, acquisition-related
+      costs, and other costs 1,650 GAAP operating expenses $6,650
+- id: operating-cash-flow
+  document_id: nvidia-q3-fy2026-presentation
+  question: How much net cash did NVIDIA's operating activities provide in Q3 FY26?
+  answer: $23,750 million.
+  type: table
+  difficulty: hard
+  expected_passages:
+  - page: 16
+    text: Operating Activities Q3 FY 2025 $16,787 813 29 $17,629 Q3 FY 2026 $22,089 1,637 24 $23,750
+- id: opex-now-and-next
+  document_id: nvidia-q3-fy2026-presentation
+  question: How will NVIDIA's non-GAAP operating expenses change between Q3 and Q4 FY26, according
+    to the outlook?
+  answer: They rise from $4.2 billion to about $5.0 billion.
+  type: multi_hop
+  difficulty: hard
+  expected_passages:
+  - page: 10
+    text: Operating Expenses $4.2 38% $3.0 Operating Income $37.8 62% $23.3 Net Income $31.8 59% $20.0
+  - page: 11
+    text: Gross Margin % 75.0% + / - 50 bps Operating Expenses $5.0 billion Approximately Other Income
+      and Expense $500 million
+- id: gaming-revenue
+  document_id: nvidia-q3-fy2026-presentation
+  question: What was NVIDIA's gaming revenue in Q3 FY26?
+  answer: 'The presentation does not give it: only Data Center revenue is broken down.'
+  type: unanswerable
+  difficulty: medium
+  expected_passages: []
+- id: headcount
+  document_id: nvidia-q3-fy2026-presentation
+  question: How many employees did NVIDIA have at the end of Q3 FY26?
+  answer: The presentation does not say.
+  type: unanswerable
+  difficulty: easy
+  expected_passages: []
