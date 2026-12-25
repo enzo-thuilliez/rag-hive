@@ -73,18 +73,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: Known vulnerabilities in dependencies
-        # To accept an advisory: add `--ignore-vuln <ID>` here, with a comment and an issue link.
-        run: |
-          uv export --project backend --frozen --format requirements-txt --no-emit-project > "$RUNNER_TEMP/requirements.txt"
-          # orjson 4403-4406: no fixed release. Only LangSmith tracing (off) and LangGraph's
-          # remote client (unused) call it. Pillow CVE: needs ImageMath, which we never import.
-          # Tracked in issue #99; remove each id once a fixed release exists.
-          uvx pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --progress-spinner off \
-            --ignore-vuln PYSEC-2026-4403 \
-            --ignore-vuln PYSEC-2026-4404 \
-            --ignore-vuln PYSEC-2026-4405 \
-            --ignore-vuln PYSEC-2026-4406 \
-            --ignore-vuln CVE-2026-137940
+        # To accept an advisory: see the script.
+        run: .github/scripts/audit-backend.sh
 
   audit-frontend:
     name: Frontend dependency audit (pnpm audit)

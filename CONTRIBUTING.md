@@ -31,6 +31,7 @@ make install
 | --- | --- |
 | `make install` | `uv sync`, `pnpm install`, `pre-commit install` (pre-commit + commit-msg). For embeddings, also run `uv sync --extra embeddings` in `backend/` |
 | `make dev` | Backend (uvicorn, reload) and Vite dev server together |
+| `make check` | Everything CI checks: the commands below, the frontend build, the README diagram and the dependency audits (needs the network) |
 | `make lint` | ruff check + format check, ESLint, Prettier check |
 | `make fmt` | ruff fix + format, Prettier (writes changes) |
 | `make typecheck` | `mypy --strict`, `tsc -b` |
@@ -56,7 +57,7 @@ Vitest, build) on every push to `main` and every PR. `ci-pass` is the required c
    `repo`.
 4. Don't touch [CHANGELOG.md](CHANGELOG.md): release-please writes it from the squash-merge
    titles and opens a release PR. Make the PR title a good changelog line.
-5. Before pushing: `make lint`, `make typecheck`, `make test`.
+5. Before pushing: `make check`.
 6. Open a PR against `main` using the template. Its first line is `Closes #N` (or
    `Part of #N` when the PR is one step of the issue).
 7. If `main` moved, merge it into your branch. Never rebase, never force push.

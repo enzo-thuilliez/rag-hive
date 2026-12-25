@@ -79,15 +79,18 @@ A monorepo with two independent projects:
 ### Commands
 
 ```bash
-make check        # lint + typecheck + test: everything CI checks
+make check        # lint, typecheck, test, build, diagram, audit: everything CI checks
 make install      # uv sync + pnpm install + pre-commit hooks
 make dev          # backend :8000 (reload) + frontend :5173 (proxies /api)
 make lint         # ruff check + format check, eslint, prettier check
 make typecheck    # mypy --strict, tsc -b
 make test         # pytest, vitest
+make build        # production build of the frontend
+make audit        # known vulnerabilities in the dependencies (needs the network)
 make schema       # regenerate frontend/src/api/schema.json and docs/schemas/
 make corpus       # download + verify the corpus PDFs into data/corpus/raw/ (never committed)
 make bench        # score every pipeline on a document: DOC=<id> ARGS="--retriever bm25"
+make planner-gap  # compare the Planner with random grids: RESULTS=<results.json> RUNS="<run id>"
 make help
 ```
 
@@ -121,7 +124,7 @@ Profiler → Planner → QA Generator → Workers (parallel) → Judge → Repor
 | Agent | Input | Output |
 | --- | --- | --- |
 | Profiler | The PDF | Document profile: pages, text density, tables, images, layout |
-| Planner | Profile, registered components | Grid of pipeline configs (parser × chunker × embedder × retriever; no embedder for BM25) |
+| Planner | Profile, the components switched on for the run, or all those that can run | Grid of pipeline configs (parser × chunker × embedder × retriever; no embedder for BM25; with and without each reranker, when the run asks for one) |
 | QA Generator | The PDF | Questions with reference answers and source pages |
 | Worker (one per config) | One config, the PDF, the QA set | Retrieved chunks and answers per question |
 | Judge | All worker outputs | Retrieval and answer scores per config |
@@ -143,9 +146,9 @@ actual workers are created at runtime.
 ### Design principles
 
 1. **Components come from registries.** The Planner only proposes names that are registered in
-   `parser_registry`, `chunker_registry`, `embedder_registry` and `retriever_registry`, and
-   builds them with `registry.create(name, config)`. No agent instantiates a component class
-   directly. Rerankers will get their own registry
+   `parser_registry`, `chunker_registry`, `embedder_registry` and `retriever_registry` and can
+   run here (`Component.missing`), and builds them with `registry.create(name, config)`. No agent
+   instantiates a component class directly. Rerankers will get their own registry
    ([ADR-012](DECISIONS.md#adr-012-rerankers-are-a-component-kind-page-image-retrieval-is-a-retriever)).
 2. **Scores come from evaluation code.** The Judge may use an LLM as a grader, but every number
    on the dashboard traces back to a metric in `rag_hive.evaluation`, never to free text.
@@ -187,7 +190,7 @@ Invariants:
   `handoff` comes before the `result`.
 - A failing worker emits a `recoverable` error; any other agent's error is not recoverable.
 - A run's last event is the Reporter's `result` or an `error` that is not recoverable. The
-  stream then ends.
+  stream then ends. A cancelled run ends with such an `error`, sent for the agent that was busy.
 - Adding a field or an event type is a contract change: update the schema, run `make schema`,
   update the TS mirror and this table in the same PR.
 
@@ -203,6 +206,9 @@ data: <event JSON>
 
 A client that reconnects sends `Last-Event-ID: <seq>` and receives only later events. A
 non-integer `Last-Event-ID` returns 400, an unknown run 404.
+
+After `SSE_KEEPALIVE_SECONDS` without an event, the stream sends a comment, `: keepalive`, so
+that proxies don't close it. It has no `id`, and clients ignore it.
 
 ## Workflow for coding agents
 
@@ -230,6 +236,6 @@ non-integer `Last-Event-ID` returns 400, an unknown run 404.
 - **Dependencies**: ask before adding one. Python with `uv add`, frontend with `pnpm add`.
 - **GitHub**: use `gh api` (REST) for issues and PRs.
 - **Frontend changes**: before/after screenshots in the PR.
-- **Before pushing**: `make check` (`make lint`, `make typecheck`, `make test`). CI runs the same.
+- **Before pushing**: `make check`. CI runs the same. Other workflows check the PR title, secrets and new dependencies.
 - **Decisions and contracts**: a decision with trade-offs gets an ADR in
   [DECISIONS.md](DECISIONS.md). A contract change updates this file in the same PR.

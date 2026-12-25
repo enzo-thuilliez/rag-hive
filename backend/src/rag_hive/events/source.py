@@ -3,7 +3,6 @@
 from collections.abc import AsyncIterator
 from typing import Protocol
 
-from rag_hive.events.bus import get_event_bus
 from rag_hive.events.schema import AgentEvent
 
 
@@ -22,8 +21,3 @@ class RunEventSource(Protocol):
             UnknownRunError: If there is no such run. Raised by the call, before any event.
         """
         ...
-
-
-def get_event_source() -> RunEventSource:
-    """FastAPI dependency returning the active event source. Overridden in tests."""
-    return get_event_bus()

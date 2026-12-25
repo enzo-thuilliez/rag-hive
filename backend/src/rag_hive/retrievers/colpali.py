@@ -16,6 +16,7 @@ from PIL import Image
 from pydantic import Field
 
 from rag_hive.config import get_settings
+from rag_hive.core.component import missing_extra
 from rag_hive.core.models import Chunk, ScoredChunk
 from rag_hive.retrievers.base import Retriever, RetrieverConfig, retriever_registry
 
@@ -101,6 +102,11 @@ class ColPaliRetriever(Retriever):
     config_model = ColPaliConfig
     config: ColPaliConfig
     uses_page_images: ClassVar[bool] = True
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return how to install transformers, if it is missing."""
+        return missing_extra("transformers", "embeddings")
 
     def __init__(self, config: ColPaliConfig | None = None) -> None:
         """Start with an empty index."""

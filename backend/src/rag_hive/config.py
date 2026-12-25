@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     backend_reload: bool = False
     cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
     log_level: LogLevel = "info"
+    sse_keepalive_seconds: float = Field(
+        default=15.0, gt=0, description="Longest silence on a run's event stream."
+    )
 
     llm_provider: LLMProviderName = "ollama"
     llm_model: str = "qwen3:8b"
@@ -65,7 +68,11 @@ class Settings(BaseSettings):
     golden_dir: Path = REPO_ROOT / "data" / "golden"
     review_dir: Path = REPO_ROOT / "data" / "reviews"
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    run_dir: Path = REPO_ROOT / "data" / "runs"
     max_upload_mb: int = Field(default=100, ge=1)
+    max_running_runs: int = Field(
+        default=1, ge=1, description="Runs of the dashboard going on at once."
+    )
     worker_concurrency: int = Field(
         default=4, ge=1, description="Pipelines a run of the dashboard executes at once."
     )

@@ -35,6 +35,7 @@ class FakeSource extends EventTarget {
 }
 
 let healthy = true;
+let calls: string[] = [];
 
 beforeEach(() => {
   healthy = true;
@@ -50,7 +51,10 @@ beforeEach(() => {
       }
     },
   );
-  vi.stubGlobal("fetch", (url: string) => {
+  calls = [];
+  vi.stubGlobal("fetch", (url: string, init: RequestInit = {}) => {
+    calls.push(`${init.method ?? "GET"} ${url}`);
+    if (url.endsWith("/cancel")) return Promise.resolve(new Response(null, { status: 204 }));
     if (url.endsWith("/graph")) return Promise.resolve(Response.json(DEMO_GRAPH));
     if (healthy) return Promise.resolve(Response.json({ status: "ok", version: "1" }));
     return Promise.reject(new TypeError("fetch failed"));
@@ -97,7 +101,7 @@ it("follows a run from its plan to its last event", async () => {
   );
 
   source.send("result", "reporter", { summary: "Best: 1", data: {} });
-  expect(screen.getByRole("status").textContent).toContain("Run finished");
+  expect(screen.getByRole("status").textContent).toContain("Run over");
   expect(screen.getByRole("link", { name: "See results" }).getAttribute("href")).toBe(
     "/runs/r1/results",
   );
@@ -137,6 +141,21 @@ it("says which agent stopped the run, and why", () => {
   expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("The run stopped");
   expect(screen.getByRole("alert").textContent).toBe("Planner: Ollama is not running");
   expect(screen.queryByRole("link", { name: "See results" })).toBeNull();
+});
+
+it("cancels a run after asking once more", () => {
+  const source = FakeSource.last;
+  source.open();
+
+  fireEvent.click(screen.getByRole("button", { name: "Cancel the run" }));
+  fireEvent.click(screen.getByRole("button", { name: "Keep going" }));
+  expect(calls).not.toContain("POST /api/runs/r1/cancel");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel the run" }));
+  fireEvent.click(screen.getByRole("button", { name: "Stop and lose the results" }));
+  expect(calls).toContain("POST /api/runs/r1/cancel");
+
+  source.send("error", "planner", { message: "cancelled", recoverable: false });
+  expect(screen.queryByRole("button", { name: /Cancel/ })).toBeNull();
 });
 
 it("says when the connection drops and comes back", () => {

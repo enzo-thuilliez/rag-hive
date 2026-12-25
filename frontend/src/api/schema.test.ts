@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { API_PREFIX } from "./client";
-import type { DocumentItem, StartRunRequest, StartRunResponse, UploadResponse } from "./client";
+import type {
+  ChosenComponents,
+  DocumentItem,
+  StartRunRequest,
+  StartRunResponse,
+  UploadResponse,
+} from "./client";
+import type { ComponentsResponse, RetrieverItem } from "./components";
 import { AGENT_EVENT_TYPES, AGENT_NAMES } from "./events";
 import { EDGE_KINDS } from "./graph";
 import {
@@ -12,6 +19,7 @@ import {
   type QuestionPassage,
 } from "./questions";
 import type { PipelineResult, ResultPipeline, ResultQuestion, RunResults } from "./results";
+import { RUN_STATUSES, type RunItem } from "./runs";
 import schema from "./schema.json";
 
 describe("TS mirror matches the backend schema (make schema)", () => {
@@ -30,15 +38,53 @@ describe("TS mirror matches the backend schema (make schema)", () => {
 
   it("uses the fields of the run and upload endpoints", () => {
     const item: DocumentItem = { id: "", title: "", pages: 1, ready: true, goldenQuestions: 0 };
-    const request: StartRunRequest = { documentId: "doc" };
+    const components: ChosenComponents = {
+      parsers: [],
+      chunkers: [],
+      retrievers: [],
+      rerankers: [],
+    };
+    const request: StartRunRequest = { documentId: "doc", components };
     const started: StartRunResponse = { runId: "run" };
     const uploaded: UploadResponse = { documentId: "doc" };
     expect(Object.keys(item).sort()).toEqual(
       Object.keys(schema.DocumentsResponse.$defs.DocumentItem.properties).sort(),
     );
-    expect(Object.keys(request)).toEqual(Object.keys(schema.StartRunRequest.properties));
+    expect(Object.keys(request).sort()).toEqual(
+      Object.keys(schema.StartRunRequest.properties).sort(),
+    );
+    expect(Object.keys(components).sort()).toEqual(
+      Object.keys(schema.StartRunRequest.$defs.ChosenComponents.properties).sort(),
+    );
     expect(Object.keys(started)).toEqual(Object.keys(schema.StartRunResponse.properties));
     expect(Object.keys(uploaded)).toEqual(Object.keys(schema.UploadResponse.properties));
+  });
+
+  it("uses the fields of the components", () => {
+    const item: RetrieverItem = {
+      name: "",
+      summary: "",
+      missing: null,
+      usesEmbeddings: false,
+      onlyWith: null,
+    };
+    const body: ComponentsResponse = {
+      parsers: [],
+      chunkers: [],
+      embedders: [],
+      retrievers: [item],
+      rerankers: [],
+    };
+    const { $defs, properties } = schema.ComponentsResponse;
+    expect(Object.keys(item).sort()).toEqual(Object.keys($defs.RetrieverItem.properties).sort());
+    expect(Object.keys(body).sort()).toEqual(Object.keys(properties).sort());
+  });
+
+  it("uses the fields and states of the list of runs", () => {
+    const item: RunItem = { runId: "", documentId: "", startedAt: "", status: "running" };
+    const { RunItem: backendItem, RunStatus } = schema.RunsResponse.$defs;
+    expect(Object.keys(item).sort()).toEqual(Object.keys(backendItem.properties).sort());
+    expect([...RUN_STATUSES].sort()).toEqual([...RunStatus.enum].sort());
   });
 
   it("uses the fields of the run results", () => {
@@ -48,6 +94,7 @@ describe("TS mirror matches the backend schema (make schema)", () => {
       chunker: "",
       embedder: null,
       retriever: "",
+      reranker: null,
     };
     const row: PipelineResult = {
       pipeline,

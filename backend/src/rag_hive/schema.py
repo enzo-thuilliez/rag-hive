@@ -15,9 +15,10 @@ from pydantic import TypeAdapter
 
 from rag_hive.agents.topology import RunGraph
 from rag_hive.api import API_PREFIX
+from rag_hive.api.components import ComponentsResponse
 from rag_hive.api.documents import DocumentsResponse, UploadResponse
 from rag_hive.api.health import HealthResponse
-from rag_hive.api.runs import StartRunRequest, StartRunResponse
+from rag_hive.api.runs import RunsResponse, StartRunRequest, StartRunResponse
 from rag_hive.config import REPO_ROOT
 from rag_hive.core.pages import PAGE_IMAGE_SCALE
 from rag_hive.corpus.models import CorpusEntry, CorpusManifest
@@ -50,12 +51,16 @@ def render_wire_schema() -> str:
         "apiPrefix": API_PREFIX,
         "AgentEvent": agent_event_adapter.json_schema(mode="serialization", by_alias=True),
         "RunGraph": RunGraph.model_json_schema(mode="serialization", by_alias=True),
+        "ComponentsResponse": ComponentsResponse.model_json_schema(
+            mode="serialization", by_alias=True
+        ),
         "DocumentsResponse": DocumentsResponse.model_json_schema(
             mode="serialization", by_alias=True
         ),
         "pageImageScale": PAGE_IMAGE_SCALE,
         "QuestionDetail": QuestionDetail.model_json_schema(mode="serialization", by_alias=True),
         "RunResults": RunResults.model_json_schema(mode="serialization", by_alias=True),
+        "RunsResponse": RunsResponse.model_json_schema(mode="serialization", by_alias=True),
         "StartRunRequest": StartRunRequest.model_json_schema(mode="serialization", by_alias=True),
         "StartRunResponse": StartRunResponse.model_json_schema(mode="serialization", by_alias=True),
         "UploadResponse": UploadResponse.model_json_schema(mode="serialization", by_alias=True),

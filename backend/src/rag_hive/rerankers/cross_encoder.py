@@ -14,6 +14,7 @@ from typing import Protocol, cast
 from pydantic import Field
 
 from rag_hive.config import get_settings
+from rag_hive.core.component import missing_extra
 from rag_hive.core.models import ScoredChunk
 from rag_hive.rerankers.base import Reranker, RerankerConfig, reranker_registry
 
@@ -61,6 +62,11 @@ class CrossEncoderReranker(Reranker):
     name = "cross-encoder"
     config_model = CrossEncoderConfig
     config: CrossEncoderConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return how to install sentence-transformers, if it is missing."""
+        return missing_extra("sentence_transformers", "embeddings")
 
     async def rerank(self, query: str, hits: Sequence[ScoredChunk]) -> list[ScoredChunk]:
         """Sort `hits` by the model's score. See `Reranker.rerank`."""

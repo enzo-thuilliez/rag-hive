@@ -2,8 +2,8 @@
 
 Chunk ids change with every chunker, so relevance cannot be labelled per chunk. Instead the
 golden set stores verbatim spans (`ExpectedPassage`), and a chunk counts as covering a span when
-it contains enough of the span's normalized tokens on a nearby page. Every chunker is then scored
-against the same labels.
+it contains enough of the span's normalized tokens, or of a table's numbers, on a nearby page.
+Every chunker is then scored against the same labels.
 """
 
 import re
@@ -19,6 +19,13 @@ _TABLE_TAG = re.compile(r"</?(?:table|thead|tbody|tfoot|tr|th|td|caption|colgrou
 _TABLE_RULE = re.compile(r"(?<!\S):?-{3,}:?(?!\S)")
 _SHORTEST_MATCH = 4
 """Fewest tokens a chunk contributes, so common words don't add up to a passage."""
+_FEWEST_NUMBERS = 4
+"""Fewest distinct numbers that identify a table, in a passage as in a chunk."""
+_NUMBER_SHARE = 0.25
+"""Share of a passage's tokens that must be numbers for it to count as a table."""
+_NUMBER_COVERAGE = 0.8
+"""Fraction of a table's numbers needed to cover it, even if `min_coverage` is lower."""
+_YEAR = re.compile(r"(?:19|20)\d\d")
 _PUNCTUATION = str.maketrans(
     {
         **dict.fromkeys("\u2018\u2019\u201a\u201b", "'"),
@@ -80,6 +87,11 @@ def match_spans(
     far, merged, reach `min_coverage` of its tokens, and by each later chunk that reaches it
     alone. So a passage split across two chunks counts once both are retrieved.
 
+    Parsers read a table by rows or by columns, so a passage taken from a table is also covered
+    when the chunks hold enough of its numbers, in any order (ADR-014). It is a table when a
+    quarter of its tokens are numbers of 3 significant digits or more, at least 4 of them
+    distinct. It takes 80% of them, or `min_coverage` if that is more.
+
     Args:
         chunks: Retrieved chunks, best first.
         expected: The question's expected passages.
@@ -100,11 +112,15 @@ def match_spans(
         raise ValueError(msg)
 
     chunk_tokens = [normalize_text(chunk.text).split() for chunk in chunks]
+    chunk_numbers = [_numbers(tokens) for tokens in chunk_tokens]
     covered: list[set[int]] = [set() for _ in chunks]
     for index, passage in enumerate(expected):
         wanted = normalize_text(passage.text).split()
         needed = min_coverage * len(wanted)
+        numbers = _table_numbers(wanted)
+        needed_numbers = max(min_coverage, _NUMBER_COVERAGE) * len(numbers)
         found: set[int] = set()
+        found_numbers: set[str] = set()
         done = not wanted
         for rank, chunk in enumerate(chunks):
             first, last = chunk.page - page_tolerance, chunk.last_page + page_tolerance
@@ -112,9 +128,17 @@ def match_spans(
                 continue
             matched = align_tokens(wanted, chunk_tokens[rank])
             if len(matched) < min(_SHORTEST_MATCH, needed):
-                continue
+                matched = set()
+            shared = numbers & chunk_numbers[rank]
+            if len(shared) < _FEWEST_NUMBERS:
+                shared = set()
             found |= matched
-            if len(matched) >= needed or (not done and len(found) >= needed):
+            found_numbers |= shared
+            alone = len(matched) >= needed or (shared and len(shared) >= needed_numbers)
+            merged = len(found) >= needed or (
+                found_numbers and len(found_numbers) >= needed_numbers
+            )
+            if alone or (not done and merged):
                 covered[rank].add(index)
                 done = True
     return SpanMatch(
@@ -122,6 +146,32 @@ def match_spans(
         covered=tuple(frozenset(indices) for indices in covered),
         chunk_tokens=tuple(len(tokens) for tokens in chunk_tokens),
     )
+
+
+def _table_numbers(tokens: Sequence[str]) -> set[str]:
+    """Return the distinct numbers of a passage taken from a table, or nothing for a text."""
+    numbers = _numbers(tokens)
+    share = sum(_number(token) is not None for token in tokens) / max(1, len(tokens))
+    return numbers if len(numbers) >= _FEWEST_NUMBERS and share >= _NUMBER_SHARE else set()
+
+
+def _numbers(tokens: Sequence[str]) -> set[str]:
+    """Return the distinct numbers among normalized tokens."""
+    return {number for token in tokens if (number := _number(token)) is not None}
+
+
+def _number(token: str) -> str | None:
+    """Return the digits of a number precise enough to identify a cell, or None.
+
+    Years and round numbers are left out: headers and chart axes repeat them. Separators are
+    dropped, since scans confuse points and commas.
+    """
+    if any(character.isalpha() for character in token):
+        return None
+    digits = "".join(character for character in token if character.isdigit())
+    if len(digits.strip("0")) <= 2 or _YEAR.fullmatch(digits):  # noqa: PLR2004 -- see above
+        return None
+    return digits
 
 
 def align_tokens(wanted: Sequence[str], tokens: Sequence[str]) -> set[int]:

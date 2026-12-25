@@ -110,3 +110,48 @@ def test_common_words_from_several_chunks_do_not_add_up() -> None:
         [],
         [],
     ]
+
+
+ROWS = [
+    ["boston", "1,234", "56.78", "9,012"],
+    ["new york", "3,456", "78.91", "2,345"],
+    ["chicago", "6,789", "12.34", "5,678"],
+]
+BY_ROWS = " ".join(" ".join(row) for row in ROWS)
+BY_COLUMNS = " ".join(" ".join(column) for column in zip(*ROWS, strict=True))
+
+
+def test_a_table_matches_whether_read_by_rows_or_by_columns() -> None:
+    assert covered(chunk(BY_COLUMNS), passages=(BY_ROWS,)) == [[0]]
+    assert covered(chunk(BY_ROWS), passages=(BY_COLUMNS,)) == [[0]]
+    assert covered(chunk(BY_ROWS), passages=(BY_ROWS,)) == [[0]]
+
+
+def test_a_table_split_between_two_chunks_is_covered_by_the_second() -> None:
+    first, second = "9,012 1,234 5,678 6,789 3,456", "56.78 12.34 2,345 78.91"
+    assert covered(chunk(first), chunk(second), passages=(BY_ROWS,)) == [[], [0]]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        pytest.param("9,012 1,234 5,678 6,789 3,456", id="too few of its numbers"),
+        pytest.param("4,321 87.65 2,109 6,543 19.87 5,432 9,876 43.21", id="another table"),
+        pytest.param(BY_COLUMNS.replace(",", "x"), id="codes, not numbers"),
+    ],
+)
+def test_other_numbers_do_not_make_a_table_match(text: str) -> None:
+    assert covered(chunk(text), passages=(BY_ROWS,)) == [[]]
+
+
+def test_years_and_round_numbers_do_not_identify_a_table() -> None:
+    axis = "2024 2025 200 400 600 800 1,000 1,200"
+    backwards = " ".join(reversed(axis.split()))
+    assert covered(chunk(backwards), passages=(axis,)) == [[]]
+
+
+def test_numbers_in_a_sentence_still_need_their_words() -> None:
+    text = (
+        f"{LONG} from 1,234 to 5,678 and from 9,012 to 3,456 depending on the index and its rules"
+    )
+    assert covered(chunk("3,456 9,012 5,678 1,234"), passages=(text,)) == [[]]

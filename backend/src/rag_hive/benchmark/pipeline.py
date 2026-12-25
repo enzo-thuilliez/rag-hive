@@ -120,6 +120,11 @@ class PipelineRunner:
         """Return the document as the config's parser reads it."""
         return (await self._parse(config)).value
 
+    def cancel(self) -> None:
+        """Stop the stages still going on. What runs in a thread ends on its own, unused."""
+        for stage in self._stages.values():
+            stage.cancel()
+
     async def _retrieve(  # noqa: PLR0913, PLR0917 -- private, called once
         self,
         config: PipelineConfig,

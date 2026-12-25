@@ -39,7 +39,7 @@ Interfaces are frozen
 | `embedders/` | `Embedder` ABC + registry; `sentence_transformer.py`, BGE-M3 by default, needs the `embeddings` extra | real |
 | `llm/` | `LLMProvider` ABC, `llm_registry`, `create_llm`; `ollama.py` is the only provider | real |
 | `agents/profiler.py` | document profile: measured layout, language from the LLM | real |
-| `agents/planner.py` | grid of registered components chosen by the LLM | real |
+| `agents/planner.py` | grid of components chosen by the LLM among those that can run here | real |
 | `agents/qa_generator.py` | golden set, or questions from the LLM with checked passages | real |
 | `agents/worker.py` | one pipeline run end to end with `PipelineRunner` | real |
 | `agents/judge.py` | scores from `evaluation/`, no LLM | real |
@@ -47,18 +47,20 @@ Interfaces are frozen
 | `agents/state.py` | `WorkflowState`, the LangGraph state | real |
 | `agents/graph.py` | topology table, `build_workflow` (`StateGraph`), `build_run_graph` (dashboard) | real |
 | `agents/topology.py` | `RunGraph` wire types | real |
-| `events/` | `AgentEvent` schema, SSE framing, `RunEventBus` (in memory) | real |
+| `events/` | `AgentEvent` schema, SSE framing, `RunEventBus` (live runs, in memory) | real |
 | `agents/context.py` | `AgentContext` (LLM and event publisher), `AgentEmitter` | real |
 | `corpus/models.py` | `CorpusEntry`, `CorpusManifest`, `DocumentProperties` | real |
 | `corpus/manifest.py`, `corpus/download.py`, `corpus/derive.py`, `corpus/__main__.py` | manifest loading, checksum-verified download, image-only derived files, `make corpus` | real |
 | `evaluation/golden.py` | `GoldenQuestion`, `ExpectedPassage` (validated), golden set loading | real |
+| `benchmark/available.py` | which registered components can run here, and what the others need | real |
+| `benchmark/planner_gap.py` | the Planner's grid against every grid of the same shape, `make planner-gap` | real |
 | `benchmark/` | config grid, `PipelineRunner`, grid scoring, ranked report, `make bench` | real |
 | `evaluation/scoring.py` | scores of what a pipeline retrieved, share of passages a parser kept | real |
 | `evaluation/ranking.py` | metrics by name, ties by paired bootstrap | real |
 | `evaluation/span_matching.py` | which retrieved chunks cover which expected passages | real |
 | `evaluation/metrics/retrieval.py` | recall at a token budget, recall@k, hit rate@k, MRR, nDCG@k, `RetrievalScores` | real |
 | `evaluation/metrics/parsing.py` | normalized edit distance, TEDS | real |
-| `runs/` | documents a run can use, uploads, `RunManager` (background runs, reports in memory) | real |
+| `runs/` | documents a run can use, uploads, `RunManager` (background runs), `RunStore` (every run saved on disk, ADR-013) | real |
 | `api/` | the `/api` router | real |
 | `schema.py` | `make schema`: wire schema to the frontend, data schemas to `docs/schemas/` | real |
 
@@ -127,9 +129,12 @@ against `CorpusManifest` (`tests/test_corpus_manifest.py`) and never downloads.
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/api/health` | `HealthResponse` (`status`, `version`) |
+| GET | `/api/components` | Registered components, and why some can't run here |
 | GET | `/api/documents` | Corpus documents and uploads, and whether each PDF is present |
 | POST | `/api/documents?name=` | Stores the PDF sent as the body, returns its `documentId` |
-| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId` |
+| POST | `/api/runs` | Starts the workflow on a corpus document or an upload, returns its `runId`. Can name the components to compare. Refused while `MAX_RUNNING_RUNS` runs are going on |
+| GET | `/api/runs` | Every run with its document, start time and status, latest first |
+| POST | `/api/runs/{run_id}/cancel` | Stops a run that is going on |
 | GET | `/api/runs/{run_id}/results?metric=&questionType=` | The finished run's ranking on a metric, with one score per question |
 | GET | `/api/runs/{run_id}/questions/{question_id}` | A question's passages, located on their page, and what each pipeline retrieved |
 | GET | `/api/documents/{document_id}/pages/{number}` | A page as a PNG, 2 pixels per PDF point |

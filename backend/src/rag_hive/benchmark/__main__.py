@@ -13,6 +13,7 @@ import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
 
+from rag_hive.benchmark.available import available_components
 from rag_hive.benchmark.grid import build_grid
 from rag_hive.benchmark.pipeline import PipelineRunner
 from rag_hive.benchmark.report import BenchmarkReport, package_versions, render_markdown
@@ -32,7 +33,7 @@ logger = logging.getLogger("rag_hive.benchmark")
 
 
 def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
-    """Parse the command line. Component options can be repeated; none means all of them."""
+    """Parse the command line. Component options can be repeated; none means all that can run."""
     parser = argparse.ArgumentParser(prog="python -m rag_hive.benchmark", description=__doc__)
     parser.add_argument("document", help="id of a document in the corpus manifest")
     for kind, names in {
@@ -67,7 +68,14 @@ async def _run(settings: Settings, args: argparse.Namespace) -> bool:
         raise LookupError(msg)
     entry = entries[args.document]
     rerankers = [None, *(args.reranker or [])]
-    grid = build_grid(args.parser, args.chunker, args.embedder, args.retriever, rerankers)
+    available = await asyncio.to_thread(available_components)
+    grid = build_grid(
+        args.parser, args.chunker, args.embedder, args.retriever, rerankers, available=available
+    )
+    # A kind chosen by name was not reduced to what can run.
+    left_out = [str(item) for item in available.left_out if not getattr(args, item.kind)]
+    if left_out:
+        logger.info("Left out: %s", "; ".join(left_out))
     golden_path = settings.golden_dir / f"{entry.id}.yaml"
     questions = load_golden_set(golden_path)
     folder = settings.corpus_raw_dir if entry.derivation is None else settings.corpus_derived_dir
@@ -99,6 +107,7 @@ async def _run(settings: Settings, args: argparse.Namespace) -> bool:
         token_budgets=settings.benchmark_token_budgets,
         started_at=started,
         packages=package_versions(),
+        left_out=left_out,
         results=results,
     )
     # The JSON comes first: a mistyped metric must not lose the results.

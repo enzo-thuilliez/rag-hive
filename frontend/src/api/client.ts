@@ -41,8 +41,8 @@ async function errorDetail(response: Response): Promise<string | null> {
   }
 }
 
-/** Call `API_PREFIX + path` and return the parsed JSON body. */
-async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
+/** Call `API_PREFIX + path` and return the parsed JSON body, or `null` when it has none. */
+export async function requestJson(path: string, init: RequestInit = {}): Promise<unknown> {
   const url = `${config.apiBaseUrl}${API_PREFIX}${path}`;
   const call = `${init.method ?? "GET"} ${url}`;
   let response: Response;
@@ -56,7 +56,7 @@ async function requestJson(path: string, init: RequestInit = {}): Promise<unknow
     const detail = await errorDetail(response);
     throw new ApiError(detail ?? `${call} returned ${String(response.status)}`, response.status);
   }
-  return (await response.json()) as unknown;
+  return response.status === 204 ? null : ((await response.json()) as unknown);
 }
 
 /** GET `API_PREFIX + path` and return the parsed JSON body. */
@@ -119,9 +119,20 @@ export async function getDocuments(signal?: AbortSignal): Promise<DocumentItem[]
   return documents;
 }
 
+/** The components switched on for a run. Mirrors `ChosenComponents`, in the same file as below. */
+export interface ChosenComponents {
+  parsers: string[];
+  chunkers: string[];
+  retrievers: string[];
+  /** Each pipeline runs without, then with each of these. */
+  rerankers: string[];
+}
+
 /** Body of `POST /api/runs`. Mirrors `StartRunRequest` in `backend/src/rag_hive/api/runs.py`. */
 export interface StartRunRequest {
   documentId: string;
+  /** What the Planner may choose from, `null` for everything that can run. */
+  components: ChosenComponents | null;
 }
 
 /** Reply of `POST /api/runs`. Mirrors `StartRunResponse` in `backend/src/rag_hive/api/runs.py`. */
@@ -142,8 +153,11 @@ function stringField(body: unknown, field: string, call: string): string {
 }
 
 /** Start the workflow on a document. Rejects with `ApiError`, whose message can be shown. */
-export async function startRun(documentId: string): Promise<StartRunResponse> {
-  const request: StartRunRequest = { documentId };
+export async function startRun(
+  documentId: string,
+  components: ChosenComponents | null = null,
+): Promise<StartRunResponse> {
+  const request: StartRunRequest = { documentId, components };
   const body = await requestJson("/runs", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

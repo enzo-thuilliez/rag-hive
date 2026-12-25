@@ -8,6 +8,9 @@ from pydantic import BaseModel, Field, JsonValue, ValidationError
 from rag_hive.config import get_settings
 from rag_hive.llm.base import LLMConfig, LLMMessage, LLMProvider, LLMResponse, llm_registry
 
+_CHECK_SECONDS = 2.0
+"""How long `OllamaProvider.missing` waits for a local server."""
+
 
 class OllamaError(RuntimeError):
     """Base class for Ollama failures."""
@@ -49,6 +52,18 @@ class _ChatReply(BaseModel):
     eval_count: int | None = None
 
 
+class _Model(BaseModel):
+    """A downloaded model. Other keys are ignored."""
+
+    name: str
+
+
+class _ModelList(BaseModel):
+    """A `GET /api/tags` reply."""
+
+    models: list[_Model]
+
+
 @llm_registry.register
 class OllamaProvider(LLMProvider):
     """Chat completions through Ollama's HTTP API (`POST /api/chat`)."""
@@ -56,6 +71,20 @@ class OllamaProvider(LLMProvider):
     name = "ollama"
     config_model = OllamaConfig
     config: OllamaConfig
+
+    @classmethod
+    def missing(cls) -> str | None:
+        """Return what to start or download, if the default model can't be used."""
+        config = cls.config_model()
+        try:
+            response = httpx.get(f"{config.base_url}/api/tags", timeout=_CHECK_SECONDS)
+            models = _ModelList.model_validate_json(response.raise_for_status().content).models
+        except (httpx.HTTPError, ValidationError):
+            return f"start Ollama at {config.base_url}"
+        # Ollama lists `name` as `name:latest`.
+        if {config.model, f"{config.model}:latest"}.isdisjoint(model.name for model in models):
+            return f"run `ollama pull {config.model}`"
+        return None
 
     transport: httpx.AsyncBaseTransport | None = None
     """HTTP transport, or None for the network. Tests set a mock."""

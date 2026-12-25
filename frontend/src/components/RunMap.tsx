@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { AgentEvent } from "../api/events";
 import type { GraphNode, RunGraph } from "../api/graph";
 import { useWidth } from "../hooks/useWidth";
-import { pipelineLabel, STAGES } from "../lib/grid";
+import { pipelineLabel, PARTS } from "../lib/grid";
 import { hexLayout } from "../lib/hexLayout";
 import { agentIdOf, failureGroups, foldEvents, pipelineOf, type RunState } from "../lib/runState";
 import { HexButton } from "./HexButton";
@@ -187,10 +187,10 @@ function Inspector({ state, graph, events, selected, onSelect, onClear }: Inspec
       {selected === null && <Failures state={state} onSelect={onSelect} />}
       {pipeline && view?.agent === "worker" && (
         <dl className="recipe">
-          {STAGES.map((stage) => (
-            <div key={stage}>
-              <dt>{stage}</dt>
-              <dd>{pipeline[stage]}</dd>
+          {PARTS.map((part) => (
+            <div key={part}>
+              <dt>{part}</dt>
+              <dd>{pipeline[part]}</dd>
             </div>
           ))}
         </dl>

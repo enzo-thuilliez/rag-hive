@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildPipelines,
   fullSelection,
+  pipelineLabel,
   selectionFromParams,
   selectionToSearch,
   toggleComponent,
@@ -19,6 +20,15 @@ describe("pipeline grid", () => {
     expect(without.parser).toEqual(["pypdf", "pdfplumber", "pymupdf"]);
     expect(toggleComponent(without, "parser", "docling")).toEqual(fullSelection());
     expect(toggleComponent(without, "embedder", "bge-m3")).toBe(without);
+  });
+
+  it("names the reranker only when there is one", () => {
+    const [plain] = buildPipelines(fullSelection());
+    if (!plain) throw new Error("no pipeline");
+    expect(pipelineLabel(plain)).toBe("pypdf → fixed → bge-m3 → bm25");
+    expect(pipelineLabel({ ...plain, reranker: "cross-encoder" })).toBe(
+      "pypdf → fixed → bge-m3 → bm25 → cross-encoder",
+    );
   });
 
   it("survives a round trip through the URL", () => {
