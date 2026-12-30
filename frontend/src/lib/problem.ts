@@ -72,6 +72,15 @@ export function explain(error: unknown): Problem {
         detail,
       };
     case 409:
+      if (detail.startsWith("the run failed"))
+        return {
+          title: "This run has no results",
+          cause: sentence(detail),
+          next: "The live map shows how far it got. Start another run to get a ranking.",
+          command,
+          retry: false,
+          detail,
+        };
       return {
         title: "Not right now",
         cause: sentence(detail),
@@ -113,8 +122,8 @@ export function explain(error: unknown): Problem {
       return {
         title: "Something went wrong",
         cause: "This failure isn't one the page knows.",
-        next: "Try again. If it comes back, the details below help to report it.",
-        command: null,
+        next: next || "Try again. If it comes back, the details below help to report it.",
+        command,
         retry: true,
         detail,
       };

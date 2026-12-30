@@ -1,9 +1,22 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router";
-import { getRunResults, type ResultsQuery, type RunResults } from "../api/results";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import {
+  Link,
+  NavigationType,
+  useLocation,
+  useNavigationType,
+  useParams,
+  useSearchParams,
+  type Location,
+} from "react-router";
+import { ApiError } from "../api/client";
+import type { ResultsQuery, RunResults } from "../api/results";
 import { useComb } from "../comb/scene";
+import { ProblemPanel } from "../components/ProblemPanel";
 import { QuestionList } from "../components/QuestionList";
-import { Choices, ResultsView } from "../components/ResultsView";
+import { Choices } from "../components/results/Choices";
+import { ResultsSkeleton } from "../components/results/ResultsSkeleton";
+import { ResultsView } from "../components/ResultsView";
+import { Waggle } from "../components/Waggle";
 import {
   DEMO_QUESTIONS,
   DEMO_RUN_ID,
@@ -12,8 +25,9 @@ import {
   type QuestionKind,
 } from "../demo/demoRun";
 import { useGridSelection } from "../hooks/useGridSelection";
+import { useRunResults } from "../hooks/useRunResults";
 import { selectionToSearch, type GridSelection } from "../lib/grid";
-import { describeMetric, familyLabel, metricCutOff, metricFamily } from "../lib/metrics";
+import { familyLabel, metricCutOff, metricFamily, metricLabel, plainMetric } from "../lib/metrics";
 import { rankOutcomes, rankResults } from "../lib/ranking";
 import { METRIC_KEYS, METRICS, type Metric } from "../lib/scoring";
 
@@ -23,6 +37,9 @@ const KINDS: readonly (QuestionKind | typeof ALL)[] = [
   ...QUESTION_KINDS.map(([kind]) => kind),
 ];
 
+/** How often to ask again for the results of a run still going on. */
+const ASK_AGAIN_MS = 3000;
+
 function SimulatedResults({ selection }: { selection: GridSelection }) {
   const [metric, setMetric] = useState<Metric>("recall");
   const [kind, setKind] = useState<QuestionKind | typeof ALL>(ALL);
@@ -31,32 +48,43 @@ function SimulatedResults({ selection }: { selection: GridSelection }) {
     () => rankOutcomes(outcomes, DEMO_QUESTIONS, metric, kind),
     [outcomes, metric, kind],
   );
+  const counted = useMemo(
+    () => DEMO_QUESTIONS.map((question) => kind === ALL || question.kind === kind),
+    [kind],
+  );
+  useComb("violet", ranking[0]?.score ?? 0);
   return (
     <ResultsView
-      about="Simulated run with made-up scores"
+      about={
+        <>
+          <b className="made-up">Made-up scores</b> Simulated run, for a look around. It says
+          nothing about real components.
+        </>
+      }
       ranking={ranking}
       questions={DEMO_QUESTIONS}
-      counted={DEMO_QUESTIONS.map((question) => kind === ALL || question.kind === kind)}
-      metric={`${METRICS[metric].label}: ${METRICS[metric].hint}`}
+      counted={counted}
+      metricLabel={METRICS[metric].label}
       filters={
         <>
           <Choices
             legend="Score"
-            choices={METRIC_KEYS.map((key) => [key, METRICS[key].label])}
+            choices={METRIC_KEYS.map((name) => [name, METRICS[name].label, METRICS[name].hint])}
             chosen={metric}
             onChoose={(value) => {
-              setMetric(METRIC_KEYS.find((key) => key === value) ?? metric);
+              setMetric(METRIC_KEYS.find((name) => name === value) ?? metric);
             }}
           />
           <Choices
             legend="Questions"
-            className="filters-kinds"
+            className="choices-kinds"
             choices={KINDS.map((value) => [value, value])}
             chosen={kind}
             onChoose={(value) => {
               setKind(KINDS.find((candidate) => candidate === value) ?? kind);
             }}
           />
+          <b className="made-up">Made-up scores</b>
         </>
       }
     />
@@ -76,7 +104,9 @@ interface BackendFiltersProps {
 }
 
 function BackendFilters({ results, query, onChange }: BackendFiltersProps) {
-  const { metric, metrics, questionTypes } = results;
+  const { metrics, questionTypes } = results;
+  // What was asked for, not what is shown: a choice answers at once.
+  const metric = query.metric ?? results.metric;
   const family = metricFamily(metric);
   const cutOff = metricCutOff(metric);
   const families = [...new Set(metrics.map(metricFamily))];
@@ -85,7 +115,11 @@ function BackendFilters({ results, query, onChange }: BackendFiltersProps) {
     <>
       <Choices
         legend="Score"
-        choices={families.map((name) => [name, familyLabel(name)])}
+        choices={families.map((name) => [
+          name,
+          familyLabel(name),
+          plainMetric(inFamily(metrics, name, cutOff) ?? name),
+        ])}
         chosen={family}
         onChoose={(name) => {
           onChange({ ...query, metric: inFamily(metrics, name, cutOff) });
@@ -104,7 +138,7 @@ function BackendFilters({ results, query, onChange }: BackendFiltersProps) {
       {questionTypes.length > 1 && (
         <Choices
           legend="Questions"
-          className="filters-kinds"
+          className="choices-kinds"
           choices={[ALL, ...questionTypes].map((type) => [type, type.replace("_", " ")])}
           chosen={query.questionType ?? ALL}
           onChoose={(type) => {
@@ -127,55 +161,130 @@ function aboutRun({ documentId, questions, questionSource }: RunResults): string
   return `${documentId}, ${String(count)} ${count === 1 ? "question" : "questions"} ${QUESTION_ORIGIN[questionSource]}`;
 }
 
+/** Where each run's results were left, to come back to the same place from a question. */
+const leftAt = new Map<string, number>();
+
+function useScrollMemory(runId: string, ready: boolean): void {
+  const { state } = useLocation() as Location<{ back?: boolean } | null>;
+  const back = useNavigationType() === NavigationType.Pop || state?.back === true;
+  useLayoutEffect(() => {
+    const top = leftAt.get(runId);
+    if (ready && back && top !== undefined) window.scrollTo(0, top);
+  }, [runId, ready, back]);
+  useEffect(() => {
+    if (!ready) return;
+    const remember = () => leftAt.set(runId, window.scrollY);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", remember);
+    };
+  }, [runId, ready]);
+}
+
+/** Whether the run simply isn't over yet, which time will fix. */
+function isGoingOn(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && error.message.includes("not finish");
+}
+
 function BackendResults({ runId }: { runId: string }) {
-  const [query, setQuery] = useState<ResultsQuery>({ metric: null, questionType: null });
-  const [results, setResults] = useState<RunResults | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
+  const query: ResultsQuery = {
+    metric: params.get("metric"),
+    questionType: params.get("questionType"),
+  };
+  const { results, error, pending, retry } = useRunResults(runId, query);
+  const ranking = useMemo(() => rankResults(results?.ranking ?? []), [results]);
+  const counted = useMemo(() => results?.questions.map(() => true) ?? [], [results]);
+  const goingOn = isGoingOn(error);
+  useComb("violet", ranking[0]?.score ?? 0);
+  useScrollMemory(runId, results !== null);
 
   useEffect(() => {
-    const controller = new AbortController();
-    getRunResults(runId, query, controller.signal).then(setResults, (reason: unknown) => {
-      if (!controller.signal.aborted)
-        setError(reason instanceof Error ? reason.message : String(reason));
-    });
+    if (!goingOn) return;
+    const timer = window.setTimeout(retry, ASK_AGAIN_MS);
     return () => {
-      controller.abort();
+      window.clearTimeout(timer);
     };
-  }, [runId, query]);
+    // `error` changes with each answer, which asks once more.
+  }, [goingOn, error, retry]);
 
-  const ranking = useMemo(() => rankResults(results?.ranking ?? []), [results]);
-  if (error !== null)
+  const questionPath = useCallback(
+    (id: string) => `/runs/${encodeURIComponent(runId)}/questions/${encodeURIComponent(id)}`,
+    [runId],
+  );
+  const map = `/runs/${encodeURIComponent(runId)}/map`;
+  if (goingOn)
     return (
-      <section className="results-empty">
-        <h1>No results</h1>
-        <p role="alert">{error}</p>
-        <Link to={`/runs/${encodeURIComponent(runId)}/map`}>Open the live map</Link>
+      <section className="results-empty results-waiting">
+        <Waggle label="The pipelines are still being tried" />
+        <h1>This run is still going on</h1>
+        <p>
+          The ranking needs every pipeline to be tried and scored. Watch it happen on the live map,
+          or stay here: the results open by themselves when they are ready.
+        </p>
+        <Link className="btn btn-honey" to={map}>
+          Open the live map
+        </Link>
       </section>
     );
+  const problem = error !== null && (
+    <ProblemPanel error={error} onRetry={retry} level={results ? 2 : 1}>
+      {results ? (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setParams({}, { replace: true });
+          }}
+        >
+          Show the run&apos;s own ranking
+        </button>
+      ) : (
+        <>
+          <Link to={map}>Open the live map</Link>
+          <Link to="/">Start another run</Link>
+        </>
+      )}
+    </ProblemPanel>
+  );
   if (!results)
-    return (
-      <section className="results-empty">
-        <p role="status">Loading the results</p>
-      </section>
-    );
+    return problem ? <section className="results-empty">{problem}</section> : <ResultsSkeleton />;
   return (
     <ResultsView
       about={aboutRun(results)}
       ranking={ranking}
       questions={results.questions}
-      counted={results.questions.map(() => true)}
-      metric={describeMetric(results.metric)}
+      counted={counted}
+      metricLabel={metricLabel(results.metric)}
       summary={results.summary}
-      filters={<BackendFilters results={results} query={query} onChange={setQuery} />}
+      pending={pending}
+      questionPath={questionPath}
+      filters={
+        <>
+          <BackendFilters
+            results={results}
+            query={query}
+            onChange={({ metric, questionType }) => {
+              setParams(
+                {
+                  ...(metric !== null && { metric }),
+                  ...(questionType !== null && { questionType }),
+                },
+                { replace: true },
+              );
+            }}
+          />
+          {problem}
+        </>
+      }
     >
-      <QuestionList runId={runId} questions={results.questions} ranking={ranking} />
+      <QuestionList questionPath={questionPath} questions={results.questions} ranking={ranking} />
     </ResultsView>
   );
 }
 
 /** Results of one run: the simulation for the demo id, the backend's ranking otherwise. */
 export function ResultsPage() {
-  useComb("sulphur");
   const { runId = DEMO_RUN_ID } = useParams();
   const selection = useGridSelection();
   return (

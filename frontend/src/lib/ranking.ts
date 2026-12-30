@@ -109,3 +109,42 @@ export function componentMeans(ranking: readonly RankedOutcome[]): Record<Part, 
     reranker: reranker ?? [],
   };
 }
+
+/** How much the choice of a component matters: its best and worst options, on average. */
+export interface PartGap {
+  part: Part;
+  best: ComponentMean;
+  worst: ComponentMean;
+}
+
+/** The parts where pipelines differ, those with the widest gap first. */
+export function partGaps(means: Record<Part, readonly ComponentMean[]>): PartGap[] {
+  return PARTS.flatMap((part) => {
+    const best = means[part][0];
+    const worst = means[part].at(-1);
+    return best && worst && best !== worst ? [{ part, best, worst }] : [];
+  }).sort((a, b) => b.best.score - b.worst.score - (a.best.score - a.worst.score));
+}
+
+/** The pipeline that spends the least of one kind of time, among those that ran. */
+export function quickest(
+  ranking: readonly RankedOutcome[],
+  cost: "indexSeconds" | "queryMs",
+): RankedOutcome | undefined {
+  return ranking
+    .filter(({ error }) => error === null)
+    .reduce<RankedOutcome | undefined>(
+      (best, row) => (best === undefined || row[cost] < best[cost] ? row : best),
+      undefined,
+    );
+}
+
+/** Percentage without decimals, the way scores are shown everywhere. */
+export function percent(score: number): string {
+  return `${String(Math.round(score * 100))}%`;
+}
+
+/** One decimal under 10, none above: 0.4, 7.2, 58. */
+export function amount(value: number): string {
+  return value.toLocaleString("en", { maximumFractionDigits: value < 10 ? 1 : 0 });
+}

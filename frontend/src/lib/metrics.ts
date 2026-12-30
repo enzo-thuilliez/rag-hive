@@ -1,13 +1,11 @@
 /** Names and meanings of the backend's metrics (`metric_names` in `evaluation/ranking.py`). */
 
-const FAMILIES: Record<string, { label: string; hint: (cutOff: string) => string }> = {
-  recall: { label: "Recall", hint: (k) => `share of the passages found in the top ${k} chunks` },
-  hit_rate: {
-    label: "Hit rate",
-    hint: (k) => `share of questions with a passage in the top ${k} chunks`,
-  },
-  ndcg: { label: "nDCG", hint: (k) => `quality of the top ${k}, lower ranks discounted` },
-  mrr: { label: "MRR", hint: () => "how high the first passage ranks" },
+const LABELS: Record<string, string> = {
+  "recall tokens": "Recall per tokens",
+  recall: "Recall",
+  hit_rate: "Hit rate",
+  ndcg: "nDCG",
+  mrr: "MRR",
 };
 
 /** Family of a metric: `recall@2000 tokens` is `recall tokens`, `ndcg@5` is `ndcg`. */
@@ -22,17 +20,32 @@ export function metricCutOff(metric: string): string {
 
 /** Short name of a metric family. */
 export function familyLabel(family: string): string {
-  if (family === "recall tokens") return "Recall per tokens";
-  return FAMILIES[family]?.label ?? family;
+  return LABELS[family] ?? family;
 }
 
-/** What a metric measures, in one line. */
-export function describeMetric(metric: string): string {
+/** Short name of a metric with its cut-off: `Recall at 2000 tokens`, `nDCG@5`. */
+export function metricLabel(metric: string): string {
   const family = metricFamily(metric);
   const cutOff = metricCutOff(metric);
-  if (family === "recall tokens")
-    return `Recall at ${cutOff} tokens: share of the passages found in the first ${cutOff} tokens retrieved`;
-  const known = FAMILIES[family];
-  if (!known) return metric;
-  return `${known.label}${cutOff && `@${cutOff}`}: ${known.hint(cutOff)}`;
+  if (family === "recall tokens") return `Recall at ${cutOff} tokens`;
+  return `${familyLabel(family)}${cutOff && `@${cutOff}`}`;
+}
+
+/** What a metric measures, for someone who has never met it. */
+export function plainMetric(metric: string): string | undefined {
+  const k = metricCutOff(metric);
+  switch (metricFamily(metric)) {
+    case "recall tokens":
+      return `Of the passages to find, the share that is in the first ${k} tokens retrieved.`;
+    case "recall":
+      return `Of the passages to find, the share that is in the top ${k} chunks.`;
+    case "hit_rate":
+      return `The share of questions with at least one right passage in the top ${k} chunks.`;
+    case "ndcg":
+      return `Like recall in the top ${k}, but a passage counts more when it ranks higher.`;
+    case "mrr":
+      return "How high the first right passage ranks: 100% for first, 50% for second.";
+    default:
+      return undefined;
+  }
 }
