@@ -83,6 +83,20 @@
   clip-path: var(--hexagon);
   background: var(--cell);
 }
+/* An outline, so that a step still to come shows on a lit cell of the comb too. */
+.launch-steps li:not([class])::before {
+  background: var(--lilac);
+}
+.launch-steps li:not([class])::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 2px;
+  width: 22px;
+  height: 26px;
+  clip-path: var(--hexagon);
+  background: var(--ink);
+}
 .launch-steps li:not(:last-child)::after {
   content: "";
   position: absolute;
@@ -90,7 +104,7 @@
   bottom: -4px;
   left: 12px;
   width: 2px;
-  background: var(--cell);
+  background: var(--lilac);
 }
 .launch-steps .launch-done,
 .launch-steps .launch-now {
@@ -100,8 +114,52 @@
   background: var(--sulphur);
 }
 .launch-steps .launch-now::before {
-  background: linear-gradient(0deg, var(--sulphur) 50%, var(--cell) 50%) 0 0 / 100% 200%;
+  background: linear-gradient(0deg, var(--sulphur) 50%, var(--lilac) 50%) 0 0 / 100% 200%;
   animation: fill 1.4s infinite alternate ease-in-out;
+}
+/* The backend answered: honey floods the comb from the middle, and the bee leaves with the swarm. */
+.launch-awake .launch-comb > svg path {
+  animation: cell-wake 0.3s calc(var(--ring) * 50ms) var(--glide) both;
+}
+.launch-awake .waggle {
+  animation: bee-leaves 0.2s ease-in both;
+}
+@keyframes cell-wake {
+  40% {
+    transform: scale(1.22);
+  }
+  to {
+    fill: var(--sulphur);
+  }
+}
+@keyframes bee-leaves {
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.swarm {
+  position: fixed;
+  z-index: 15;
+  pointer-events: none;
+}
+.swarm > span {
+  --bee-line: var(--ink);
+  position: absolute;
+  margin: -24px;
+  animation: swarm 0.85s calc(var(--i) * 40ms) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes swarm {
+  from {
+    opacity: 0;
+    transform: rotate(var(--angle)) scale(0.4);
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(calc(var(--angle) + 24deg)) translateX(120vmax) scale(1.7);
+  }
 }
 .launch-steps b {
   font-size: 1.1rem;
@@ -126,16 +184,94 @@
 .launch .btn {
   border-color: var(--sulphur);
 }
-@media (max-width: 860px) {
+/* One column on upright windows, with the way out in sight. */
+@media (max-width: 860px) and (max-aspect-ratio: 5 / 4) {
   .launch {
     grid-template-columns: minmax(0, 1fr);
-    align-content: start;
+    align-content: center;
   }
   .launch-stage {
     min-height: 0;
   }
   .launch-comb {
-    width: min(74vw, 300px);
+    width: min(74vw, 340px, 32dvh);
+  }
+  .launch-comb .waggle-floor {
+    scale: 0.95;
+    margin-block: 0;
+  }
+}
+@media (max-width: 480px) and (max-height: 800px) and (max-aspect-ratio: 5 / 4) {
+  .launch {
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .launch h1 {
+    font-size: clamp(1.45rem, 7.6vw, 2rem);
+  }
+  .launch-comb {
+    width: 21dvh;
+  }
+  .launch-comb .waggle-floor {
+    scale: 0.7;
+    margin: -20px -60px;
+  }
+  .launch-steps {
+    margin-top: 12px;
+  }
+  .launch-steps li {
+    padding-bottom: 10px;
+  }
+  .launch-ways {
+    margin-top: 12px;
+  }
+}
+/* Low windows, such as a phone on its side */
+@media (max-height: 700px) and (min-aspect-ratio: 5 / 4) {
+  .launch {
+    padding-block: 12px;
+  }
+  .launch h1 {
+    font-size: clamp(1.6rem, 7.5dvh, 3.2rem);
+  }
+  .launch-stage {
+    min-height: 0;
+  }
+  .launch-comb {
+    width: min(100%, 100dvh - 110px);
+  }
+  .launch-steps {
+    margin-top: clamp(8px, 3dvh, 28px);
+  }
+  .launch-steps li {
+    padding-bottom: 10px;
+  }
+  .launch-steps li:not(:last-child)::after {
+    bottom: -6px;
+  }
+  .launch-help {
+    margin-top: 6px;
+  }
+  .launch-ways {
+    margin-top: clamp(8px, 2.5dvh, 26px);
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 5 / 4) {
+  .launch-steps li {
+    padding-block: 4px;
+  }
+  .launch-steps li::before {
+    top: 2px;
+  }
+  .launch-steps li:not([class])::after {
+    top: 4px;
+  }
+  .launch-steps li:not(:last-child)::after {
+    top: 34px;
+    bottom: 0;
+  }
+  .launch-steps li:not([class]):last-child::after {
+    bottom: auto;
   }
   .launch-comb .waggle-floor {
     scale: 1.05;

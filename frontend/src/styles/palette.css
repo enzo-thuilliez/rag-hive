@@ -1,0 +1,301 @@
+/* The palette: a hexagon opens over the window, onto a comb of results */
+.palette {
+  /* A hexagon around the button, wide enough once open to cover any corner. */
+  --iris: 0px;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(12px, 9vh, 96px) 16px 16px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(28 10 74 / 0.72);
+  color: #fff;
+  clip-path: polygon(
+    var(--x) calc(var(--y) - var(--iris)),
+    calc(var(--x) + var(--iris) * 0.866) calc(var(--y) - var(--iris) / 2),
+    calc(var(--x) + var(--iris) * 0.866) calc(var(--y) + var(--iris) / 2),
+    var(--x) calc(var(--y) + var(--iris)),
+    calc(var(--x) - var(--iris) * 0.866) calc(var(--y) + var(--iris) / 2),
+    calc(var(--x) - var(--iris) * 0.866) calc(var(--y) - var(--iris) / 2)
+  );
+  transition:
+    clip-path 0.16s ease-in,
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+.palette[open] {
+  --iris: 170vmax;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  justify-items: center;
+  align-items: start;
+  transition-duration: 0.34s;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.6, 1);
+}
+@starting-style {
+  .palette[open] {
+    --iris: 0px;
+  }
+}
+.palette::backdrop {
+  background: none;
+}
+.palette:focus {
+  outline: none;
+}
+.palette :focus-visible {
+  outline-color: var(--sulphur);
+}
+.palette-plate {
+  --cell-w: 54px;
+  --row: 47px;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 720px);
+  max-height: min(100%, 680px);
+  overflow: hidden;
+  border: 2px solid var(--sulphur);
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: var(--ink);
+}
+.palette-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px 12px 34px;
+  border-bottom: 2px solid var(--cell);
+}
+.palette-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  background: none;
+  color: #fff;
+  font-family: "Anybody", "Arial Black", sans-serif;
+  font-size: clamp(1.3rem, 1rem + 1.4vw, 1.75rem);
+  font-weight: 750;
+  font-stretch: 115%;
+  caret-color: var(--sulphur);
+}
+.palette-field input::placeholder {
+  color: var(--lilac);
+  opacity: 1;
+}
+/* The line under the field lights up instead. */
+.palette-field input:focus {
+  outline: none;
+}
+.palette-field:has(input:focus) {
+  border-color: var(--sulphur);
+}
+.palette-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: var(--lilac);
+}
+.palette-close:hover {
+  color: #fff;
+}
+.palette-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 14px 22px;
+  scrollbar-color: var(--violet) transparent;
+}
+.palette-group h2 {
+  padding: 16px 0 9px 14px;
+  color: var(--lilac);
+  font:
+    650 14px/1.2 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+}
+/* Two staggered columns of cells that fit into each other, one cell per result. */
+.palette-entry {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: calc(var(--cell-w) * 1.5) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  width: 100%;
+  height: var(--row);
+  padding-right: 20px;
+  text-align: left;
+  scroll-margin: 44px 0 20px;
+}
+.palette-entry::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0 2px calc(var(--cell-w) / 2);
+  z-index: -1;
+  border-radius: 14px / 50%;
+  corner-shape: bevel;
+}
+.palette-entry:focus-visible {
+  outline: none;
+}
+.palette-entry:focus-visible::before {
+  outline: 3px solid var(--sulphur);
+  outline-offset: -3px;
+}
+.palette-cell {
+  display: grid;
+  place-items: center;
+  width: calc(var(--cell-w) - 3px);
+  height: calc(var(--row) * 4 / 3 - 3px);
+  margin-block: -20px;
+  clip-path: var(--hexagon);
+  background: var(--night);
+  color: var(--lilac);
+  transition: background-color 0.12s;
+}
+li:nth-child(odd) > .palette-entry .palette-cell {
+  margin-left: calc(var(--cell-w) / 2);
+}
+.palette-failed .palette-cell {
+  color: var(--alarm);
+}
+/* Honey marks what Enter or a click opens: the first result, unless another one is pointed at. */
+.palette-entry:is(:hover, :focus-visible)::before,
+.palette-scroll:not(:has(.palette-entry:is(:hover, :focus-visible))) .palette-next::before {
+  background: var(--cell);
+}
+.palette-entry:is(:hover, :focus-visible) .palette-cell,
+.palette-scroll:not(:has(.palette-entry:is(:hover, :focus-visible))) .palette-next .palette-cell {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.palette-cell .icon {
+  width: 34px;
+}
+.palette-title {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-title mark {
+  background: none;
+  color: var(--sulphur);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.palette-entry small {
+  color: #dccfff;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.palette-none {
+  padding: 22px 14px;
+  overflow-wrap: anywhere;
+}
+.palette-scroll .problem {
+  margin-top: 16px;
+}
+.palette-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 34px;
+  border-top: 2px solid var(--cell);
+  color: var(--lilac);
+  font-size: 14px;
+}
+.palette kbd {
+  display: inline-grid;
+  place-items: center;
+  padding: 1px 9px;
+  border-radius: 7px / 50%;
+  corner-shape: bevel;
+  background: var(--cell);
+  color: #fff;
+  font:
+    600 13px/1.5 "Instrument Sans",
+    system-ui,
+    sans-serif;
+}
+.palette-aside {
+  display: grid;
+  gap: 18px;
+  padding: 30px clamp(20px, 5vw, 38px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.palette-aside dl {
+  display: grid;
+  gap: 10px;
+}
+.palette-aside dl div {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+}
+.palette-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 6px;
+}
+@media (max-width: 640px) {
+  .palette {
+    padding: 0;
+    background: var(--ink);
+  }
+  .palette-plate {
+    --cell-w: 46px;
+    --row: 50px;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 0;
+  }
+  .palette-field {
+    padding: 6px 8px 6px 18px;
+  }
+  .palette-scroll {
+    padding-inline: 8px;
+  }
+  .palette-entry {
+    grid-template-columns: calc(var(--cell-w) * 1.5) minmax(0, 1fr);
+    align-content: center;
+    gap: 0 12px;
+    padding-right: 14px;
+    line-height: 1.25;
+  }
+  .palette-title {
+    padding-bottom: 3px;
+    margin-bottom: -3px;
+  }
+  .palette-cell {
+    grid-row: 1 / 3;
+  }
+  .palette-entry small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .palette-hint {
+    display: none;
+  }
+  .palette-foot {
+    padding-inline: 18px;
+  }
+}
+/* Touch only: no keys to explain. */
+@media (hover: none) {
+  .palette-hint {
+    display: none;
+  }
+}

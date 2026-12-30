@@ -1,7 +1,7 @@
 /* Toasts: cut plates that swing in under the top bar */
 .toaster {
   position: fixed;
-  top: max(68px, calc(env(safe-area-inset-top) + 60px));
+  top: calc(env(safe-area-inset-top) + 72px);
   right: max(16px, env(safe-area-inset-right));
   z-index: 20;
   width: min(380px, calc(100vw - 32px));
@@ -134,6 +134,6 @@
 }
 @media (max-width: 640px) {
   .toaster {
-    top: max(12px, env(safe-area-inset-top));
+    top: calc(env(safe-area-inset-top) + 74px);
   }
 }
