@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useParams } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
+import { getDocuments } from "../api/client";
 import { StartRun } from "./StartRun";
+import { useLoad } from "./start/useLoad";
 
 const DOCUMENTS = [
   { id: "msci", title: "MSCI", pages: 191, ready: false, goldenQuestions: 0 },
@@ -13,6 +15,10 @@ const CHOSEN = { parsers: ["pypdf"], chunkers: ["fixed"], retrievers: ["bm25"], 
 
 function Map() {
   return <p>Map of {useParams().runId}</p>;
+}
+
+function Start() {
+  return <StartRun documents={useLoad(getDocuments)} components={CHOSEN} />;
 }
 
 /** Answer each `METHOD /path` with a status and a body, and record the calls. */
@@ -26,7 +32,7 @@ function show(replies: Record<string, [number, unknown]>) {
   render(
     <MemoryRouter>
       <Routes>
-        <Route index element={<StartRun components={CHOSEN} />} />
+        <Route index element={<Start />} />
         <Route path="runs/:runId/map" element={<Map />} />
       </Routes>
     </MemoryRouter>,
@@ -45,8 +51,10 @@ it("starts a run on the first downloaded document and opens its map", async () =
     "POST /api/runs": [202, { runId: "r1" }],
   });
 
-  await screen.findByText("30 pages. Scored on its 12 reviewed questions.");
-  expect(screen.getByRole<HTMLOptionElement>("option", { name: /MSCI/ }).disabled).toBe(true);
+  await screen.findByText("Scored on its 12 reviewed questions.");
+  expect(screen.getByText("30 pages, 12 reviewed questions")).toBeTruthy();
+  expect(screen.queryByRole("radio", { name: /MSCI/ })).toBeNull();
+  expect(screen.getByText(/1 more document, not downloaded yet/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Start the run" }));
 
   await screen.findByText("Map of r1");
@@ -77,10 +85,37 @@ it("shows the backend's reason when a run cannot start, and lets you retry", asy
     "GET /api/documents": [200, { documents: DOCUMENTS }],
     "POST /api/runs": [409, { detail: "run `make corpus` first" }],
   });
-  await screen.findByText(/12 reviewed/);
+  await screen.findByText(/Scored on its 12 reviewed/);
 
   fireEvent.click(screen.getByRole("button", { name: "Start the run" }));
 
-  expect((await screen.findByRole("alert")).textContent).toBe("run `make corpus` first");
-  expect(screen.getByRole<HTMLButtonElement>("button").disabled).toBe(false);
+  const problem = await screen.findByRole("alert");
+  expect(problem.textContent).toContain("Run make corpus first.");
+  expect(within(problem).getByRole("button", { name: "Copy make corpus" })).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Start the run" }).disabled).toBe(
+    false,
+  );
+});
+
+function drop(file: File) {
+  const dataTransfer = { types: ["Files"], items: [{ type: file.type }], files: [file] };
+  fireEvent.dragEnter(document.body, { dataTransfer });
+  const overlay = document.querySelector(".drop")?.className;
+  fireEvent.drop(document.body, { dataTransfer });
+  expect(document.querySelector(".drop")).toBeNull();
+  return overlay;
+}
+
+it("takes a PDF dropped anywhere on the page, and refuses other files", async () => {
+  Element.prototype.scrollIntoView = () => undefined;
+  show({ "GET /api/documents": [200, { documents: DOCUMENTS }] });
+  const ecb = await screen.findByRole<HTMLInputElement>("radio", { name: /ECB/ });
+
+  expect(drop(new File(["x"], "notes.txt", { type: "text/plain" }))).toContain("drop-refused");
+  expect(screen.getByRole("alert").textContent).toContain("notes.txt is not a PDF");
+  expect(ecb.checked).toBe(true);
+
+  drop(new File(["%PDF-"], "mine.pdf", { type: "application/pdf" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole<HTMLInputElement>("radio", { name: /mine.pdf/ }).checked).toBe(true);
 });
