@@ -1,32 +1,88 @@
 /* One question: who found it, what they retrieved, and the page it is on */
 .question-head {
   display: grid;
-  gap: 14px;
-  padding: clamp(18px, 2.4vw, 36px) var(--gutter) clamp(22px, 3vw, 44px);
+  gap: 18px;
+  padding: clamp(16px, 2vw, 30px) var(--gutter) clamp(24px, 3vw, 44px);
+}
+.question-way,
+.question-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.question-way > a {
+  min-height: 44px;
+  align-content: center;
+}
+.question-steps small {
+  display: none;
+}
+@media (hover: hover) and (min-width: 900px) {
+  .question-steps small {
+    display: block;
+  }
+}
+.question-steps .btn:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.question-steps .question-end {
+  border-style: dashed;
+  background: none;
+  color: #fff;
+  opacity: 0.45;
 }
 .question-head h1 {
-  max-width: 24ch;
-  font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
+  max-width: 26ch;
+  font-size: clamp(1.7rem, 1rem + 2.6vw, 3.6rem);
+  overflow-wrap: anywhere;
+  /* The next question comes from the right, the previous one from the left. */
+  animation: step 0.4s var(--glide) backwards;
 }
-.question-head p {
-  max-width: 46rem;
+@keyframes step {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--from) * 70px));
+  }
+}
+.question-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
   font-size: 1.1rem;
 }
-.question-head .question-count {
-  font-weight: 650;
+.question-facts p:first-child {
+  max-width: 48rem;
+}
+.question-facts span {
+  display: block;
+  font-size: 14px;
+}
+.question-count {
+  padding: 8px 20px;
+  border-radius: 14px / 50%;
+  corner-shape: bevel;
+  background: var(--sulphur);
+  color: var(--ink);
+  font-weight: 700;
 }
 .question-body {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr) minmax(0, 1.35fr);
   align-items: start;
+  background: #fff;
+  color: var(--ink);
 }
 .question-body > section {
   padding: 28px clamp(14px, 1.6vw, 28px) 48px;
 }
-.question-body > section:first-child {
+.question-body > section:first-of-type {
   padding-left: var(--gutter);
 }
-.question-body > section:last-child {
+.question-body > section:last-of-type {
   position: sticky;
   top: 0;
   min-height: 100%;
@@ -34,81 +90,155 @@
   background: var(--mist);
 }
 .question-body h2 {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   font-size: 1.25rem;
+}
+.question-pipelines > p {
+  color: var(--quiet);
+  font-size: 15px;
+}
+.question-pipelines h3 {
+  margin: 20px 0 6px;
+}
+.question-pipelines h3 span {
+  color: var(--quiet);
+  font-weight: 400;
+}
+.question-body .btn {
+  margin-top: 12px;
+}
+
+/* A cell: full of honey when it holds the answer, empty when it doesn't. */
+.cell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 37px;
+  clip-path: var(--hexagon);
+  background: #7d6fa3;
+  color: var(--ink);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  clip-path: var(--hexagon);
+  background: #fff;
+}
+.cell::after {
+  content: attr(data-mark);
+}
+.finder-found .cell,
+.hit-found .cell {
+  background: var(--ink);
+}
+.finder-found .cell::before,
+.hit-found .cell::before {
+  background: var(--sulphur);
+}
+.finder-failed .cell,
+.finder-failed .cell::before {
+  background: var(--alarm);
 }
 .finder,
 .hit {
   display: grid;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: 14px;
+  corner-shape: bevel;
   text-align: left;
+  transition: background-color 0.15s;
 }
 .finder {
-  grid-template-columns: 22px minmax(0, 1fr);
-  column-gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
   align-items: center;
+  min-height: 56px;
+  padding: 8px 16px;
 }
-.finder i {
+.finder .cell {
   grid-row: span 2;
-  width: 22px;
-  height: 25px;
-  clip-path: var(--hexagon);
-  background: #cfc8dd;
 }
-.finder-found i {
-  background: var(--sulphur);
-}
-.finder-failed i {
-  background: var(--alarm);
-}
-.finder b {
+.finder b:not(.cell) {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.finder span {
-  font-size: 14px;
+.finder > span {
   color: var(--quiet);
+  font-size: 14px;
 }
-.finder:hover,
-.hit:hover {
+.finder:hover {
   background: var(--mist);
 }
 .finder[aria-pressed="true"] {
   background: var(--ink);
   color: #fff;
 }
-.finder[aria-pressed="true"] span {
+.finder[aria-pressed="true"] > span {
   color: var(--lilac);
 }
+.hits-verdict {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  animation: rise 0.3s var(--glide);
+}
+.question-hits ol {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
 .hit {
-  gap: 4px;
-  margin-bottom: 6px;
-  border: 2px solid var(--mist);
+  gap: 6px;
+  padding: 12px 16px;
+  border: 2px solid #cfc8dd;
+  background: #fff;
+}
+.hit:hover {
+  background: var(--mist);
 }
 .hit-found {
-  border-color: var(--sulphur);
+  border-color: var(--ink);
 }
 .hit[aria-pressed="true"] {
   border-color: var(--violet);
+  background: var(--mist);
 }
 .hit-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  font-size: 14px;
+  font-size: 15px;
+}
+.hit-head > span::first-letter {
+  text-transform: uppercase;
+}
+.hit-head > span {
+  display: inline-block;
 }
 .hit-head em {
-  padding: 1px 8px;
+  padding: 2px 12px;
+  border-radius: 10px / 50%;
+  corner-shape: bevel;
   background: var(--sulphur);
   font-style: normal;
-  font-weight: 600;
+  font-weight: 650;
 }
 .hit-text {
-  font-size: 14px;
   color: var(--quiet);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .question-pages {
@@ -119,8 +249,10 @@
 }
 .question-pages button {
   min-height: 44px;
-  padding: 0 14px;
-  border-radius: 6px;
+  padding: 0 18px;
+  border-radius: 13px / 50%;
+  corner-shape: bevel;
+  transition: background-color 0.15s;
 }
 .question-pages button:hover {
   background: #fff;
@@ -129,18 +261,81 @@
   background: var(--ink);
   color: #fff;
 }
+.question-passage {
+  margin-bottom: 14px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  corner-shape: bevel;
+  background: var(--wax);
+  overflow-wrap: anywhere;
+  animation: rise 0.3s var(--glide);
+}
 .question-document > p {
   margin-block: 0 12px;
   font-size: 14px;
 }
-.pdf-page > div {
-  position: relative;
+
+/* A page of the PDF, and the one it replaces */
+.pdf-turn {
+  display: grid;
+  overflow: hidden;
   background: #fff;
+}
+.pdf-turn > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.pdf-sheet {
+  position: relative;
+  align-self: start;
 }
 .pdf-page img {
   display: block;
   width: 100%;
   height: auto;
+}
+/* An empty sheet of paper until the first page is there. */
+.pdf-waiting .pdf-sheet:only-child {
+  aspect-ratio: 0.72;
+}
+.pdf-waiting .pdf-old + .pdf-sheet {
+  opacity: 0;
+}
+.pdf-waiting .pdf-old {
+  animation: fade-away 0.4s 0.25s forwards;
+}
+@keyframes fade-away {
+  to {
+    opacity: 0.35;
+  }
+}
+:is(.pdf-next, .pdf-previous) .pdf-old {
+  height: 0;
+  animation: turn-out 0.36s var(--glide) backwards;
+}
+.pdf-next {
+  --side: 1;
+}
+.pdf-previous {
+  --side: -1;
+}
+:is(.pdf-next, .pdf-previous) .pdf-sheet {
+  background: #fff;
+  animation: turn-in 0.36s var(--glide);
+}
+@keyframes turn-in {
+  from {
+    transform: translateX(calc(var(--side) * 100%));
+  }
+}
+@keyframes turn-out {
+  from,
+  to {
+    height: auto;
+  }
+  to {
+    transform: translateX(calc(var(--side) * -100%));
+  }
 }
 .pdf-page svg {
   position: absolute;
@@ -154,10 +349,30 @@
   fill: var(--sulphur);
   background: var(--sulphur);
 }
+/* A marker goes over each line, then the passage flashes once to say here. */
+.pdf-passage {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation:
+    mark 0.4s calc(0.25s + sibling-index() * 90ms) var(--glide) backwards,
+    here 0.6s calc(0.75s + sibling-index() * 90ms) ease-in-out;
+}
+@keyframes mark {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes here {
+  40% {
+    fill: #ff9d00;
+    transform: scaleY(1.5);
+  }
+}
 .pdf-chunk {
   fill: none;
   stroke: var(--violet);
   stroke-width: 2;
+  animation: show 0.3s 0.25s backwards;
 }
 .pdf-page figcaption {
   display: flex;
@@ -175,16 +390,31 @@
 .pdf-key-chunk {
   border: 2px solid var(--violet);
 }
+.bone-page {
+  height: auto;
+  aspect-ratio: 0.72;
+  border-radius: 0;
+}
+.question-body .bone-page {
+  background: #fff;
+}
 @media (max-width: 1120px) {
   .question-body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
-  .question-body > section:nth-child(1) {
-    padding-right: var(--gutter);
+  .question-body > section:nth-of-type(1) {
     grid-column: 1 / -1;
+    padding-right: var(--gutter);
+    padding-bottom: 12px;
   }
-  .question-body > section:nth-child(2) {
+  .question-body > section:nth-of-type(2) {
     padding-left: var(--gutter);
+  }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .question-pipelines ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 760px) {
@@ -193,12 +423,12 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .question-body > section:nth-child(n) {
+  .question-body > section:nth-of-type(n) {
     padding-inline: var(--gutter);
     padding-block: 22px;
   }
   /* The page comes first: it is what the question is about. */
-  .question-body > section:last-child {
+  .question-body > section:last-of-type {
     position: static;
     order: -1;
     min-height: 0;

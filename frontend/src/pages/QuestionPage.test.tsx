@@ -38,7 +38,7 @@ const RESULTS = {
   summary: "",
   metrics: [],
   questionTypes: [],
-  questions: [],
+  questions: ["cost", "fee", "term"].map((id) => ({ id, text: id, type: "factual" })),
   ranking: ["fixed", "recursive", "parent-child"].map((chunker, index) => ({
     pipeline: {
       id: `cfg-${String(index + 1)}`,
@@ -101,6 +101,32 @@ it("outlines the chunk picked, or says why it can't", async () => {
   expect(document.querySelector(".pdf-chunk")).toBeNull();
   const page = within(screen.getByRole("region", { name: "Document" }));
   expect(page.getByText(/gives no position/)).toBeTruthy();
+});
+
+it("explains why a pipeline missed the question", async () => {
+  show((url) => Response.json(url.endsWith("/results") ? RESULTS : DETAIL));
+
+  fireEvent.click(await screen.findByRole("button", { name: /Missed it/ }));
+  expect(screen.getByRole("status").textContent).toBe(
+    "Missed: its only chunk doesn't hold an expected passage. The closest is page 9, 2 pages away.",
+  );
+});
+
+it("moves to the next and previous question", async () => {
+  const urls: string[] = [];
+  show((url) => {
+    urls.push(url);
+    return Response.json(url.endsWith("/results") ? RESULTS : DETAIL);
+  });
+
+  await screen.findByText("Question 2 of 3");
+  fireEvent.keyDown(document.body, { key: "ArrowRight" });
+  await screen.findByText("Question 3 of 3");
+  expect(urls).toContain("/api/runs/r1/questions/term");
+  expect(screen.queryByRole("link", { name: "Next" })).toBeNull();
+  expect(screen.getByRole("link", { name: "Previous" }).getAttribute("href")).toBe(
+    "/runs/r1/questions/fee",
+  );
 });
 
 it("says why a question can't be shown", async () => {
