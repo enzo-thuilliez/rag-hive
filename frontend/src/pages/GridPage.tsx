@@ -41,13 +41,18 @@ const PLANNED_BOXES: Boxes = {
 };
 
 function boxesOf(components: ComponentsResponse): Boxes {
-  const frames = (items: readonly ComponentItem[]) =>
-    items.map(({ name, summary, missing }) => ({
+  const frames = (items: readonly ComponentItem[]) => {
+    // Those that can run come first.
+    const sorted = items.toSorted(
+      (a, b) => Number(a.missing !== null) - Number(b.missing !== null),
+    );
+    return sorted.map(({ name, summary, missing }) => ({
       name,
       // Docstrings of the backend come with backquotes.
       summary: summary.replaceAll("`", ""),
       missing,
     }));
+  };
   const { parser, chunker, embedder, retriever } = byStage(components);
   return {
     parser: frames(parser),

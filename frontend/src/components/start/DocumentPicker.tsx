@@ -114,6 +114,28 @@ export function DocumentPicker(props: DocumentPickerProps) {
     <fieldset className="docs" ref={ref}>
       <legend>Document</legend>
       <div className="docs-plate">
+        <label className="docs-own">
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              // Else choosing the same file twice changes nothing.
+              event.target.value = "";
+              if (files.length > 0) onFiles(files);
+            }}
+          />
+          <i aria-hidden="true" />
+          <span>
+            <b>{file ? "Your PDF: choose another" : "Your PDF: choose a file"}</b>{" "}
+            <span className="docs-drop">or drop it anywhere on this page</span>
+          </span>
+        </label>
+        {refusal !== null && (
+          <p className="docs-refusal" role="alert">
+            {refusal}
+          </p>
+        )}
         {(file !== null || ready.length > 0) && (
           <div className="docs-list">
             {file && (
@@ -153,28 +175,6 @@ export function DocumentPicker(props: DocumentPickerProps) {
         )}
         {found === null && documents.error !== null && (
           <ProblemPanel error={documents.error} onRetry={documents.reload} />
-        )}
-        <label className="docs-own">
-          <input
-            type="file"
-            accept="application/pdf,.pdf"
-            onChange={(event) => {
-              const files = Array.from(event.target.files ?? []);
-              // Else choosing the same file twice changes nothing.
-              event.target.value = "";
-              if (files.length > 0) onFiles(files);
-            }}
-          />
-          <i aria-hidden="true" />
-          <span>
-            <b>{file ? "Your PDF: choose another" : "Your PDF: choose a file"}</b>{" "}
-            <span className="docs-drop">or drop it anywhere on this page</span>
-          </span>
-        </label>
-        {refusal !== null && (
-          <p className="docs-refusal" role="alert">
-            {refusal}
-          </p>
         )}
         {found !== null && <Absent documents={found.filter((document) => !document.ready)} />}
       </div>

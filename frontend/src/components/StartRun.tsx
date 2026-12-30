@@ -40,7 +40,8 @@ function Going({ run, title }: { run: RunItem; title: string }) {
       <p>
         <b role="status">A run is going on</b>
         <span>
-          {title}, started {ago(Date.parse(run.startedAt), now)}. The hive takes one at a time.
+          {title}, started {ago(Date.parse(run.startedAt), now)}.{" "}
+          <i>The hive takes one at a time.</i>
         </span>
       </p>
       <Link className="btn btn-honey" to={`/runs/${encodeURIComponent(run.runId)}/map`}>
@@ -164,39 +165,42 @@ export function StartRun(props: StartRunProps) {
         refusal={refusal}
       />
       {children}
-      {error !== null && (
-        <div className="start-problem">
-          <ProblemPanel
-            error={error}
-            onRetry={() => {
-              void start();
-            }}
+      <div className="dock">
+        {error !== null && (
+          <div className="start-problem">
+            <ProblemPanel
+              error={error}
+              onRetry={() => {
+                void start();
+              }}
+            />
+          </div>
+        )}
+        {running ? (
+          <Going
+            run={running}
+            title={
+              documents.data?.find(({ id }) => id === running.documentId)?.title ??
+              running.documentId
+            }
           />
-        </div>
-      )}
-      {running ? (
-        <Going
-          run={running}
-          title={
-            documents.data?.find(({ id }) => id === running.documentId)?.title ?? running.documentId
-          }
-        />
-      ) : (
-        <div className={phase === "idle" ? "bar" : "bar bar-busy"}>
-          <p>
-            <b>{title ?? "No document yet"}</b>
-            <span>{title === undefined ? "Choose one to start." : noteOn(document)}</span>
-          </p>
-          <button
-            type="submit"
-            className="btn btn-honey"
-            disabled={phase !== "idle" || title === undefined}
-          >
-            {PHASE_TEXT[phase]}
-          </button>
-          {phase !== "idle" && <Bee className="bar-bee" />}
-        </div>
-      )}
+        ) : (
+          <div className={phase === "idle" ? "bar" : "bar bar-busy"}>
+            <p>
+              <b>{title ?? "No document yet"}</b>
+              <span>{title === undefined ? "Choose one to start." : noteOn(document)}</span>
+            </p>
+            <button
+              type="submit"
+              className="btn btn-honey"
+              disabled={phase !== "idle" || title === undefined}
+            >
+              {PHASE_TEXT[phase]}
+            </button>
+            {phase !== "idle" && <Bee className="bar-bee" />}
+          </div>
+        )}
+      </div>
     </form>
   );
 }

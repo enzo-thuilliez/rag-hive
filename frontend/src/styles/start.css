@@ -21,9 +21,9 @@
 }
 .ask h1 {
   display: grid;
-  width: 12.15em;
+  width: 11.95em;
   max-width: 100%;
-  font-size: min(100cqi / 12.15, 17svh);
+  font-size: min(100cqi / 11.95, 17svh);
   line-height: 0.93;
   white-space: nowrap;
 }
@@ -69,13 +69,13 @@
     display: grid;
   }
   .ask-first {
-    --wide: 74;
+    --wide: 77;
   }
   .ask-second {
-    --wide: 91;
+    --wide: 94;
   }
   .ask-third {
-    --wide: 107;
+    --wide: 110;
   }
 }
 
@@ -164,24 +164,28 @@
 .start {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto;
   gap: 16px clamp(28px, 4vw, 72px);
   align-items: start;
 }
 .start > .hive,
 .start > .hive-broken {
-  grid-area: 1 / 2 / span 3 / auto;
+  grid-area: 1 / 2 / span 2 / auto;
   align-self: end;
 }
 .docs,
-.bar,
-.start-problem {
+.dock {
   grid-column: 1;
   min-width: 0;
 }
+.start > .docs {
+  grid-row: 1;
+  /* Room for the start bar */
+  margin-bottom: 112px;
+}
 .hive-broken,
-.bar {
-  margin-bottom: clamp(24px, 3vw, 44px);
+.dock {
+  margin-bottom: 24px;
 }
 .docs legend {
   margin-bottom: 8px;
@@ -307,6 +311,7 @@
 }
 .docs-own {
   position: relative;
+  border-bottom: 2px solid var(--mist);
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
@@ -424,7 +429,18 @@
   }
 }
 
-/* The start bar. On a phone it stays in reach at the bottom of the window. */
+/* The start bar. It stays in reach at the bottom of the window, over the end of its column. a phone it takes the whole width. */
+html:has(.dock) {
+  /* What gets the focus must not hide under it. */
+  scroll-padding-bottom: 120px;
+}
+.dock {
+  position: sticky;
+  bottom: 16px;
+  z-index: 4;
+  grid-row: 1 / span 2;
+  align-self: end;
+}
 .bar {
   position: relative;
   display: flex;
@@ -478,6 +494,15 @@
   to {
     left: calc(100% - 70px);
   }
+}
+.bar i {
+  font-style: normal;
+}
+/* A refused start stays right above its button. */
+.start-problem {
+  max-height: 60svh;
+  margin-bottom: 10px;
+  overflow-y: auto;
 }
 .start-problem .problem {
   max-width: none;
@@ -975,14 +1000,19 @@ p.hive-note {
     align-items: stretch;
     gap: 24px;
   }
-  .hive-broken {
+  .hive-broken,
+  .start > .docs {
     margin-bottom: 0;
   }
-  .bar {
-    position: sticky;
+  .dock {
     bottom: 0;
-    z-index: 4;
+    align-self: stretch;
     margin: 0 calc(var(--gutter) * -1);
+  }
+  .start-problem {
+    margin: 0 8px 8px;
+  }
+  .bar {
     padding: 10px var(--gutter);
     padding-bottom: max(10px, env(safe-area-inset-bottom));
     border-radius: 0;
@@ -1053,6 +1083,9 @@ p.hive-note {
   }
   .bar-going p > span {
     display: block;
+  }
+  .bar-going i {
+    display: none;
   }
   .bar b {
     -webkit-line-clamp: 2;

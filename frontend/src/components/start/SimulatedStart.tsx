@@ -38,14 +38,16 @@ export function SimulatedStart({ to, count, children }: SimulatedStartProps) {
         </div>
       </div>
       {children}
-      <div className="bar">
-        <p>
-          <b>Simulated run</b>
-          <span>No PDF, no backend, made-up scores.</span>
-        </p>
-        <Link className="btn btn-honey" to={to}>
-          Simulate {count}
-        </Link>
+      <div className="dock">
+        <div className="bar">
+          <p>
+            <b>Simulated run</b>
+            <span>No PDF, no backend, made-up scores.</span>
+          </p>
+          <Link className="btn btn-honey" to={to}>
+            Simulate {count}
+          </Link>
+        </div>
       </div>
     </div>
   );
