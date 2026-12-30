@@ -214,7 +214,7 @@
   }
   .launch-comb .waggle-floor {
     scale: 0.7;
-    margin: -20px;
+    margin: -20px -60px;
   }
   .launch-steps {
     margin-top: 12px;
