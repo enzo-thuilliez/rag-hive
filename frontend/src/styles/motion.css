@@ -1,0 +1,64 @@
+/* Page changes: the old page leaves at once, the new one rises. The comb behind stays live. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.28s;
+  animation-timing-function: var(--glide);
+}
+::view-transition-old(.page) {
+  animation: page-out 0.09s ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 0.32s var(--glide) both;
+}
+::view-transition-group(topbar) {
+  z-index: 1;
+}
+::view-transition-group(nav-pill) {
+  z-index: 2;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes drop-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes beat {
+  to {
+    transform: scale(1.35);
+  }
+}
+/* A headline set in the variable width of the typeface, drawn out like honey. */
+@keyframes stretch {
+  from {
+    font-stretch: 50%;
+    letter-spacing: -0.05em;
+  }
+}
+.stretch {
+  animation: stretch 0.7s var(--spring) backwards;
+}
+/* Children arrive one after the other. Set --i to change a child's turn. */
+.cascade > * {
+  animation: rise 0.45s calc(var(--i, sibling-index()) * 45ms) var(--glide) backwards;
+}

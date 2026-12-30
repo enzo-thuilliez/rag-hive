@@ -1,0 +1,89 @@
+/* A failure: what, why, and what to do */
+.problem {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: 46rem;
+  padding: clamp(18px, 2.4vw, 30px);
+  border: 2px solid var(--alarm);
+  border-radius: 24px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  text-align: left;
+  animation: rise 0.4s var(--glide);
+}
+.problem :focus-visible {
+  outline-color: #fff;
+}
+.problem-mark {
+  width: 44px;
+  height: 51px;
+  clip-path: var(--hexagon);
+  background:
+    linear-gradient(var(--ink), var(--ink)) 50% 32% / 5px 17px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 50% 76% / 5px 5px no-repeat,
+    var(--alarm);
+}
+.problem-text {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.problem :is(h1, h2) {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.8rem);
+}
+.problem-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin-top: 6px;
+}
+.problem .btn {
+  border-color: var(--sulphur);
+}
+.problem-ways a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sulphur);
+}
+.problem summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--lilac);
+  cursor: pointer;
+}
+.command {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  border: 2px solid var(--lilac);
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  overflow: hidden;
+}
+.command code {
+  padding: 11px 18px;
+  overflow-wrap: anywhere;
+}
+.command button {
+  min-width: 84px;
+  min-height: 44px;
+  background: var(--lilac);
+  color: var(--ink);
+  font-weight: 650;
+}
+.command button:hover {
+  background: #fff;
+}
+@media (max-width: 480px) {
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

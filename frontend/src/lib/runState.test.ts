@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { scriptDemoRun } from "../demo/demoRun";
 import { buildPipelines, fullSelection, pipelineLabel } from "./grid";
-import { agentIdOf, foldEvents, isTerminal, pipelineOf, pipelinesFromPlan } from "./runState";
+import {
+  agentIdOf,
+  CANCELLED,
+  flightOf,
+  foldEvents,
+  isTerminal,
+  pipelineOf,
+  pipelinesFromPlan,
+  progressOf,
+} from "./runState";
 
 const script = scriptDemoRun(fullSelection()).map(({ event }) => event);
 
@@ -65,5 +74,46 @@ describe("foldEvents", () => {
   it("ignores malformed plans", () => {
     expect(pipelinesFromPlan({ configs: [null, "x", { id: "cfg-1" }] })).toEqual([]);
     expect(pipelinesFromPlan({})).toEqual([]);
+  });
+});
+
+describe("a cancelled run", () => {
+  it("stops whoever was at work, and blames nobody", () => {
+    const at = script.findIndex(({ agentInstanceId }) => agentInstanceId === "worker-2");
+    const last = script[at];
+    if (!last) throw new Error("the demo has no second worker");
+    const stop = { ...last, type: "error", message: CANCELLED, recoverable: false } as const;
+    const state = foldEvents([...script.slice(0, at + 1), { ...stop, seq: at + 1 }]);
+    expect(state.cancelled).toBe(true);
+    expect(state.fatal).toBeNull();
+    expect(state.workers.slice(0, 3).map(({ status }) => status)).toEqual([
+      "stopped",
+      "stopped",
+      "waiting",
+    ]);
+  });
+});
+
+describe("progressOf", () => {
+  it("only rises, from nothing to all of the work", () => {
+    let before = 0;
+    for (let count = 0; count <= script.length; count += 5) {
+      const now = progressOf(foldEvents(script.slice(0, count)));
+      expect(now).toBeGreaterThanOrEqual(before);
+      before = now;
+    }
+    expect(progressOf(foldEvents([]))).toBe(0);
+    expect(progressOf(foldEvents(script))).toBeCloseTo(1);
+  });
+});
+
+describe("flightOf", () => {
+  it("sends a bee out for each worker, and back to the Judge when it is done", () => {
+    const flights = script.map(flightOf).filter((flight) => flight !== null);
+    expect(flights.filter(({ to }) => to === "worker-1")).toEqual([
+      { from: "qa_generator", to: "worker-1", loaded: false },
+    ]);
+    expect(flights.filter(({ to }) => to === "judge")).toHaveLength(47);
+    expect(flights[0]).toEqual({ from: "profiler", to: "planner", loaded: true });
   });
 });

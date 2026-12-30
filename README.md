@@ -100,7 +100,7 @@ make corpus            # download and verify the benchmark PDFs
 | API | Python 3.12, [FastAPI](https://fastapi.tiangolo.com/), pydantic-settings, [`uv`](https://docs.astral.sh/uv/) |
 | Agents | [LangGraph](https://github.com/langchain-ai/langgraph), [Ollama](https://ollama.com/) (Qwen), local only |
 | Embeddings | [BGE-M3](https://huggingface.co/BAAI/bge-m3) via [sentence-transformers](https://sbert.net/), local only |
-| Dashboard | React, TypeScript, Vite, Tailwind, [React Flow](https://reactflow.dev/), [Recharts](https://recharts.org/) |
+| Dashboard | React, TypeScript, Vite, Tailwind, WebGL |
 | Quality | ruff, mypy `--strict`, pytest, typescript-eslint (type-aware), Prettier, Vitest, pre-commit |
 
 ## Corpus

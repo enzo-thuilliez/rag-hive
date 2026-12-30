@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DEMO_GRAPH } from "../demo/demoRun";
+import { getToasts } from "../toasts/store";
 import { AgentMapPage } from "./AgentMapPage";
 
 class FakeSource extends EventTarget {
@@ -120,6 +121,31 @@ it("shows the progress of a working agent", () => {
   expect(screen.queryByRole("progressbar")).toBeNull();
 });
 
+it("says what each step is for and what comes next", async () => {
+  const source = FakeSource.last;
+  source.send("agent_started", "planner", { task: "Pick" });
+  expect(screen.getByText(/^Next: the QA Generator prepares the questions/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: /^Judge: Waiting/ }));
+  expect(screen.getByText(/Checks what each pipeline found/)).toBeTruthy();
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.getByRole("heading", { name: "Activity" })).toBeTruthy();
+});
+
+it("celebrates a run that ends under our eyes, not one opened later", () => {
+  const source = FakeSource.last;
+  const now = new Date(Date.now() + 1000).toISOString();
+  source.send("result", "reporter", { summary: "Best: 1", data: {}, timestamp: now });
+  expect(document.querySelector(".map-now-fresh .run-over")).toBeTruthy();
+});
+
+it("shows the past of a run without celebrating it", async () => {
+  const source = FakeSource.last;
+  const old = "2026-01-01T09:00:00Z";
+  source.send("result", "reporter", { summary: "Best: 1", data: {}, timestamp: old });
+  await screen.findByRole("link", { name: "See results" });
+  expect(document.querySelector(".map-now-fresh")).toBeNull();
+});
+
 it("groups failed workers by reason and leads to each one", () => {
   const source = FakeSource.last;
   source.send("result", "planner", { summary: "2 pipelines", data: PLAN });
@@ -130,7 +156,7 @@ it("groups failed workers by reason and leads to each one", () => {
     "2 failed: no space",
   );
   fireEvent.click(screen.getByText("pypdf → fixed → bm25"));
-  expect(screen.getByRole("heading", { name: "worker-1" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Worker 1" })).toBeTruthy();
   expect(screen.getByText("Failed. no space")).toBeTruthy();
 });
 
@@ -143,7 +169,7 @@ it("says which agent stopped the run, and why", () => {
   expect(screen.queryByRole("link", { name: "See results" })).toBeNull();
 });
 
-it("cancels a run after asking once more", () => {
+it("cancels a run after asking once more", async () => {
   const source = FakeSource.last;
   source.open();
 
@@ -154,7 +180,13 @@ it("cancels a run after asking once more", () => {
   fireEvent.click(screen.getByRole("button", { name: "Stop and lose the results" }));
   expect(calls).toContain("POST /api/runs/r1/cancel");
 
-  source.send("error", "planner", { message: "cancelled", recoverable: false });
+  await waitFor(() => {
+    expect(getToasts().map(({ title }) => title)).toContain("Run cancelled");
+  });
+
+  source.send("error", "planner", { message: "cancelled from the dashboard", recoverable: false });
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Run cancelled");
+  expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.queryByRole("button", { name: /Cancel/ })).toBeNull();
 });
 
@@ -170,7 +202,9 @@ it("says when the connection drops and comes back", () => {
 
 it("tells an unknown run from a backend that is down", async () => {
   FakeSource.last.drop();
-  await screen.findByText(/doesn't know this run/);
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("doesn't know this run");
+  expect(screen.getByRole("link", { name: "Watch the simulated run" })).toBeTruthy();
 });
 
 it("says how to start a backend that is down", async () => {

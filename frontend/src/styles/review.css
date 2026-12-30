@@ -1,0 +1,1057 @@
+/* Review: the documents, then one question at a time next to the page it comes from */
+
+/* The list. Text sits on the sulphur comb, documents on dark plates where honey shows. */
+.review-list > header {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(24px, 4vw, 56px) var(--gutter) clamp(16px, 2vw, 28px);
+}
+.review-list > header > p {
+  max-width: 46rem;
+  font-size: 1.1rem;
+}
+.review-resume {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+.review-empty {
+  padding: 0 var(--gutter);
+}
+.review-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 34rem), 1fr));
+  gap: 14px;
+  padding: 0 var(--gutter) 56px;
+}
+.review-rows a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 16px 28px;
+  height: 100%;
+  padding: clamp(20px, 2.4vw, 32px);
+  border: 3px solid var(--ink);
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    transform 0.35s var(--spring);
+}
+.review-rows a:hover {
+  background: var(--night);
+  transform: translateY(-4px);
+}
+.review-rows a:active {
+  transform: scale(0.99);
+}
+.review-rows h2 {
+  margin-bottom: 10px;
+  font:
+    650 1.25rem/1.25 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+}
+.review-rows p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  color: var(--lilac);
+}
+.review-rows p b {
+  color: var(--sulphur);
+  font-size: 1.2rem;
+}
+.review-rows em {
+  padding: 1px 14px;
+  border-radius: 9px / 50%;
+  corner-shape: bevel;
+  background: var(--sulphur);
+  color: var(--ink);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 650;
+}
+.review-rows .review-missing {
+  margin-top: 8px;
+  color: #fff;
+}
+.minicomb {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.minicomb path {
+  stroke: var(--sulphur);
+  stroke-width: 1.5;
+}
+.minicomb .mini-accepted path {
+  fill: var(--sulphur);
+}
+.minicomb .mini-undecided path {
+  fill: none;
+  stroke: #8a6fd0;
+}
+.minicomb .mini-rejected path {
+  fill: #4b3390;
+  stroke: var(--lilac);
+}
+.minicomb .mini-cross {
+  stroke-width: 2.5;
+}
+
+/* One document */
+.review-page {
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+}
+.review-head {
+  display: grid;
+  grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px clamp(20px, 3vw, 48px);
+  padding: 14px var(--gutter);
+  background: var(--ink);
+  color: #fff;
+}
+.review-head :focus-visible {
+  outline-color: #fff;
+}
+.review-where {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+.review-where a {
+  align-content: center;
+  min-height: 36px;
+  color: var(--sulphur);
+}
+.review-where > p:nth-child(2) {
+  font-weight: 650;
+  line-height: 1.3;
+}
+.review-count,
+.review-pace {
+  color: var(--lilac);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The comb of questions: each decision leaves its mark in it */
+.qcomb {
+  position: relative;
+}
+.qcomb ul {
+  position: relative;
+}
+.qcomb li {
+  position: absolute;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: var(--hexagon);
+  background: #8a6fd0;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  transition: transform 0.3s var(--spring);
+}
+.cell::before,
+.cell > i {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  clip-path: var(--hexagon);
+  background: var(--ink);
+}
+/* The honey: under the cell until it is poured. */
+.cell > i {
+  background: var(--sulphur);
+  transform: translateY(100%);
+  transition: transform 0.6s var(--glide);
+}
+.cell > span {
+  position: relative;
+}
+.cell-accepted {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.cell-accepted > i {
+  transform: none;
+}
+.cell-rejected {
+  background: var(--lilac);
+}
+.cell-rejected::before {
+  background:
+    linear-gradient(56deg, transparent 47%, var(--lilac) 47% 53%, transparent 53%),
+    linear-gradient(-56deg, transparent 47%, var(--lilac) 47% 53%, transparent 53%), #4b3390;
+}
+.cell-rejected > span {
+  opacity: 0;
+}
+.qcomb button.cell:hover,
+.qcomb button.cell:focus-visible {
+  transform: scale(1.14);
+}
+.qcomb button.cell[aria-current] {
+  background: #fff;
+}
+.qcomb button.cell[aria-current]::before {
+  inset: 3px;
+  background-color: var(--violet);
+}
+/* The clipped cell would cut the outline off. */
+.qcomb li:has(:focus-visible) {
+  z-index: 1;
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+.qcomb-bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 30px;
+  margin: -14px 0 0 -4px;
+  pointer-events: none;
+  transition: transform 0.55s var(--glide);
+}
+.qcomb-bee svg {
+  width: 100%;
+}
+.qcomb-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 18px;
+  margin-top: 8px;
+  color: var(--lilac);
+  font-size: 14px;
+}
+.qcomb-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.qcomb-key .cell {
+  width: 16px;
+  height: 18px;
+}
+.qcomb-done button.cell {
+  animation: full 0.7s calc(var(--i) * 16ms) var(--spring);
+}
+@keyframes full {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+/* The question on the left, its page on the right */
+.review-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  overflow-x: clip;
+}
+.review-question {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 30px;
+  padding: 22px clamp(16px, 2.4vw, 36px) 30px var(--gutter);
+}
+.deck {
+  position: relative;
+}
+.card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: #fff;
+  overflow: hidden;
+  transition:
+    transform 0.4s var(--glide),
+    background-color 0.25s;
+}
+.card-current {
+  position: relative;
+  z-index: 2;
+  min-height: min(20rem, 50dvh);
+  touch-action: pan-y;
+}
+.card-held {
+  transition: none;
+  user-select: none;
+}
+/* Only its edge shows, until the card above moves away. */
+.card-next {
+  z-index: 1;
+  background: var(--lilac);
+  transform: translateY(14px) scale(0.965);
+}
+/* No half line of the next question under the current one. */
+.card-next::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: inherit;
+}
+.card-gone {
+  z-index: 3;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6);
+}
+.card-gone-right {
+  transform: translateX(120vw) rotate(14deg);
+}
+.card-gone-left {
+  transform: translateX(-120vw) rotate(-14deg);
+}
+@starting-style {
+  .card-from-right {
+    transform: translateX(110vw) rotate(12deg);
+  }
+  .card-from-left {
+    transform: translateX(-110vw) rotate(-12deg);
+  }
+  .card-next {
+    transform: translateY(0) scale(0.94);
+  }
+}
+.stamp {
+  position: absolute;
+  top: 40%;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 132px;
+  clip-path: var(--hexagon);
+  font-size: 1.25rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+.stamp-accept {
+  left: 20px;
+  background: var(--sulphur);
+  opacity: var(--accept, 0);
+}
+.stamp-reject {
+  right: 20px;
+  background: var(--ink);
+  color: #fff;
+  opacity: var(--reject, 0);
+}
+.card-gone-right .stamp-accept,
+.card-gone-left .stamp-reject {
+  opacity: 1;
+}
+.card-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.badge {
+  padding: 1px 14px;
+  border-radius: 9px / 50%;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+}
+.badge-accepted {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.card h1 {
+  font-size: clamp(1.35rem, 1.05rem + 1.1vw, 2rem);
+  font-stretch: 110%;
+  line-height: 1.1;
+}
+.card-answer {
+  font-size: 1.2rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.card mark {
+  padding: 0 3px;
+  background: var(--sulphur);
+  color: inherit;
+  font-weight: 650;
+}
+.card mark.not-found {
+  background: none;
+  outline: 2px dashed var(--violet);
+  outline-offset: -1px;
+}
+.card-absent {
+  color: var(--quiet);
+  font-size: 14px;
+}
+.card blockquote {
+  padding: 14px 20px;
+  border-radius: 14px;
+  corner-shape: bevel;
+  background: var(--wax);
+  overflow-wrap: anywhere;
+}
+.card cite {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 650;
+}
+.card-problems {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 16px 20px;
+  border: 2px solid var(--violet);
+  border-radius: 16px;
+  corner-shape: bevel;
+}
+.card-problems h2 {
+  font-size: 1.05rem;
+}
+.card-problems li + li {
+  margin-top: 10px;
+}
+.card-problems li > * {
+  display: block;
+}
+
+/* What to look at */
+.guide {
+  padding: 16px clamp(16px, 2vw, 26px);
+  border-radius: 20px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+}
+.guide :focus-visible {
+  outline-color: #fff;
+}
+.guide h2 {
+  margin-bottom: 10px;
+  font-size: 1.05rem;
+}
+.guide ol,
+.help ol {
+  display: grid;
+  gap: 8px;
+  counter-reset: rule;
+}
+.guide li,
+.help li {
+  position: relative;
+  padding-left: 34px;
+  counter-increment: rule;
+}
+.guide li::before,
+.help li::before {
+  content: counter(rule);
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 24px;
+  clip-path: var(--hexagon);
+  background: var(--sulphur);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.guide > p {
+  margin-top: 10px;
+}
+.guide .text-button {
+  color: var(--lilac);
+}
+
+/* The page of the PDF */
+.review-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px var(--gutter) 14px clamp(14px, 1.6vw, 24px);
+  background: var(--mist);
+}
+.evidence-none {
+  max-width: 44rem;
+}
+.evidence-bar,
+.evidence-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.evidence-bar b {
+  min-width: 4.6rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.turn {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+.turn path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.turn:hover {
+  background: #fff;
+}
+.turn:disabled {
+  opacity: 0.35;
+}
+.evidence-passage {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 13px / 50%;
+  corner-shape: bevel;
+  font-size: 14px;
+  font-weight: 650;
+}
+.evidence-passage:hover {
+  background: #fff;
+}
+.evidence-passage[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.evidence-zoom {
+  margin-left: auto;
+}
+.lens {
+  flex: 1;
+  min-height: 0;
+}
+.lens > div {
+  height: 100%;
+  overflow: auto;
+  background: #fff;
+}
+.lens > div > div {
+  min-width: 100%;
+}
+.lens img,
+.lens svg {
+  transition: opacity 0.15s;
+}
+.lens-wait :is(img, svg) {
+  opacity: 0;
+}
+.evidence-wait {
+  color: var(--quiet);
+  font-size: 14px;
+  animation: appear 0.2s 0.3s backwards;
+}
+.lens figcaption {
+  display: none;
+}
+
+/* The form */
+.review-form {
+  display: grid;
+  gap: 18px;
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: #fff;
+  animation: rise 0.3s var(--glide);
+}
+.review-form h1 {
+  font-size: 1.5rem;
+}
+.review-form[aria-busy="true"] {
+  opacity: 0.7;
+}
+.field label {
+  display: grid;
+  gap: 5px;
+  font-weight: 650;
+}
+.field :is(textarea, input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: #fff;
+  font-weight: 450;
+  field-sizing: content;
+}
+.field :is(textarea, input, select):focus-visible {
+  border-color: var(--violet);
+  outline-offset: 0;
+}
+.field :is(textarea, input)[aria-invalid="true"] {
+  border-color: var(--alarm);
+  border-width: 3px;
+}
+.field-error {
+  margin-top: 5px;
+  padding: 5px 12px;
+  border-left: 6px solid var(--alarm);
+  background: #ffe9e7;
+  font-weight: 600;
+}
+.field-hint {
+  margin-top: 4px;
+  color: var(--quiet);
+  font-size: 14px;
+}
+.field-hint::first-letter {
+  text-transform: uppercase;
+}
+.review-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 16px;
+}
+.form-passages,
+.form-passages fieldset {
+  display: grid;
+  justify-items: stretch;
+  gap: 14px;
+}
+.form-passages fieldset {
+  padding: 16px 20px;
+  border-radius: 16px;
+  corner-shape: bevel;
+  background: var(--wax);
+}
+.form-passages legend {
+  float: left;
+  font-weight: 700;
+}
+.form-passages > .btn,
+.form-passages .text-button {
+  justify-self: start;
+}
+.form-kept,
+.review-draft {
+  padding: 6px 18px;
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: var(--wax);
+}
+
+/* Failures and empty states */
+.review-unsaved {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 20px;
+  corner-shape: bevel;
+  background: #fff;
+}
+.review-unsaved > h2 {
+  font-size: 1.2rem;
+}
+.review-unsaved > ul b {
+  margin-right: 6px;
+}
+.review-back {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 40px var(--gutter);
+}
+.review-page .review-back,
+:root[data-comb="night"] .review-back {
+  color: #fff;
+}
+.review-back .review-unsaved {
+  color: var(--ink);
+}
+
+/* Finished */
+.finished {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 18px;
+  padding: clamp(28px, 4vw, 56px) var(--gutter) 40px;
+  color: #fff;
+}
+.finished h1:focus {
+  outline: none;
+}
+.finished-counts b {
+  color: var(--sulphur);
+  font-size: 1.6rem;
+}
+.finished-counts b + b {
+  margin-left: 18px;
+}
+.finished > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 14px;
+}
+.finished li {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 26px;
+  border-radius: 26px;
+  corner-shape: bevel;
+  background: #fff;
+  color: var(--ink);
+}
+.finished li h2 {
+  font-size: 1.25rem;
+}
+.finished-all {
+  align-content: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* The bees leave the comb above and cross the page. */
+.finish-swarm {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: clip;
+  overflow-clip-margin: 200px;
+  pointer-events: none;
+}
+.finish-swarm span {
+  position: absolute;
+  top: -30px;
+  left: calc(4% + mod(var(--i) * 37, 92) * 1%);
+  width: calc(30px + mod(var(--i) * 13, 34) * 1px);
+  opacity: 0;
+  animation: finish-swarm 2.6s calc(var(--i) * 70ms) cubic-bezier(0.3, 0.1, 0.5, 1);
+}
+.finish-swarm svg {
+  width: 100%;
+}
+@keyframes finish-swarm {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(80deg) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc((mod(var(--i) * 53, 40) - 20) * 1vw), 34vh) rotate(20deg);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((mod(var(--i) * 71, 90) - 30) * 1vw), -30vh) rotate(-50deg);
+  }
+}
+
+/* Always at hand, and in the same place from one question to the next. */
+.review-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 10px var(--gutter) max(10px, env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: #fff;
+}
+.review-bar :focus-visible {
+  outline-color: #fff;
+}
+/* The comb's progress, where the comb itself is out of sight. */
+.bar-honey {
+  position: absolute;
+  inset: -4px 0 auto;
+  display: none;
+  height: 4px;
+  background: var(--sulphur);
+  transform-origin: left;
+  transition: transform 0.6s var(--glide);
+}
+.review-bar > p {
+  flex: 1;
+  color: var(--lilac);
+}
+.bar-more,
+.bar-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bar-more button {
+  min-height: 48px;
+  padding: 0 12px;
+  font-weight: 650;
+}
+.bar-more button:hover {
+  background: var(--night);
+}
+.bar-more button:disabled {
+  opacity: 0.45;
+  background: none;
+  cursor: default;
+}
+.review-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 8.5rem;
+}
+.review-bar .btn-line {
+  border-color: var(--lilac);
+}
+.review-bar .btn[aria-pressed="true"] {
+  border-color: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+.review-page kbd,
+.help kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  margin-left: 9px;
+  padding: 1px 6px;
+  border: 1.5px solid currentColor;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Help */
+.help {
+  width: min(44rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: #fff;
+  color: var(--ink);
+  overflow: auto;
+  animation: rise 0.25s var(--glide);
+}
+.help::backdrop {
+  background: rgb(28 10 74 / 0.7);
+}
+.help > div {
+  display: grid;
+  gap: 16px;
+  padding: clamp(22px, 4vw, 38px);
+}
+.help h2:focus {
+  outline: none;
+}
+.help h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.help dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 8px 24px;
+}
+.help dl > div {
+  display: grid;
+  grid-template-columns: 6.2rem 1fr;
+  align-items: baseline;
+}
+.help kbd {
+  margin: 0;
+}
+.help-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+/* Waiting. Nothing shows for the first moments: most answers come sooner. */
+.review-wait {
+  animation: appear 0.2s 0.3s backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.review-wait .review-head {
+  min-height: 170px;
+}
+.review-wait .review-evidence {
+  align-self: stretch;
+  min-height: 60vh;
+}
+.review-wait i {
+  display: block;
+  height: 210px;
+  border-radius: 30px;
+  corner-shape: bevel;
+  background: var(--ink);
+  animation: wait 1s infinite alternate ease-in-out;
+}
+.review-page.review-wait i {
+  height: 340px;
+  background: #fff;
+}
+@keyframes wait {
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* With room for both, the window is a desk: nothing moves but the question. */
+@media (min-width: 1000px) and (min-height: 640px) {
+  #root:has(.review-page) {
+    height: 100dvh;
+  }
+  #root:has(.review-page) :is(main, .page, .review-page) {
+    min-height: 0;
+  }
+  .review-page > .review-body {
+    min-height: 0;
+    overflow: hidden auto;
+    container-type: size;
+  }
+  .review-body > .review-evidence {
+    position: sticky;
+    top: 0;
+    height: 100cqh;
+  }
+}
+@media (max-width: 999px), (max-height: 639px) {
+  .bar-honey {
+    display: block;
+  }
+  .review-page .review-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lens > div {
+    height: 62dvh;
+  }
+}
+@media (max-width: 780px) {
+  .review-rows a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .review-body {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .review-question {
+    padding: 14px var(--gutter) 28px;
+  }
+  .review-evidence {
+    padding: 10px var(--gutter) 20px;
+  }
+  .lens > div {
+    height: 48dvh;
+  }
+  .review-where {
+    grid-template-columns: 1fr auto;
+    width: 100%;
+  }
+  .review-where > :nth-child(n + 2) {
+    grid-column: 1 / -1;
+  }
+  .review-where > .review-count {
+    grid-area: 1 / 2;
+    align-self: center;
+    font-size: 13px;
+  }
+  .review-head {
+    gap: 12px;
+    padding-block: 6px 8px;
+  }
+  .qcomb-key {
+    gap: 0 12px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .review-bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding-top: 4px;
+  }
+  .review-bar > p {
+    font-size: 14px;
+  }
+  .bar-more {
+    gap: 0;
+  }
+  .bar-more button {
+    min-height: 44px;
+    padding: 0 9px;
+  }
+  .bar-main {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .bar-main > p {
+    flex: 1 1 100%;
+  }
+  .review-bar .btn {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 12px;
+    white-space: nowrap;
+  }
+  .review-bar .btn[value="accept"] {
+    flex: 1.7;
+  }
+}
+/* Keys are for who has a keyboard. */
+@media (hover: none), (pointer: coarse) {
+  .review-page kbd,
+  .help dl {
+    display: none;
+  }
+}

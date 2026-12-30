@@ -3,6 +3,9 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ReviewDecision, ReviewQuestion } from "../api/reviews";
+import { setSitting } from "../components/review/pace";
+import { forgetAhead } from "../components/review/queue";
+import { getToasts } from "../toasts/store";
 import { ReviewListPage } from "./ReviewListPage";
 import { ReviewPage } from "./ReviewPage";
 
@@ -62,6 +65,25 @@ beforeEach(() => {
   refusal = null;
   check = [200, CHECK];
   Element.prototype.scrollIntoView = () => undefined;
+  Element.prototype.scrollTo = () => undefined;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  localStorage.clear();
+  sessionStorage.clear();
+  setSitting([]);
+  forgetAhead("ecb");
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {
+        return undefined;
+      }
+      disconnect() {
+        return undefined;
+      }
+    },
+  );
 });
 afterEach(() => {
   cleanup();
@@ -147,4 +169,117 @@ it("lists the documents with what is left to review", async () => {
   expect(within(ecb).getByText("2 to review")).toBeTruthy();
   expect(within(frb).getByText("Done")).toBeTruthy();
   expect(within(frb).getByText(/run make corpus/)).toBeTruthy();
+});
+
+const key = (name: string, changes: KeyboardEventInit = {}, target: Element = document.body) =>
+  fireEvent.keyDown(target, { key: name, ...changes });
+
+it("decides, moves and undoes from the keyboard", async () => {
+  show(question("one"), question("two"), question("three"));
+  await heading("What is one?");
+  await screen.findByRole("button", { name: "Accept" });
+  key("a");
+  await heading("What is two?");
+  key("r");
+  await heading("What is three?");
+  key("u");
+  await heading("What is two?");
+  key("s");
+  await heading("What is three?");
+  key("ArrowLeft");
+  await heading("What is two?");
+  await vi.waitFor(() => {
+    expect(sent.map(({ body }) => body.decision)).toEqual(["accepted", "rejected", "undecided"]);
+  });
+  key("?");
+  expect(await screen.findByRole("dialog", { name: "Review faster" })).toBeTruthy();
+  key("a");
+  expect(screen.getByText("2 to review, 1 accepted, 0 rejected")).toBeTruthy();
+});
+
+it("takes no shortcut from typing, from modifiers or from a key held down", async () => {
+  show(question("one"), question("two"));
+  await heading("What is one?");
+  key("a", { ctrlKey: true });
+  key("r", { metaKey: true });
+  key("a", { repeat: true });
+  key("e");
+  const answer = await screen.findByLabelText("Answer");
+  key("r", {}, answer);
+  expect(sent).toEqual([]);
+  expect(screen.getByLabelText("Answer")).toBe(answer);
+});
+
+it("takes back a decision that isn't saved, and sends it again", async () => {
+  show(question("one"), question("two"));
+  await heading("What is one?");
+  refusal = "the disk is full";
+  press("Accept");
+  await heading("What is two?");
+  expect((await screen.findByRole("alert")).textContent).toContain("The disk is full.");
+  expect(screen.getByText("2 to review, 0 accepted, 0 rejected")).toBeTruthy();
+  expect(getToasts()[0]?.title).toBe("A decision wasn't saved");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Undo" }).disabled).toBe(true);
+
+  refusal = null;
+  press("Send again");
+  await screen.findByText("1 to review, 1 accepted, 0 rejected");
+  await vi.waitFor(() => {
+    expect(sent).toHaveLength(2);
+  });
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(getToasts()).toHaveLength(0);
+});
+
+it("keeps unsaved changes when the person goes to another question", async () => {
+  show(question("one"), question("two"));
+  await heading("What is one?");
+  press("Edit");
+  fireEvent.change(screen.getByLabelText("Answer"), { target: { value: "Half written" } });
+  press("Question 2, undecided: What is two?");
+  await heading("What is two?");
+  press("Question 1, undecided: What is one?");
+  await heading("What is one?");
+  press("Go on editing");
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Answer").value).toBe("Half written");
+
+  press("Cancel");
+  expect(screen.getByRole("alert").textContent).toBe("Discard your changes?");
+  press("Discard");
+  await heading("What is one?");
+  expect(screen.queryByText("Go on editing")).toBeNull();
+  expect(sent).toEqual([]);
+});
+
+it("says what is wrong next to the field, before sending anything", async () => {
+  show(question("one"));
+  await heading("What is one?");
+  press("Edit");
+  fireEvent.change(screen.getByLabelText("Answer"), { target: { value: " " } });
+  press("Save");
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "Write the answer the passage gives.",
+  );
+  expect(document.activeElement).toBe(screen.getByLabelText("Answer"));
+  expect(sent).toEqual([]);
+});
+
+it("accepts a question together with its edit", async () => {
+  show(question("one"), question("two"));
+  await heading("What is one?");
+  press("Edit");
+  fireEvent.change(screen.getByLabelText("Answer"), { target: { value: "Better" } });
+  press("Save and accept");
+  await heading("What is two?");
+  expect(sent.map(({ body }) => [body.decision, body.answer])).toEqual([["accepted", "Better"]]);
+});
+
+it("says what to do once a document is finished", async () => {
+  show(question("one"));
+  await heading("What is one?");
+  press("Accept");
+  await heading("The only question is decided");
+  expect(screen.getByText(/git add data\/golden/)).toBeTruthy();
+  press("Undo");
+  await heading("What is one?");
 });
