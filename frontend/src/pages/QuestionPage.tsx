@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   Link,
   NavigationType,
@@ -140,6 +140,15 @@ function QuestionBody({ detail, results }: QuestionBodyProps) {
   const [passageIndex, setPassageIndex] = useState(0);
   const [allHits, setAllHits] = useState(false);
 
+  const documentRef = useRef<HTMLElement>(null);
+
+  // On a phone the page is above the chunks: go back up to it, or a tap seems to do nothing.
+  const showDocument = () => {
+    if (window.innerWidth > 760) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    documentRef.current?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+  };
+
   const chosen = ranked.find((pipeline) => pipeline.pipelineId === pipelineId);
   const hit = hitIndex === null ? undefined : chosen?.hits[hitIndex];
   const passage = passages[passageIndex];
@@ -158,27 +167,29 @@ function QuestionBody({ detail, results }: QuestionBodyProps) {
   return (
     <div className="question-body">
       <section className="question-pipelines">
-        <h2>Who found it</h2>
-        <p>
-          A pipeline finds the answer when a chunk it retrieved completes an expected passage. The
-          number is the rank of that chunk.
-        </p>
-        {GROUPS.map(([finding, title]) => (
-          <FinderGroup
-            key={finding}
-            title={title}
-            finding={finding}
-            pipelines={ranked.filter((pipeline) => findingOf(pipeline) === finding)}
-            passageCount={passages.length}
-            chosenId={pipelineId}
-            nameOf={nameOf}
-            onChoose={(id) => {
-              setPipelineId(id);
-              setHitIndex(null);
-              setAllHits(false);
-            }}
-          />
-        ))}
+        <div className={ranked.length > FIRST_FINDERS ? undefined : "question-stays"}>
+          <h2>Who found it</h2>
+          <p>
+            A pipeline finds the answer when a chunk it retrieved completes an expected passage, at
+            any rank. The number is that rank: a score can ask for a better one.
+          </p>
+          {GROUPS.map(([finding, title]) => (
+            <FinderGroup
+              key={finding}
+              title={title}
+              finding={finding}
+              pipelines={ranked.filter((pipeline) => findingOf(pipeline) === finding)}
+              passageCount={passages.length}
+              chosenId={pipelineId}
+              nameOf={nameOf}
+              onChoose={(id) => {
+                setPipelineId(id);
+                setHitIndex(null);
+                setAllHits(false);
+              }}
+            />
+          ))}
+        </div>
       </section>
       <section className="question-hits">
         <h2>What it retrieved</h2>
@@ -196,6 +207,7 @@ function QuestionBody({ detail, results }: QuestionBodyProps) {
                 aria-pressed={index === hitIndex}
                 onClick={() => {
                   setHitIndex(index === hitIndex ? null : index);
+                  showDocument();
                 }}
               >
                 <span className="hit-head">
@@ -219,39 +231,41 @@ function QuestionBody({ detail, results }: QuestionBodyProps) {
           </button>
         )}
       </section>
-      <section className="question-document" aria-label="Document">
-        <div className="question-pages">
-          {passages.map((one, index) => (
-            <button
-              key={index}
-              type="button"
-              aria-pressed={hit === undefined && index === passageIndex}
-              onClick={() => {
-                setHitIndex(null);
-                setPassageIndex(index);
-              }}
-            >
-              Passage{passages.length > 1 && ` ${String(index + 1)}`}, page {one.page}
-            </button>
-          ))}
+      <section ref={documentRef} className="question-document" aria-label="Document">
+        <div className="question-stays">
+          <div className="question-pages">
+            {passages.map((one, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-pressed={hit === undefined && index === passageIndex}
+                onClick={() => {
+                  setHitIndex(null);
+                  setPassageIndex(index);
+                }}
+              >
+                Passage{passages.length > 1 && ` ${String(index + 1)}`}, page {one.page}
+              </button>
+            ))}
+          </div>
+          {!hit && passage && (
+            <blockquote key={passageIndex} className="question-passage">
+              {passage.text}
+            </blockquote>
+          )}
+          {hit?.bbox === null && (
+            <p>This parser gives no position, so the chunk can&apos;t be outlined.</p>
+          )}
+          <PdfPage
+            documentId={documentId}
+            page={page}
+            passages={passages.filter((one) => one.page === page).flatMap(({ boxes }) => boxes)}
+            chunk={hit?.bbox ?? null}
+          />
+          {passages.some(({ boxes, page: at }) => boxes.length === 0 && at === page) && (
+            <p>The passage can&apos;t be located on this page: its text layer reads differently.</p>
+          )}
         </div>
-        {!hit && passage && (
-          <blockquote key={passageIndex} className="question-passage">
-            {passage.text}
-          </blockquote>
-        )}
-        {hit?.bbox === null && (
-          <p>This parser gives no position, so the chunk can&apos;t be outlined.</p>
-        )}
-        <PdfPage
-          documentId={documentId}
-          page={page}
-          passages={passages.filter((one) => one.page === page).flatMap(({ boxes }) => boxes)}
-          chunk={hit?.bbox ?? null}
-        />
-        {passages.some(({ boxes, page: at }) => boxes.length === 0 && at === page) && (
-          <p>The passage can&apos;t be located on this page: its text layer reads differently.</p>
-        )}
       </section>
     </div>
   );

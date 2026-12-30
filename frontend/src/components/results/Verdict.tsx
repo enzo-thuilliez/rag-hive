@@ -42,10 +42,15 @@ function Picks({ ranking, onPick }: Pick<VerdictProps, "ranking" | "onPick">) {
   const query = quickest(even, "queryMs");
   const index = quickest(even, "indexSeconds");
   if (even.length < 2 || !query || !index) return null;
-  const picks = [
-    { what: "Fastest to query", row: query, cost: `${amount(query.queryMs)} ms per question` },
-    { what: "Fastest to index", row: index, cost: `${amount(index.indexSeconds)} s to index` },
-  ];
+  const asking = `${amount(query.queryMs)} ms per question`;
+  const indexing = `${amount(index.indexSeconds)} s to index`;
+  const picks =
+    query === index
+      ? [{ what: "Fastest to index and to query", row: query, cost: `${indexing}, ${asking}` }]
+      : [
+          { what: "Fastest to query", row: query, cost: asking },
+          { what: "Fastest to index", row: index, cost: indexing },
+        ];
   return (
     <ul className="picks" aria-label="Quickest of the pipelines in the lead">
       {picks.map(({ what, row, cost }) => (

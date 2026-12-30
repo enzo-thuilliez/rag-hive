@@ -51,7 +51,7 @@ export function Threads({ ranking, selectedId, onSelect }: ThreadsProps) {
   const stages = PARTS.filter((stage) => means[stage].length > 1);
   const most = Math.max(...stages.map((stage) => means[stage].length), 0);
   const vertical = width < 640;
-  const height = vertical ? 110 + stages.length * 140 : Math.max(430, 60 + most * 74);
+  const height = vertical ? 110 + stages.length * 140 : Math.max(520, 60 + most * 74);
   const scored = ranking.filter((entry) => entry.score !== null);
   const scores = scored.map(({ score }) => score ?? 0);
   const low = Math.max(0, Math.floor(Math.min(...scores, 1) * 10 - 0.3) / 10);

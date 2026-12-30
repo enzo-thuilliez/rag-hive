@@ -151,7 +151,7 @@
   left: 0;
   width: 200%;
   height: 8px;
-  background: radial-gradient(ellipse 50% 100% at 50% 100%, var(--wax) 97%, #0000) 0 0 / 25% 100%;
+  background: radial-gradient(ellipse 50% 100% at 50% 100%, #ffe763 97%, #0000) 0 0 / 25% 100%;
   animation: slosh 5s linear infinite;
 }
 @keyframes slosh {
@@ -430,8 +430,8 @@
   font-size: 14px;
   fill: #fff;
 }
-.threads text::first-letter {
-  text-transform: uppercase;
+.threads text {
+  text-transform: capitalize;
 }
 .thread {
   cursor: pointer;
@@ -440,8 +440,7 @@
 .thread path {
   fill: none;
 }
-.thread-reach,
-.thread-line {
+.threads :is(.thread-reach, .thread-line) {
   d: var(--course);
   transition: d 0.5s var(--glide);
 }
