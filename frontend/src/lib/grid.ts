@@ -114,3 +114,8 @@ export function pipelineLabel(pipeline: Record<Part, string>): string {
     .filter((name) => name !== NO_EMBEDDER && name !== NO_RERANKER)
     .join(" → ");
 }
+
+/** Tells pipelines apart by what they are made of, whatever their place in the grid. */
+export function pipelineKey(pipeline: Record<Part, string>): string {
+  return PARTS.map((part) => pipeline[part]).join(" ");
+}
