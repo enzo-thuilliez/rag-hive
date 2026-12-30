@@ -7,9 +7,18 @@ import { seededRandom } from "./random";
 
 /** Metrics the results page can rank on. */
 export const METRICS = {
-  recall: { label: "Recall@5", hint: "share of questions whose passage is in the top 5" },
-  mrr: { label: "MRR@10", hint: "how high the passage ranks within the top 10" },
-  ndcg: { label: "nDCG@5", hint: "top 5 quality, lower ranks discounted" },
+  recall: {
+    label: "Recall@5",
+    hint: "The share of questions whose passage is in the top 5 chunks.",
+  },
+  mrr: {
+    label: "MRR@10",
+    hint: "How high the passage ranks: 100% for first, 50% for second, nothing after the tenth.",
+  },
+  ndcg: {
+    label: "nDCG@5",
+    hint: "Like recall in the top 5, but a passage counts more when it ranks higher.",
+  },
 } as const;
 
 /** One ranking metric. */

@@ -1,6 +1,13 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { useFlip } from "../hooks/useFlip";
+import { useSeen } from "../hooks/useSeen";
 import { pipelineLabel } from "../lib/grid";
-import type { RankedOutcome } from "../lib/ranking";
+import { explain } from "../lib/problem";
+import { amount, percent, type RankedOutcome } from "../lib/ranking";
+import { CopyCommand } from "./CopyCommand";
+import { Choices } from "./results/Choices";
+import { MissLegend, MissMap } from "./results/MissMap";
 
 const FIRST_ROWS = 12;
 
@@ -18,64 +25,15 @@ function inOrder(ranking: readonly RankedOutcome[], order: Order): readonly Rank
   if (order === "score") return ranking;
   const cost = ({ error, indexSeconds, queryMs }: RankedOutcome) =>
     error !== null ? Infinity : order === "index" ? indexSeconds : queryMs;
-  return [...ranking].sort((a, b) => cost(a) - cost(b));
+  return [...ranking].sort((a, b) => (cost(a) === cost(b) ? 0 : cost(a) - cost(b)));
 }
 
-/** One decimal under 10, none above: 0.4, 7.2, 58. */
-function amount(value: number): string {
-  return value.toLocaleString("en", { maximumFractionDigits: value < 10 ? 1 : 0 });
-}
-
-const TICK = 10;
-
-interface MissMapProps {
-  values: readonly number[];
-  /** Whether each question counts under the current filter. */
-  counted: readonly boolean[];
-  hovered: number | null;
-  onHover: (question: number | null) => void;
-}
-
-/** One tick per question: tall for a full score, short for a partial one, flat when missed. */
-function MissMap({ values, counted, hovered, onHover }: MissMapProps) {
-  return (
-    <svg
-      className="misses"
-      viewBox={`0 0 ${String(values.length * TICK)} 24`}
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        const share = (event.clientX - box.left) / box.width;
-        onHover(Math.min(values.length - 1, Math.max(0, Math.floor(share * values.length))));
-      }}
-      onPointerLeave={() => {
-        onHover(null);
-      }}
-    >
-      {hovered !== null && (
-        <rect className="misses-hover" x={hovered * TICK} width={TICK} height={24} />
-      )}
-      {values.map((value, index) => {
-        const level = value === 1 ? "first" : value > 0 ? "found" : "missed";
-        const height = { first: 22, found: 13, missed: 3 }[level];
-        return (
-          <rect
-            key={index}
-            className={`miss-${level}`}
-            opacity={counted[index] === true ? 1 : 0.15}
-            x={index * TICK + 1.5}
-            y={23 - height}
-            width={TICK - 3}
-            height={height}
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-const STANDING_TEXT = { leader: "Leader", tied: "Tied", behind: "", failed: "Failed" } as const;
+const STANDING_TEXT = {
+  leader: "Leader",
+  tied: "Tied",
+  behind: "Behind",
+  failed: "Failed",
+} as const;
 
 /** A question as named in the ranking. */
 export interface RankingQuestion {
@@ -84,97 +42,186 @@ export interface RankingQuestion {
   text?: string;
 }
 
+const nameOf = ({ id, text }: RankingQuestion) => text ?? `Question ${id}`;
+
+interface DetailProps {
+  row: RankedOutcome;
+  questions: readonly RankingQuestion[];
+  counted: readonly boolean[];
+  questionPath?: ((id: string) => string) | undefined;
+}
+
+/** The questions a pipeline didn't get in full, by name. */
+function RowDetail({ row, questions, counted, questionPath }: DetailProps) {
+  const lost = questions
+    .map((question, index) => ({ question, value: row.values[index] ?? 0, index }))
+    .filter(({ value, index }) => value < 1 && counted[index] === true);
+  if (lost.length === 0) return <p className="row-detail">It got every question in full.</p>;
+  return (
+    <div className="row-detail">
+      <p>Questions it didn&apos;t get in full:</p>
+      <ul>
+        {lost.map(({ question, value }) => (
+          <li key={question.id}>
+            {questionPath ? (
+              <Link to={questionPath(question.id)}>{nameOf(question)}</Link>
+            ) : (
+              nameOf(question)
+            )}{" "}
+            <b>{value === 0 ? "missed" : percent(value)}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Failure({ error }: { error: string }) {
+  const { detail, command } = explain(error);
+  return (
+    <div className="row-error">
+      <p>{detail}</p>
+      {command !== null && <CopyCommand command={command} />}
+    </div>
+  );
+}
+
 interface RankingProps {
   ranking: readonly RankedOutcome[];
   questions: readonly RankingQuestion[];
   counted: readonly boolean[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** Address of a question's page, for a run that has one. */
+  questionPath?: ((id: string) => string) | undefined;
 }
 
-/** Every pipeline with its score, the questions it missed and what it costs to run. */
-export function Ranking({ ranking, questions, counted, selectedId, onSelect }: RankingProps) {
+/** Every pipeline with its place, its score, the questions it missed and what it costs to run. */
+export function Ranking(props: RankingProps) {
+  const { ranking, questions, counted, selectedId, onSelect, questionPath } = props;
   const [order, setOrder] = useState<Order>("score");
   const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<number | null>(null);
-  const ordered = inOrder(ranking, order);
-  const rows = expanded ? ordered : ordered.slice(0, FIRST_ROWS);
+  const [seenRef, seen] = useSeen();
+  const navigate = useNavigate();
 
-  const question = hovered === null ? undefined : questions[hovered];
+  const ordered = inOrder(ranking, order);
+  // A pipeline picked elsewhere is always here to be seen.
+  const rows = ordered.filter(
+    ({ pipeline }, index) => expanded || index < FIRST_ROWS || pipeline.id === selectedId,
+  );
+  const list = useFlip<HTMLOListElement>(
+    `${rows.map(({ pipeline }) => pipeline.id).join()} ${String(selectedId)}`,
+  );
   const running = ranking.filter(({ error }) => error === null);
-  const missedBy = running.filter(({ values }) => !values[hovered ?? 0]).length;
+  const partial = running.some(({ values }) => values.some((value) => value > 0 && value < 1));
+
+  const describe = (row: RankedOutcome, index: number): string => {
+    const question = questions[index];
+    if (!question) return "";
+    const value = row.values[index] ?? 0;
+    const got = value === 1 ? "Full score" : value === 0 ? "Missed" : `Scored ${percent(value)}`;
+    const missed = running.filter(({ values }) => !values[index]).length;
+    return `${nameOf(question)} ${got} here. Missed by ${String(missed)} of ${String(running.length)} pipelines.`;
+  };
 
   return (
-    <section className="ranking">
+    <section ref={seenRef} className={seen ? "ranking ranking-seen" : "ranking"}>
       <div className="ranking-head">
         <h2>Who missed what</h2>
-        <label>
-          Order by{" "}
-          <select
-            value={order}
-            onChange={(event) => {
-              const next = ORDER_KEYS.find((candidate) => candidate === event.target.value);
-              if (next) setOrder(next);
-            }}
-          >
-            {ORDER_KEYS.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {ORDERS[candidate]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Choices
+          legend="Order by"
+          choices={ORDER_KEYS.map((candidate) => [candidate, ORDERS[candidate]])}
+          chosen={order}
+          onChoose={(value) => {
+            setOrder(ORDER_KEYS.find((candidate) => candidate === value) ?? order);
+          }}
+        />
       </div>
-      <p className="ranking-legend">
-        {question ? (
-          <>
-            {question.text ?? `Question ${question.id}`} Missed by {missedBy} of {running.length}{" "}
-            pipelines.
-          </>
-        ) : (
-          <>
-            One tick per question: <i className="miss-key miss-first" /> full score{" "}
-            <i className="miss-key miss-found" /> partial <i className="miss-key miss-missed" />{" "}
-            missed
-          </>
-        )}
-      </p>
-      <ol>
+      <div className="ranking-legend">
+        <p>One cell per question, always in the same order. Open a pipeline to name its misses.</p>
+        <MissLegend partial={partial} />
+      </div>
+      <div className="row row-titles" aria-hidden="true">
+        <span className="row-place">Place</span>
+        <span className="row-name">Pipeline</span>
+        <span className="row-score">Score</span>
+        <span className="misses">Questions</span>
+        <span className="row-cost">
+          <span>To index</span>
+          <span>Per question</span>
+        </span>
+      </div>
+      <ol ref={list}>
         {rows.map((row) => {
           const { pipeline, score, standing, values, error, indexSeconds, queryMs } = row;
           const selected = selectedId === pipeline.id;
+          const label = pipelineLabel(pipeline);
           return (
-            <li key={pipeline.id} className={`row row-${standing}`}>
-              <button
-                type="button"
-                aria-pressed={selected}
-                onClick={() => {
-                  onSelect(selected ? null : pipeline.id);
-                }}
-              >
-                {pipelineLabel(pipeline)}
-              </button>
-              <span className="row-standing">{STANDING_TEXT[standing]}</span>
+            <li
+              key={pipeline.id}
+              id={`row-${pipeline.id}`}
+              data-flip={pipeline.id}
+              className={`row row-${standing}`}
+            >
+              <span className="row-place">
+                <i aria-hidden="true">{score === null ? "!" : ranking.indexOf(row) + 1}</i>
+                <span>{STANDING_TEXT[standing]}</span>
+              </span>
               {score === null ? (
-                <span className="row-error">{error}</span>
+                <>
+                  <span className="row-name">{label}</span>
+                  <Failure error={error ?? ""} />
+                </>
               ) : (
                 <>
+                  <button
+                    type="button"
+                    className="row-name"
+                    aria-expanded={selected}
+                    onClick={() => {
+                      onSelect(selected ? null : pipeline.id);
+                    }}
+                  >
+                    {label}
+                  </button>
                   <span className="row-score">
+                    <b>{percent(score)}</b>
                     <span className="row-bar">
-                      <span style={{ width: `${String(score * 100)}%` }} />
+                      <span style={{ transform: `scaleX(${String(score)})` }} />
                     </span>
-                    {(score * 100).toFixed(0)}%
                   </span>
                   <MissMap
                     values={values}
                     counted={counted}
+                    label={`Questions of ${label}`}
                     hovered={hovered}
                     onHover={setHovered}
+                    describe={(index) => describe(row, index)}
+                    onOpen={
+                      questionPath &&
+                      ((index) => {
+                        const question = questions[index];
+                        if (question) void navigate(questionPath(question.id));
+                      })
+                    }
                   />
                   <span className="row-cost">
-                    <span>{amount(indexSeconds)} s to index</span>
-                    <span>{amount(queryMs)} ms per question</span>
+                    <span className={order === "index" ? "row-cost-first" : undefined}>
+                      {amount(indexSeconds)} s <small>to index</small>
+                    </span>
+                    <span className={order === "query" ? "row-cost-first" : undefined}>
+                      {amount(queryMs)} ms <small>per question</small>
+                    </span>
                   </span>
+                  {selected && (
+                    <RowDetail
+                      row={row}
+                      questions={questions}
+                      counted={counted}
+                      questionPath={questionPath}
+                    />
+                  )}
                 </>
               )}
             </li>
@@ -184,7 +231,8 @@ export function Ranking({ ranking, questions, counted, selectedId, onSelect }: R
       {ordered.length > FIRST_ROWS && (
         <button
           type="button"
-          className="more"
+          className="btn btn-line"
+          aria-expanded={expanded}
           onClick={() => {
             setExpanded(!expanded);
           }}

@@ -1,137 +1,97 @@
-import { useState, type ReactNode } from "react";
-import { NO_EMBEDDER, STAGES } from "../lib/grid";
+import { useCallback, useState, type ReactNode } from "react";
 import type { RankedOutcome } from "../lib/ranking";
+import { Bee } from "./Bee";
 import { Ranking, type RankingQuestion } from "./Ranking";
+import { Verdict } from "./results/Verdict";
 import { Threads } from "./Threads";
-
-function verdict(tied: number, total: number): string {
-  if (total === 1) return "One pipeline, nothing to compare";
-  if (tied === 0) return "A clear winner";
-  if (tied === total - 1) return "Too close to call";
-  return `${String(tied + 1)} pipelines share the lead`;
-}
-
-interface ChoicesProps {
-  legend: string;
-  className?: string;
-  /** Value and label of each choice. */
-  choices: readonly (readonly [value: string, label: string])[];
-  chosen: string;
-  onChoose: (value: string) => void;
-}
-
-/** A row of buttons, one of them pressed. */
-export function Choices({ legend, className, choices, chosen, onChoose }: ChoicesProps) {
-  return (
-    <fieldset className={className}>
-      <legend>{legend}</legend>
-      {choices.map(([value, label]) => (
-        <button
-          key={value}
-          type="button"
-          aria-pressed={value === chosen}
-          onClick={() => {
-            onChoose(value);
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </fieldset>
-  );
-}
 
 interface ResultsViewProps {
   /** Line above the verdict: which run this is. */
-  about: string;
+  about: ReactNode;
   ranking: readonly RankedOutcome[];
   questions: readonly RankingQuestion[];
   /** Whether each question counts under the current filter. */
   counted: readonly boolean[];
-  /** What the big number measures. */
-  metric: string;
+  /** Short name of the score. */
+  metricLabel: string;
   /** Text of the Reporter, for a real run. */
   summary?: string;
   /** Controls that change the ranking. */
   filters: ReactNode;
+  /** Whether another ranking is on its way. */
+  pending?: boolean;
+  /** Address of a question's page, for a run that has one. */
+  questionPath?: (id: string) => string;
   /** Shown after the ranking. */
   children?: ReactNode;
 }
 
 /** The verdict on a run, then its pipelines as threads and as a ranking. */
 export function ResultsView(props: ResultsViewProps) {
-  const { about, ranking, questions, counted, metric, summary, filters, children } = props;
+  const { about, ranking, questions, counted, metricLabel, summary, filters, children } = props;
+  const { pending = false, questionPath } = props;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [leader] = ranking;
-  const tied = ranking.filter(({ standing }) => standing === "tied").length;
   const scored = ranking.filter(({ score }) => score !== null).length;
-  const questionCount = String(counted.filter(Boolean).length);
+
+  const showRow = useCallback((id: string) => {
+    setSelectedId(id);
+    // The row may be one of those the ranking had left out.
+    requestAnimationFrame(() => {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document
+        .getElementById(`row-${id}`)
+        ?.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+    });
+  }, []);
 
   return (
-    <div className="results-page">
+    <div className="results-page" aria-busy={pending}>
       {leader?.score == null ? (
         <section className="results-empty">
+          <div className="verdict-about">{about}</div>
           <h1>No pipeline to rank</h1>
-          <p>{leader?.error}</p>
+          <p>
+            {leader
+              ? "Every pipeline failed. The reasons are below."
+              : "This run tried no pipeline. Start another one with more components."}
+          </p>
         </section>
       ) : (
-        <section className="verdict">
-          <div className="verdict-text">
-            <p>{about}</p>
-            <h1>{verdict(tied, scored)}</h1>
-            <p>
-              {tied > 0
-                ? `${questionCount} questions aren't enough to separate the leader from ${String(tied)} other ${tied === 1 ? "pipeline" : "pipelines"}. Pick the cheapest of them, or add questions.`
-                : scored > 1 &&
-                  `It beats every other pipeline on ${questionCount} questions, beyond resampling noise.`}
-            </p>
-          </div>
-          <div className="verdict-leader">
-            <p className="verdict-score">
-              {(leader.score * 100).toFixed(0)}
-              <span>%</span>
-            </p>
-            <p>{metric}</p>
-            <ol>
-              {STAGES.filter((stage) => leader.pipeline[stage] !== NO_EMBEDDER).map((stage) => (
-                <li key={stage}>{leader.pipeline[stage]}</li>
-              ))}
-            </ol>
+        <Verdict
+          about={about}
+          ranking={ranking}
+          leader={leader}
+          questionCount={counted.filter(Boolean).length}
+          metricLabel={metricLabel}
+          onPick={showRow}
+        />
+      )}
+
+      {summary !== undefined && summary !== "" && (
+        <section className="reporter">
+          <Bee />
+          <div>
+            <h2>The Reporter&apos;s take</h2>
+            <p>{summary}</p>
           </div>
         </section>
       )}
 
-      <div className="filters">{filters}</div>
+      <div className={pending ? "filters filters-pending" : "filters"}>{filters}</div>
 
-      {summary !== undefined && (
-        <section className="summary">
-          <h2>The Reporter&apos;s take</h2>
-          <p>{summary}</p>
-        </section>
+      {scored > 1 && <Threads ranking={ranking} selectedId={selectedId} onSelect={setSelectedId} />}
+
+      {ranking.length > 0 && (
+        <Ranking
+          ranking={ranking}
+          questions={questions}
+          counted={counted}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          questionPath={questionPath}
+        />
       )}
-
-      {scored > 1 && (
-        <section className="threads-section">
-          <h2>Follow the threads</h2>
-          <p>
-            Each thread is a pipeline, passing through its components to its score. Components show
-            the average of every pipeline using them; pick one to follow it.
-          </p>
-          <p className="threads-legend">
-            <i className="key-leader" /> leader <i className="key-tied" /> tied with it{" "}
-            <i className="key-behind" /> behind
-          </p>
-          <Threads ranking={ranking} selectedId={selectedId} />
-        </section>
-      )}
-
-      <Ranking
-        ranking={ranking}
-        questions={questions}
-        counted={counted}
-        selectedId={selectedId}
-        onSelect={setSelectedId}
-      />
       {children}
     </div>
   );
