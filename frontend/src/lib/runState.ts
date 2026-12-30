@@ -3,8 +3,11 @@ import type { AgentEvent, AgentName } from "../api/events";
 import type { JsonValue } from "../api/json";
 import { NO_EMBEDDER, NO_RERANKER, STAGES, type Pipeline } from "./grid";
 
-/** Where an agent stands. */
-export type AgentStatus = "waiting" | "working" | "done" | "failed";
+/** Where an agent stands. `stopped`: the run ended around it, without a failure of its own. */
+export type AgentStatus = "waiting" | "working" | "done" | "failed" | "stopped";
+
+/** Message of the last event of a cancelled run (`CANCELLED` in `runs/manager.py`). */
+export const CANCELLED = "cancelled from the dashboard";
 
 /** One agent instance as shown on the map. */
 export interface AgentView {
@@ -16,6 +19,10 @@ export interface AgentView {
   progress: number;
   /** What it is doing, produced, or failed on. */
   detail: string;
+  /** When its first event happened, in epoch milliseconds. */
+  startedAt: number | null;
+  /** When it finished, failed or was stopped. */
+  endedAt: number | null;
 }
 
 /** Everything the map needs at one point of the stream. */
@@ -29,11 +36,23 @@ export interface RunState {
   fatal: AgentView | null;
   /** True once the Reporter finished or an agent failed for good. */
   ended: boolean;
+  /** True when someone stopped the run. `fatal` is then null: nothing broke. */
+  cancelled: boolean;
+  /** Time of the first event, in epoch milliseconds. */
+  startedAt: number | null;
+  /** Time of the latest event. */
+  lastAt: number | null;
 }
 
 /** Id of the agent instance an event belongs to. */
 export function agentIdOf(event: AgentEvent): string {
   return event.agentInstanceId ?? event.agent;
+}
+
+/** When an event happened, in epoch milliseconds, or null when it doesn't say. */
+export function timeOf(event: AgentEvent): number | null {
+  const time = Date.parse(event.timestamp);
+  return Number.isNaN(time) ? null : time;
 }
 
 /** True when nothing can follow this event: the Reporter's result, or a fatal error. */
@@ -77,9 +96,15 @@ function advance(previous: AgentView, event: AgentEvent): AgentView {
         progress: event.fraction ?? previous.progress,
       };
     case "result":
-      return { ...previous, status: "done", progress: 1, detail: event.summary };
+      return {
+        ...previous,
+        status: "done",
+        progress: 1,
+        detail: event.summary,
+        endedAt: timeOf(event),
+      };
     case "error":
-      return { ...previous, status: "failed", detail: event.message };
+      return { ...previous, status: "failed", detail: event.message, endedAt: timeOf(event) };
     case "handoff":
       return previous;
   }
@@ -95,17 +120,24 @@ export function foldEvents(events: readonly AgentEvent[]): RunState {
   let pipelines: Pipeline[] = [];
   let ended = false;
   let fatal: AgentView | null = null;
+  let cancelled = false;
+  let startedAt: number | null = null;
+  let lastAt: number | null = null;
 
   for (const event of events) {
     const id = agentIdOf(event);
+    lastAt = timeOf(event) ?? lastAt;
+    startedAt ??= lastAt;
     const previous = agents.get(id) ?? {
       id,
       agent: event.agent,
       status: "waiting",
       progress: 0,
       detail: "",
+      startedAt: null,
+      endedAt: null,
     };
-    agents.set(id, advance(previous, event));
+    agents.set(id, advance({ ...previous, startedAt: previous.startedAt ?? lastAt }, event));
     if (event.type === "result" && event.agent === "planner") {
       pipelines = pipelinesFromPlan(event.data);
       pipelines.forEach((_, index) => {
@@ -117,19 +149,72 @@ export function foldEvents(events: readonly AgentEvent[]): RunState {
             status: "waiting",
             progress: 0,
             detail: "Waiting for its turn",
+            startedAt: null,
+            endedAt: null,
           });
       });
     }
     if (isTerminal(event)) {
       ended = true;
-      if (event.type === "error") fatal = agents.get(id) ?? null;
+      cancelled = event.type === "error" && event.message === CANCELLED;
+      if (event.type === "error" && !cancelled) fatal = agents.get(id) ?? null;
+    }
+  }
+
+  // Whoever was at work when the run ended was cut short. Cancelling is reported as the failure of
+  // one of them, which it isn't.
+  if (ended) {
+    for (const [id, view] of agents) {
+      const blamed = cancelled && view.status === "failed" && view.detail === CANCELLED;
+      if (view.status === "working" || blamed)
+        agents.set(id, { ...view, status: "stopped", endedAt: view.endedAt ?? lastAt });
     }
   }
 
   const workers = [...agents.values()]
     .filter((view) => view.agent === "worker")
     .sort((a, b) => workerNumber(a.id) - workerNumber(b.id));
-  return { agents, workers, pipelines, fatal, ended };
+  return { agents, workers, pipelines, fatal, ended, cancelled, startedAt, lastAt };
+}
+
+/** Share of a run each single agent stands for. The workers share the rest: they do most of it. */
+const SINGLE_SHARE = 0.05;
+const SINGLES: readonly AgentName[] = ["profiler", "planner", "qa_generator", "judge", "reporter"];
+
+/**
+ * Share of the work finished, from 0 to 1. It counts work, not time, so it says nothing about how
+ * long is left. A failed worker counts as finished: nothing more will come from it.
+ */
+export function progressOf(state: RunState): number {
+  const singles = SINGLES.reduce((sum, name) => sum + (state.agents.get(name)?.progress ?? 0), 0);
+  const workers = state.workers.reduce(
+    (sum, { status, progress }) => sum + (status === "failed" ? 1 : progress),
+    0,
+  );
+  const tried = state.workers.length === 0 ? 0 : workers / state.workers.length;
+  return singles * SINGLE_SHARE + tried * (1 - SINGLES.length * SINGLE_SHARE);
+}
+
+/** A trip between two agents that an event stands for. */
+export interface Flight {
+  /** Agent ids, as `agentIdOf` gives them. */
+  from: string;
+  to: string;
+  /** Whether something finished is carried, rather than an order to begin. */
+  loaded: boolean;
+}
+
+/** The trip an event stands for, if any. Workers report to the Judge when they finish. */
+export function flightOf(event: AgentEvent): Flight | null {
+  const id = agentIdOf(event);
+  if (event.agent === "worker") {
+    if (event.type === "agent_started") return { from: "qa_generator", to: id, loaded: false };
+    if (event.type === "result") return { from: id, to: "judge", loaded: true };
+    return null;
+  }
+  // The trips to the workers leave when each one starts.
+  if (event.type !== "handoff" || event.toAgent === "worker") return null;
+  return { from: id, to: event.toInstanceId ?? event.toAgent, loaded: true };
 }
 
 /** The pipeline a worker runs: `worker-<n>` takes the n-th config of the plan. */
