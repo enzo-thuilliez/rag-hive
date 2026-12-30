@@ -1,122 +1,474 @@
-/* Live map */
+/* Live map: the colony at work */
 .map-page {
   display: flex;
   flex-direction: column;
   color: #fff;
+  /* Bees may leave by the top, never widen the page. */
+  overflow-x: clip;
 }
 .map-page :focus-visible {
   outline-color: #fff;
+}
+.map-problem {
+  display: grid;
+  place-content: center;
+  padding: 40px var(--gutter);
 }
 .map-head {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
-  gap: 18px 40px;
-  padding: clamp(20px, 2.6vw, 40px) var(--gutter) clamp(18px, 2vw, 30px);
+  gap: 14px 40px;
+  padding: clamp(18px, 2vw, 30px) var(--gutter) 16px;
 }
 .map-head h1 {
-  font-size: clamp(1.7rem, 1.1rem + 2.2vw, 3.2rem);
+  font-size: clamp(1.7rem, 1.1rem + 1.9vw, 3rem);
   font-variant-numeric: tabular-nums;
 }
 .map-head p {
-  margin-bottom: 6px;
-  color: var(--lilac);
+  margin-bottom: 4px;
+  color: #ded0ff;
+  overflow-wrap: anywhere;
 }
-.player {
+.text-button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 1000px) {
+  /* The controls stay put whatever the headline says. */
+  .map-head {
+    flex-wrap: nowrap;
+  }
+}
+
+/* Connection and cancelling */
+.stream-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex: 1 1 100%;
-  max-width: 560px;
+  gap: 8px 20px;
 }
-.player input {
-  flex: 1 1 110px;
-  min-width: 0;
-  height: 44px;
-  accent-color: var(--sulphur);
-}
-.player-button {
-  display: grid;
-  place-items: center;
-  min-width: 52px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 2px solid var(--lilac);
-  border-radius: 6px;
+.stream-status > p {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #fff;
   font-weight: 600;
 }
-.player-button:hover {
-  border-color: #fff;
+.stream-status > p::before {
+  content: "";
+  width: 13px;
+  height: 15px;
+  clip-path: var(--hexagon);
+  background: var(--lilac);
+}
+.stream-status > .stream-live::before {
+  background: var(--sulphur);
+  animation: beat 0.9s infinite alternate ease-in-out;
 }
 .cancel-run {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
+  gap: 8px;
 }
-.player-next {
+
+/* Player of the simulated run */
+.map-controls {
+  display: grid;
+  justify-items: end;
+  flex: 0 1 540px;
+  min-width: min(100%, 300px);
+}
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.player-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 58px;
+  clip-path: var(--hexagon);
   background: var(--sulphur);
-  border-color: var(--sulphur);
+  color: var(--ink);
+  transition: transform 0.25s var(--spring);
+}
+.player-play:hover,
+.player-play:focus-visible {
+  background: #fff;
+}
+.player-play:active {
+  transform: scale(0.92);
+}
+.player-play svg {
+  width: 22px;
+  fill: currentColor;
+}
+.player-track {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+}
+.player input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  appearance: none;
+  background: linear-gradient(var(--sulphur), var(--sulphur)) no-repeat;
+  background-clip: content-box;
+  background-origin: content-box;
+  padding: 17px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+.player-track::before {
+  content: "";
+  position: absolute;
+  inset: 17px 0 auto;
+  height: 10px;
+  border-radius: 5px;
+  corner-shape: bevel;
+  background: var(--ink);
+  outline: 1.5px solid var(--lilac);
+}
+.player input::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 28px;
+  clip-path: var(--hexagon);
+  background: #fff;
+}
+.player input::-moz-range-thumb {
+  width: 24px;
+  height: 28px;
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--hexagon);
+  background: #fff;
+}
+.player-marks i {
+  position: absolute;
+  top: 34px;
+  width: 7px;
+  height: 8px;
+  margin-left: -3px;
+  clip-path: var(--hexagon);
+  background: var(--lilac);
+}
+.player-marks .past {
+  background: var(--sulphur);
+}
+.player-time {
+  min-width: 4.6em;
+  text-align: right;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.player-speed {
+  padding: 0 16px;
+}
+.player-skip {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The steps */
+.agent-icon {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  background: var(--ink);
+  padding-inline: var(--gutter);
+}
+.stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 0;
+  color: var(--lilac);
+}
+.stage-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 46px;
+  clip-path: var(--hexagon);
+  background: var(--cell);
+}
+.stage-mark .agent-icon {
+  width: 21px;
+}
+.stage-text {
+  line-height: 1.25;
+}
+.stage-text b {
+  display: block;
+  font-weight: 650;
+}
+.stage-text small {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.stage-done {
+  color: #fff;
+}
+.stage-done .stage-mark {
+  background: var(--wax);
   color: var(--ink);
 }
-.stream-status {
-  max-width: 30rem;
+.stage-check {
+  stroke-width: 3.2;
 }
-.stream-status a {
-  display: block;
-  color: var(--sulphur);
+.stage-current {
+  color: #fff;
 }
-.map-body {
-  flex: 1;
+.stage-working .stage-mark {
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.stage-current.stage-working .stage-mark {
+  animation: stage-hum 0.8s infinite alternate ease-in-out;
+}
+@keyframes stage-hum {
+  to {
+    transform: scale(1.12);
+  }
+}
+.stage-failed .stage-mark {
+  background: var(--alarm);
+  color: var(--ink);
+}
+.stage-stopped .stage-mark {
+  background: var(--lilac);
+  color: var(--ink);
+}
+
+/* What is happening now */
+.map-now {
+  position: relative;
+  /* Above the bees, so that they never cover what it says. */
+  z-index: 4;
+  padding: 0 var(--gutter);
+  background: var(--ink);
+}
+.now {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 22vw);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 32px;
+  padding: 12px 0 16px;
+  border-top: 2px solid var(--cell);
 }
-.map-stage {
+.now-sentence {
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.now-next {
+  grid-row: 2;
+  color: var(--lilac);
+}
+.now-time {
+  grid-column: 2;
+  color: var(--lilac);
+  text-align: right;
+}
+.now-time .elapsed {
+  color: #fff;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.run-over {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(14px, 2vw, 36px);
-  padding: 8px var(--gutter) 48px;
+  gap: 14px 26px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 20px var(--gutter);
+  background: var(--sulphur);
+  color: var(--ink);
+  line-height: 1.35;
 }
-.map-comb {
-  position: relative;
-  min-height: 120px;
+.run-over-best {
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.6rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
-.map-comb-empty {
-  max-width: 20rem;
-  margin: 40px auto;
-  text-align: center;
-  color: var(--lilac);
-}
-.hex {
-  position: relative;
-  overflow: hidden;
+.run-over-bee {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 90px;
   clip-path: var(--hexagon);
-  background: var(--cell);
-  color: #fff;
+  background: var(--ink);
 }
-.hex-cell {
+.run-over-bee .bee {
+  width: 50px;
+  rotate: -90deg;
+}
+.run-over-link {
+  min-height: 64px;
+  padding-inline: 42px;
+  font-size: 1.2rem;
+}
+.run-over .run-over-link:focus-visible {
+  outline-color: var(--ink);
+}
+.map-now-fresh .run-over {
+  animation: pour 0.7s var(--glide);
+}
+.map-now-fresh .run-over > * {
+  animation: rise 0.5s calc(0.15s + sibling-index() * 0.09s) var(--glide) backwards;
+}
+.map-now-fresh .run-over-link {
+  animation: land 0.7s 0.55s var(--spring) backwards;
+}
+@keyframes pour {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.run-cancelled {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 16px 0 20px;
+  border-top: 2px solid var(--cell);
+}
+.run-problem {
+  margin-block: 14px 22px;
+}
+.run-problem .run-reason {
+  font-size: 1.2rem;
+  font-weight: 550;
+}
+
+/* The hive */
+.map-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 23vw);
+}
+.hive {
+  position: relative;
+  align-self: center;
+  margin: 34px clamp(18px, 2.5vw, 40px) 44px var(--gutter);
+}
+.hive-centre {
   position: absolute;
+  display: grid;
+  place-items: center;
 }
-.hex-honey {
+.channels {
   position: absolute;
   inset: 0;
-  background: var(--sulphur);
-  transform-origin: bottom;
-  transition: transform 0.45s ease-out;
 }
-.hex-working .hex-honey {
-  background: #e9b800;
+.channel path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 18;
+}
+.channel .channel-honey {
+  stroke: var(--sulphur);
+  stroke-width: 9;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.channel-full .channel-honey {
+  opacity: 1;
+}
+.channel .channel-arrow {
+  stroke: var(--lilac);
+  stroke-width: 3;
+}
+.channel-full .channel-arrow {
+  stroke: var(--ink);
+}
+
+.hex {
+  position: absolute;
+  color: #fff;
+  pointer-events: none;
+  transition: transform 0.25s var(--spring);
+}
+.hex:focus-visible {
+  outline: none;
+}
+.hex-rim,
+.hex-body {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hexagon);
+}
+.hex-body {
+  pointer-events: auto;
+  background: var(--cell);
+}
+.hex-rim {
+  inset: -4px;
+  background: #fff;
+  opacity: 0;
+}
+.hex:hover {
+  z-index: 1;
+  transform: scale(1.05);
+}
+.hex:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  z-index: 1;
+}
+.hex:is(:hover, :focus-visible, [aria-pressed="true"]) .hex-rim {
+  opacity: 1;
+}
+.hex-building {
+  animation: build 0.5s var(--spring) backwards;
+}
+@keyframes build {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
 }
 .hex-text {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: grid;
+  place-content: center;
   justify-items: center;
-  width: fit-content;
-  margin-inline: auto;
-  line-height: 1.2;
+  padding-inline: 6px;
+  line-height: 1.15;
+  text-align: center;
 }
 .hex-text strong {
   font-weight: 650;
@@ -125,57 +477,227 @@
 .hex-text small {
   font-size: 13px;
 }
-.hex-done {
+.hex-text .agent-icon {
+  margin-bottom: 4px;
+}
+/* Liquid: its level is a move, its surface a strip of waves that slides. */
+.hex-level {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s var(--glide);
+}
+.hex-honey {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sulphur), #f2b600);
   color: var(--ink);
 }
-.hex-failed {
-  background: var(--alarm);
+.hex-honey > span {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.6s var(--glide);
+}
+.hex-crest {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 200%;
+  height: 7px;
+  fill: var(--sulphur);
+  animation: crest 1.5s infinite linear;
+}
+@keyframes crest {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.hex-stopped .hex-honey {
+  background: var(--lilac);
+}
+/* The wax lid: six facets, flat and pale, nothing like the liquid. */
+.hex-lid {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hexagon);
+  background: conic-gradient(
+    #fff8d2 60deg,
+    #ffeb8c 60deg 120deg,
+    #f6d44a 120deg 180deg,
+    #fbe06c 180deg 240deg,
+    #fff0a0 240deg 300deg,
+    #fffbe6 300deg
+  );
   color: var(--ink);
+  transform: scale(0);
+  transition: transform 0.55s 0.2s var(--spring);
 }
-.hex-failed .hex-honey {
-  display: none;
+.hex-lid::before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  clip-path: var(--hexagon);
+  background: #fff2a6;
 }
-/* Half-full cells keep their label readable on both the wax and the honey. */
-.hex-working .hex-text {
-  padding: 1px 7px;
-  border-radius: 4px;
+.hex-lid .hex-text::after {
+  content: "";
+  width: 13px;
+  height: 7px;
+  margin-top: 3px;
+  border: solid var(--ink);
+  border-width: 0 0 2.5px 2.5px;
+  rotate: -45deg;
+}
+.hex-done .hex-lid {
+  transform: none;
+}
+/* Broken in two along a jagged line. */
+.hex-failed .hex-body {
   background: var(--ink);
 }
-.hex:hover,
-.hex[aria-pressed="true"],
-.hex:focus-visible {
-  background: #fff;
+.hex-shard {
+  position: absolute;
+  inset: 0;
+  background: var(--alarm);
   color: var(--ink);
+  clip-path: polygon(50% 0, 100% 25%, 100% 56%, 80% 66%, 64% 58%, 47% 74%, 30% 64%, 0 78%, 0 25%);
+  transform: translate(1px, -1px);
+  animation: crack 0.35s var(--spring);
 }
-.hex:hover .hex-honey,
-.hex[aria-pressed="true"] .hex-honey,
-.hex:focus-visible .hex-honey {
-  background: #fff;
+.hex-shard:first-child {
+  background: #e2443b;
+  clip-path: polygon(
+    0 75%,
+    0 78%,
+    30% 64%,
+    47% 74%,
+    64% 58%,
+    80% 66%,
+    100% 56%,
+    100% 75%,
+    50% 100%
+  );
+  transform: translate(-2px, 5px) rotate(-5deg);
 }
-.hex:hover .hex-text,
-.hex[aria-pressed="true"] .hex-text,
-.hex:focus-visible .hex-text {
-  background: none;
+.hex-shard .hex-text {
+  inset: 0 0 24%;
 }
-.map-agents {
+@keyframes crack {
+  from {
+    transform: none;
+  }
+}
+.hex-bee {
+  position: absolute;
+  top: 5%;
+  right: 3%;
+  width: clamp(26px, 34%, 40px);
+  animation: hum 0.13s infinite alternate linear;
+  --bee-line: var(--ink);
+}
+.hex-bee .bee {
+  width: 100%;
+  rotate: 145deg;
+}
+.hex-bee-landing .bee {
+  animation: settle 0.3s 1s backwards;
+}
+@keyframes hum {
+  from {
+    transform: translate(-0.6px, 0.4px) rotate(-3deg);
+  }
+  to {
+    transform: translate(0.6px, -0.4px) rotate(3deg);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+/* After a jump in the run, everything is where it should be at once. */
+.hive-still :is(.hex-level, .hex-honey > span, .hex-lid, .channel-honey) {
+  transition: none;
+}
+.hive-still .hex-shard {
+  animation: none;
+}
+
+.flights {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.flier {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  will-change: transform;
+  --bee-line: var(--ink);
+}
+.flier .bee {
+  width: 44px;
+}
+.flier i {
+  position: absolute;
+  top: 50%;
+  left: 40%;
+  width: 17px;
+  height: 20px;
+  margin-top: 12px;
+  clip-path: var(--hexagon);
+  background: var(--wax);
+  opacity: 0;
+}
+.flier-loaded i {
+  opacity: 1;
+}
+
+/* Before the comb exists */
+.waiting-comb {
   display: grid;
   justify-items: center;
+  gap: 10px;
+  max-width: 34rem;
+  text-align: center;
 }
-.hex-agent {
-  width: 124px;
-  height: 143px;
+.waiting-comb p {
+  max-width: 26rem;
+  font-weight: 550;
 }
-.map-agents .hex-agent + .hex-agent {
-  margin-top: -31px;
+.waiting-comb h2 {
+  margin-top: 12px;
+  font-size: 1.05rem;
 }
-.map-agents .hex-agent:nth-child(odd) {
-  margin-right: 64px;
+.waiting-comb ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
 }
-.map-agents .hex-agent:nth-child(even) {
-  margin-left: 64px;
+.waiting-comb li {
+  padding: 10px 12px;
+  border-radius: 12px;
+  corner-shape: bevel;
+  background: var(--ink);
+  line-height: 1.25;
 }
+.waiting-comb li b {
+  display: block;
+  color: var(--sulphur);
+}
+.waiting-comb li span {
+  font-size: 14px;
+}
+
+/* Beside the map */
 .inspector {
-  padding: 22px max(20px, env(safe-area-inset-right)) 32px 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px max(20px, env(safe-area-inset-right)) 24px 24px;
   background: var(--ink);
 }
 .inspector-head {
@@ -188,28 +710,63 @@
 .inspector h2 {
   font-size: 1.25rem;
 }
-.inspector-failed,
-.log-error {
-  color: #ff9d95;
+.inspector-hint,
+.picked-job,
+.log-empty {
+  color: var(--lilac);
 }
-.map-head .map-fatal {
-  max-width: 46rem;
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border-radius: 6px;
-  background: var(--alarm);
-  color: var(--ink);
-  font-weight: 550;
+.picked {
+  display: grid;
+  gap: 8px;
   overflow-wrap: anywhere;
 }
-.inspector progress {
+.picked-status {
+  font-weight: 600;
+}
+.picked-failed {
+  color: #ff9d95;
+}
+.picked progress {
   width: 100%;
-  height: 10px;
-  margin-top: 12px;
-  accent-color: var(--sulphur);
+  height: 12px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  corner-shape: bevel;
+  overflow: hidden;
+  background: var(--cell);
+}
+.picked progress::-webkit-progress-bar {
+  background: var(--cell);
+}
+.picked progress::-webkit-progress-value {
+  background: var(--sulphur);
+}
+.picked progress::-moz-progress-bar {
+  background: var(--sulphur);
+}
+.recipe div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--cell);
+}
+.recipe dt {
+  color: var(--lilac);
+}
+.recipe dt::first-letter {
+  text-transform: uppercase;
+}
+.recipe dd {
+  font-weight: 600;
+}
+.recipe .recipe-none {
+  font-weight: 400;
+  color: var(--lilac);
 }
 .failures {
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: 15px;
 }
 .failures details {
@@ -236,78 +793,192 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.text-button {
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.recipe {
-  margin-top: 14px;
-}
-.recipe div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--cell);
-}
-.recipe dt {
-  color: var(--lilac);
-}
-.recipe dd {
-  font-weight: 600;
-}
 .log {
-  height: 440px;
-  margin-top: 14px;
+  flex: 1 1 0;
+  min-height: 300px;
+  margin-top: 12px;
   overflow-y: auto;
-  font-size: 14px;
+  scrollbar-color: var(--cell) transparent;
+  font-size: 15px;
 }
-.log li {
-  display: grid;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--night);
+.log-group {
+  padding: 9px 0;
+  border-top: 1px solid var(--cell);
   overflow-wrap: anywhere;
 }
-.log b {
-  font-weight: 600;
-  color: var(--sulphur);
+.log-arriving {
+  animation: log-in 0.25s var(--glide);
 }
+@keyframes log-in {
+  from {
+    opacity: 0.2;
+    transform: translateX(28px);
+  }
+}
+.log-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.log-head b {
+  font-weight: 650;
+}
+.log-head time {
+  margin-left: auto;
+  font-size: 13.5px;
+  color: var(--lilac);
+  font-variant-numeric: tabular-nums;
+}
+.log-mark {
+  flex: none;
+  width: 14px;
+  height: 16px;
+  clip-path: var(--hexagon);
+  background: var(--violet);
+}
+.log-mark-result {
+  background: var(--wax);
+}
+.log-mark-error {
+  background: var(--alarm);
+}
+.log-line {
+  padding-left: 23px;
+  color: #ded5f5;
+}
+.log-result {
+  color: #fff;
+  font-weight: 550;
+}
+.log-error {
+  color: #ff9d95;
+}
+.log-tool_call code {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 1px 9px;
+  border-radius: 7px;
+  corner-shape: bevel;
+  background: var(--cell);
+  color: #fff;
+  font-size: 13px;
+}
+
 @media (max-width: 1120px) {
   .map-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .log {
-    height: 260px;
+  .hive {
+    margin-inline: var(--gutter);
   }
   .inspector {
     padding-inline: var(--gutter);
   }
-}
-@media (max-width: 520px) {
-  .player input {
-    order: 1;
-    flex-basis: 100%;
+  .log {
+    flex: none;
+    height: 340px;
+  }
+  /* What was picked comes up over the page, next to the finger that picked it. */
+  .inspector-picked {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    max-height: 56dvh;
+    padding-bottom: max(18px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    border-top: 3px solid var(--sulphur);
+    animation: sheet-in 0.35s var(--glide);
+  }
+  .inspector-picked .log {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .map-page:has(.inspector-picked) {
+    padding-bottom: 56dvh;
+  }
+  .hex {
+    scroll-margin-block: 20px 60dvh;
   }
 }
-@media (max-width: 820px) {
-  .map-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    padding-bottom: 32px;
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
   }
-  .map-agents {
+}
+@media (max-width: 1000px) {
+  .stages {
+    grid-template-columns: repeat(5, auto) auto;
+    justify-content: space-between;
+  }
+  .stage {
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 0;
+    text-align: center;
+  }
+}
+@media (max-width: 640px) {
+  .stages {
     display: flex;
-    justify-content: center;
-    gap: 6px;
+    gap: clamp(3px, 1.5vw, 6px);
   }
-  .hex-agent {
-    width: min(31%, 124px);
+  .stage-current {
+    flex-direction: row;
+    gap: 8px;
+    text-align: left;
+  }
+  /* Only the step going on has room for its name. */
+  .stage:not(.stage-current) .stage-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .stage-mark {
+    width: clamp(28px, 9vw, 34px);
     height: auto;
     aspect-ratio: 0.866;
-    font-size: 14px;
   }
-  .map-agents .hex-agent:nth-child(n) {
-    margin: 0;
+  .stage-mark .agent-icon {
+    width: 18px;
+  }
+  .now {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .now-next,
+  .now-time {
+    grid-row: auto;
+    grid-column: 1;
+    text-align: left;
+  }
+  .run-over {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .run-over-bee {
+    width: 56px;
+    height: 65px;
+  }
+  .run-over-bee .bee {
+    width: 36px;
+  }
+  .run-over-link {
+    grid-column: 1 / -1;
+  }
+  .map-controls {
+    flex-basis: 100%;
+  }
+  .player {
+    gap: 9px;
+  }
+  .waiting-comb ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hive-vertical .hex-text .agent-icon {
+    width: 20px;
+  }
+  .hive-vertical .hex-text {
+    font-size: 14px;
   }
 }
