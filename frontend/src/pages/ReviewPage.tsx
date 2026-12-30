@@ -100,6 +100,7 @@ function Review(loaded: ReviewQuestions) {
   const [help, setHelp] = useState(false);
   const [guide, setGuide] = useState(() => recall(GUIDE) !== "hidden");
   const body = useRef<HTMLDivElement>(null);
+  const opened = useRef(true);
   const editButton = useRef<HTMLButtonElement>(null);
   const hasDraft = question && !editing && readDraft(documentId, question) !== null;
 
@@ -112,7 +113,10 @@ function Review(loaded: ReviewQuestions) {
     const element = body.current;
     if (!element) return;
     element.scrollTop = 0;
-    if (element.getBoundingClientRect().top < 0) element.scrollIntoView();
+    // A narrow window shows the comb first, then has room for the question only.
+    const narrow = !opened.current && window.innerWidth < 1000;
+    opened.current = false;
+    if (narrow || element.getBoundingClientRect().top < 0) element.scrollIntoView();
   }, [question?.id, editing]);
 
   const go = (id: string | undefined) => {
@@ -305,6 +309,10 @@ function Review(loaded: ReviewQuestions) {
         )}
       </div>
       <div className="review-bar">
+        <i
+          className="bar-honey"
+          style={{ transform: `scaleX(${String((questions.length - left) / questions.length)})` }}
+        />
         <p role="status">
           {said}
           {said !== "" && question && <span className="sr-only"> Now: {question.question}</span>}

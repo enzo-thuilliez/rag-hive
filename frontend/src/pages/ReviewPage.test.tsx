@@ -278,7 +278,7 @@ it("says what to do once a document is finished", async () => {
   show(question("one"));
   await heading("What is one?");
   press("Accept");
-  await heading("All 1 questions are decided");
+  await heading("The only question is decided");
   expect(screen.getByText(/git add data\/golden/)).toBeTruthy();
   press("Undo");
   await heading("What is one?");

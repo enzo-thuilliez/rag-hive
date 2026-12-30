@@ -51,8 +51,11 @@ interface HelpProps {
 /** The shortcuts, and the guide for who has hidden it. */
 export function Help({ question, guideShown, onShowGuide, onClose }: HelpProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
+    // Start from the top, not from the button at the end.
+    title.current?.focus();
   }, []);
   return (
     <dialog
@@ -66,7 +69,9 @@ export function Help({ question, guideShown, onShowGuide, onClose }: HelpProps) 
       }}
     >
       <div>
-        <h2 id="help-title">Review faster</h2>
+        <h2 id="help-title" ref={title} tabIndex={-1}>
+          Review faster
+        </h2>
         <dl>
           {SHORTCUTS.map(([keys, does]) => (
             <div key={keys}>
@@ -77,7 +82,7 @@ export function Help({ question, guideShown, onShowGuide, onClose }: HelpProps) 
             </div>
           ))}
         </dl>
-        <p>On a touch screen, swipe the card right to accept it and left to reject it.</p>
+        <p>On a touch screen, swipe the card right to accept it, left to reject it.</p>
         {question && (
           <>
             <h3>Accept a question if</h3>

@@ -32,6 +32,9 @@ interface LensProps {
 function Lens({ documentId, page, boxes, close }: LensProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [measure, width] = useWidth();
+  // Until its image is there, the frame still holds the page before.
+  const [shown, setShown] = useState<string | null>(null);
+  const wanted = pageImageUrl(documentId, page);
 
   const place = useCallback(() => {
     const box = frame.current;
@@ -68,13 +71,19 @@ function Lens({ documentId, page, boxes, close }: LensProps) {
   useEffect(place, [place, page, width]);
 
   return (
-    <div className="lens" ref={measure}>
+    <div className={shown === wanted ? "lens" : "lens lens-wait"} ref={measure}>
       <div
         ref={frame}
         tabIndex={0}
         role="region"
         aria-label={`Page ${String(page)}`}
-        onLoadCapture={place}
+        onLoadCapture={() => {
+          setShown(wanted);
+          place();
+        }}
+        onErrorCapture={() => {
+          setShown(wanted);
+        }}
       >
         <div>
           <PdfPage documentId={documentId} page={page} passages={boxes} chunk={null} />
@@ -173,6 +182,9 @@ export function Evidence({ documentId, question, checked, onRetry }: EvidencePro
               Passage {passages.length > 1 && at + 1} on page {one.page}
             </button>
           ))}
+        {passages.length > 0 && !checked.check && (
+          <span className="evidence-wait">Finding the passage</span>
+        )}
         {boxes.length > 0 && (
           <button
             type="button"

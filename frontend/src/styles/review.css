@@ -51,9 +51,12 @@
   transform: scale(0.99);
 }
 .review-rows h2 {
-  margin-bottom: 12px;
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
-  line-height: 1.12;
+  margin-bottom: 10px;
+  font:
+    650 1.25rem/1.25 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
 }
 .review-rows p {
   display: flex;
@@ -309,6 +312,14 @@
   background: var(--lilac);
   transform: translateY(14px) scale(0.965);
 }
+/* No half line of the next question under the current one. */
+.card-next::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 44px;
+  background: inherit;
+}
 .card-gone {
   z-index: 3;
   transition-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6);
@@ -557,6 +568,18 @@
 .lens > div > div {
   min-width: 100%;
 }
+.lens img,
+.lens svg {
+  transition: opacity 0.15s;
+}
+.lens-wait :is(img, svg) {
+  opacity: 0;
+}
+.evidence-wait {
+  color: var(--quiet);
+  font-size: 14px;
+  animation: appear 0.2s 0.3s backwards;
+}
 .lens figcaption {
   display: none;
 }
@@ -780,6 +803,16 @@
 .review-bar :focus-visible {
   outline-color: #fff;
 }
+/* The comb's progress, where the comb itself is out of sight. */
+.bar-honey {
+  position: absolute;
+  inset: -4px 0 auto;
+  display: none;
+  height: 4px;
+  background: var(--sulphur);
+  transform-origin: left;
+  transition: transform 0.6s var(--glide);
+}
 .review-bar > p {
   flex: 1;
   color: var(--lilac);
@@ -850,6 +883,9 @@
   display: grid;
   gap: 16px;
   padding: clamp(22px, 4vw, 38px);
+}
+.help h2:focus {
+  outline: none;
 }
 .help h3 {
   font-size: 1.1rem;
@@ -929,6 +965,9 @@
   }
 }
 @media (max-width: 999px), (max-height: 639px) {
+  .bar-honey {
+    display: block;
+  }
   .review-page .review-head {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -961,6 +1000,20 @@
   .review-where > :nth-child(n + 2) {
     grid-column: 1 / -1;
   }
+  .review-where > .review-count {
+    grid-area: 1 / 2;
+    align-self: center;
+    font-size: 13px;
+  }
+  .review-head {
+    gap: 12px;
+    padding-block: 6px 8px;
+  }
+  .qcomb-key {
+    gap: 0 12px;
+    margin-top: 4px;
+    font-size: 13px;
+  }
   .review-bar {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -989,11 +1042,16 @@
     min-width: 0;
     min-height: 52px;
     padding: 0 12px;
+    white-space: nowrap;
+  }
+  .review-bar .btn[value="accept"] {
+    flex: 1.7;
   }
 }
 /* Keys are for who has a keyboard. */
 @media (hover: none), (pointer: coarse) {
-  .review-page kbd {
+  .review-page kbd,
+  .help dl {
     display: none;
   }
 }

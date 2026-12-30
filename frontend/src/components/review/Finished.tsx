@@ -66,7 +66,9 @@ export function Finished({ documentId, questions, celebrate }: FinishedProps) {
         </div>
       )}
       <h1 className="stretch" ref={heading} tabIndex={-1}>
-        All {questions.length} questions are decided
+        {questions.length === 1
+          ? "The only question is decided"
+          : `All ${String(questions.length)} questions are decided`}
       </h1>
       <p className="finished-counts">
         <b>{accepted}</b> accepted <b>{rejected}</b> rejected
