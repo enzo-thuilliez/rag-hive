@@ -1,0 +1,144 @@
+/* While the backend starts */
+.launch-quiet {
+  min-height: 60vh;
+}
+.launch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(20px, 5vw, 80px);
+  padding: clamp(20px, 4vw, 64px) var(--gutter);
+  color: #fff;
+  animation: rise 0.5s var(--glide);
+}
+.launch :focus-visible {
+  outline-color: #fff;
+}
+.launch-stage {
+  --bee-line: #fff;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+}
+/* A comb for the bee to dance on. Honey runs through it ring by ring. */
+.launch-comb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+}
+.launch-comb > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.launch-comb > svg path {
+  fill: var(--cell);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    cell-in 0.6s calc(var(--ring) * 90ms) var(--spring) backwards,
+    cell-honey 3.6s calc(0.8s + var(--ring) * 0.24s) infinite ease-in-out;
+}
+@keyframes cell-in {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes cell-honey {
+  0%,
+  46%,
+  100% {
+    fill: var(--cell);
+  }
+  18% {
+    fill: var(--sulphur);
+  }
+}
+.launch-comb .waggle {
+  --bee-line: var(--ink);
+  position: relative;
+}
+.launch-steps {
+  max-width: 34rem;
+  margin-top: 28px;
+}
+.launch-steps li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding: 10px 0 18px 44px;
+  color: #dccfff;
+}
+.launch-steps li::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 26px;
+  height: 30px;
+  clip-path: var(--hexagon);
+  background: var(--cell);
+}
+.launch-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 42px;
+  bottom: -4px;
+  left: 12px;
+  width: 2px;
+  background: var(--cell);
+}
+.launch-steps .launch-done,
+.launch-steps .launch-now {
+  color: #fff;
+}
+.launch-steps .launch-done::before {
+  background: var(--sulphur);
+}
+.launch-steps .launch-now::before {
+  background: linear-gradient(0deg, var(--sulphur) 50%, var(--cell) 50%) 0 0 / 100% 200%;
+  animation: fill 1.4s infinite alternate ease-in-out;
+}
+.launch-steps b {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.launch-steps span {
+  font-variant-numeric: tabular-nums;
+}
+.launch-help {
+  display: grid;
+  gap: 14px;
+  max-width: 34rem;
+  margin-top: 14px;
+}
+.launch-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 26px;
+}
+.launch .btn {
+  border-color: var(--sulphur);
+}
+@media (max-width: 860px) {
+  .launch {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .launch-stage {
+    min-height: 0;
+  }
+  .launch-comb {
+    width: min(74vw, 300px);
+  }
+  .launch-comb .waggle-floor {
+    scale: 1.05;
+    margin-block: 0;
+  }
+}

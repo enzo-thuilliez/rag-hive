@@ -1,0 +1,196 @@
+/* Fonts are bundled so the app works offline (ADR-005). Both are OFL, see src/fonts. */
+@font-face {
+  font-family: "Anybody";
+  src: url("../fonts/anybody.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+
+/* Bee vision: they see yellow and ultraviolet, and no red. Red is left for failures. */
+:root {
+  color-scheme: light;
+  --sulphur: #ffd60a;
+  --wax: #fff2a6;
+  --ink: #1c0a4a;
+  --night: #2a0f6b;
+  --cell: #40238c;
+  --violet: #6a2cff;
+  --lilac: #c4adff;
+  --mist: #ece8f6;
+  --alarm: #ff5a4f;
+  --quiet: #5a4d7d;
+  --gutter: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left), env(safe-area-inset-right));
+  /* The page's own colour, under the comb. */
+  --page: var(--sulphur);
+  /* Quick to start, soft to land. */
+  --glide: cubic-bezier(0.2, 0.9, 0.25, 1);
+  /* Goes a little too far, then settles. */
+  --spring: linear(0, 0.4 11%, 0.95 24%, 1.09 33%, 1.1 38%, 1.02 54%, 0.99 66%, 1);
+  --hexagon: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+[data-comb="night"] {
+  --page: var(--night);
+}
+[data-comb="violet"] {
+  --page: var(--violet);
+}
+[data-comb="paper"] {
+  --page: #fff;
+}
+html {
+  background: var(--page);
+}
+body {
+  color: var(--ink);
+  font:
+    16px/1.5 "Instrument Sans",
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+main:focus {
+  outline: none;
+}
+main > *,
+.page > * {
+  flex: 1;
+}
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+h1,
+h2,
+.wordmark,
+.verdict-score {
+  font-family: "Anybody", "Arial Black", sans-serif;
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2rem, 1.1rem + 3.6vw, 4.6rem);
+}
+h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+}
+button,
+select {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+:where(main) a:not([class]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.results-empty {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 48px var(--gutter);
+}
+
+/* Shapes. A cut corner follows the hexagon's angle; outlines and borders follow it too. */
+.btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 2px solid var(--ink);
+  border-radius: 15px / 50%;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 650;
+  text-align: center;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.25s var(--spring);
+}
+.btn:hover {
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn:disabled {
+  background: var(--quiet);
+  border-color: var(--quiet);
+  cursor: default;
+}
+.btn-honey {
+  border-color: var(--sulphur);
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.btn-honey:hover {
+  border-color: #fff;
+  background: #fff;
+}
+.btn-line {
+  border-color: currentColor;
+  background: none;
+  color: inherit;
+}
+.btn-small {
+  min-height: 44px;
+  padding: 0 22px;
+}
+.plate {
+  border-radius: 18px;
+  corner-shape: bevel;
+}
+/* Browsers without cut corners get the same shape by clipping. */
+@supports not (corner-shape: bevel) {
+  .btn {
+    border-radius: 0;
+    clip-path: polygon(
+      13px 0,
+      calc(100% - 13px) 0,
+      100% 50%,
+      calc(100% - 13px) 100%,
+      13px 100%,
+      0 50%
+    );
+  }
+  .btn:focus-visible {
+    outline-offset: -5px;
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

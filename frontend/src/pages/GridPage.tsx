@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { getComponents, type ComponentsResponse } from "../api/components";
+import { useComb } from "../comb/scene";
 import { RunList } from "../components/RunList";
 import { StartRun } from "../components/StartRun";
 import { DEMO_RUN_ID } from "../demo/demoRun";
@@ -221,6 +222,7 @@ function missingFrom(components: ComponentsResponse): Missing {
  * backend, the hive holds the components of the simulated run instead.
  */
 export function GridPage() {
+  useComb("sulphur");
   const [params, setParams] = useSearchParams();
   const [components, setComponents] = useState<ComponentsResponse | null>(null);
   const [focus, setFocus] = useState<string | null>(null);

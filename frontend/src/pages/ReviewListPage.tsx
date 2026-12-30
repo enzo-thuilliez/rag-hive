@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { getReviews, type ReviewDocument } from "../api/reviews";
+import { useComb } from "../comb/scene";
 
 /** The documents with questions to review, and how far each one is. */
 export function ReviewListPage() {
+  useComb("sulphur");
   const [documents, setDocuments] = useState<ReviewDocument[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 

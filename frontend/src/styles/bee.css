@@ -1,0 +1,94 @@
+/* The bee, and the dance it does while something loads */
+.bee {
+  width: 48px;
+  overflow: visible;
+}
+.bee-abdomen {
+  fill: var(--sulphur);
+}
+.bee-stripe,
+.bee-head {
+  fill: var(--ink);
+}
+.bee-thorax {
+  fill: #e9a800;
+}
+.bee-feeler {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.bee-wings {
+  fill: var(--lilac);
+  transform-origin: 30px 24px;
+  animation: flutter 0.11s infinite alternate linear;
+}
+.bee-abdomen,
+.bee-thorax,
+.bee-head,
+.bee-wings path {
+  stroke: var(--bee-line, none);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+@keyframes flutter {
+  to {
+    transform: scaleX(0.8);
+  }
+}
+.waggle {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.waggle-floor {
+  position: relative;
+  width: 200px;
+  height: 120px;
+}
+.waggle-floor svg {
+  overflow: visible;
+}
+.waggle-floor > svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.waggle-bee {
+  position: absolute;
+  top: 0;
+  left: 0;
+  offset-path: path(
+    "M100 96V24C100 4 184 0 184 60S100 116 100 96V24C100 4 16 0 16 60s84 56 84 36Z"
+  );
+  offset-distance: 9%;
+  animation: dance 4.4s infinite linear;
+}
+.waggle-bee .bee {
+  width: 42px;
+  animation: waggle 0.16s infinite alternate ease-in-out;
+}
+.waggle-large .waggle-floor {
+  scale: 1.7;
+  margin-block: 46px;
+}
+.waggle-large {
+  font-size: 1.1rem;
+}
+@keyframes dance {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes waggle {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}

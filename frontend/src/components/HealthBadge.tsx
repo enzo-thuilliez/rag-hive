@@ -1,22 +1,18 @@
-import { useHealth } from "../hooks/useHealth";
+import { useBackend } from "../backend/context";
 
-/** Header note showing whether the backend answers `/api/health`. */
+const LABEL = { starting: "Starting", up: "Awake", lost: "Lost" } as const;
+
+/** Header note showing whether the backend answers. */
 export function HealthBadge() {
-  const health = useHealth();
-  const label =
-    health.status === "ok"
-      ? `API v${health.health.version}`
-      : health.status === "error"
-        ? "API offline"
-        : "Checking API";
-
+  const { status, version } = useBackend();
   return (
     <span
       role="status"
-      title={health.status === "error" ? health.message : undefined}
-      className={`health health-${health.status}`}
+      title={version === null ? "Backend" : `Backend version ${version}`}
+      className={`health health-${status}`}
     >
-      {label}
+      <span className="sr-only">Backend: </span>
+      {LABEL[status]}
     </span>
   );
 }

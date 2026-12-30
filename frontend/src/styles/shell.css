@@ -1,0 +1,154 @@
+/* The living comb, behind everything and never in the way */
+.comb-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100lvh;
+  pointer-events: none;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 12px 18px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* Top bar */
+.topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 clamp(16px, 4vw, 48px);
+  padding: 8px var(--gutter);
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--ink);
+  view-transition-name: topbar;
+  color: #fff;
+}
+.topbar :focus-visible {
+  outline-color: var(--sulphur);
+}
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.wordmark svg {
+  height: 26px;
+  fill: var(--violet);
+}
+.wordmark .wordmark-honey {
+  fill: var(--sulphur);
+}
+.topbar nav {
+  display: flex;
+  gap: 4px;
+}
+.topbar nav a {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: var(--lilac);
+}
+.topbar nav a:hover {
+  color: #fff;
+}
+.topbar nav a.active {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* The pill slides from one link to the next, as part of the page transition. */
+.topbar nav a.active::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  border-radius: 13px / 50%;
+  corner-shape: bevel;
+  background: var(--sulphur);
+  view-transition-name: nav-pill;
+}
+.nav-working {
+  position: absolute;
+  top: 7px;
+  right: 4px;
+  width: 10px;
+  height: 11px;
+  clip-path: var(--hexagon);
+  background: var(--sulphur);
+  animation: beat 1.1s infinite alternate ease-in-out;
+}
+.active .nav-working {
+  background: var(--violet);
+}
+.health {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--lilac);
+}
+.health::before {
+  content: "";
+  width: 11px;
+  height: 12px;
+  clip-path: var(--hexagon);
+  background: var(--quiet);
+}
+.health-up::before {
+  background: var(--sulphur);
+}
+.health-lost::before {
+  background: var(--alarm);
+}
+@media (max-width: 640px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+  .topbar nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .topbar nav {
+    gap: 0;
+  }
+  .topbar nav a {
+    flex: 1 1 auto;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+}
+
+/* Shown while the backend is lost */
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 8px var(--gutter);
+  background: var(--alarm);
+  color: var(--ink);
+  animation: drop-in 0.4s var(--glide);
+}
+.banner time {
+  font-variant-numeric: tabular-nums;
+}

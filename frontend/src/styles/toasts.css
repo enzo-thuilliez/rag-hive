@@ -1,0 +1,139 @@
+/* Toasts: cut plates that swing in under the top bar */
+.toaster {
+  position: fixed;
+  top: max(68px, calc(env(safe-area-inset-top) + 60px));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 20;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toaster ol {
+  display: grid;
+  gap: 10px;
+}
+.toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 44px;
+  gap: 0 14px;
+  align-items: center;
+  padding: 12px 6px 12px 16px;
+  overflow: hidden;
+  border: 2px solid var(--sulphur);
+  border-radius: 20px;
+  corner-shape: bevel;
+  background: var(--ink);
+  color: #fff;
+  pointer-events: auto;
+  animation: toast-in 0.5s var(--spring);
+}
+.toast-failed {
+  border-color: var(--alarm);
+}
+.toast-info,
+.toast-busy {
+  border-color: var(--lilac);
+}
+.toast-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 53px;
+  clip-path: var(--hexagon);
+  background: var(--sulphur);
+  color: var(--ink);
+}
+.toast-failed .toast-mark {
+  background: var(--alarm);
+}
+.toast-info .toast-mark,
+.toast-busy .toast-mark {
+  background: var(--lilac);
+}
+.toast svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toast-mark path {
+  stroke-dasharray: 24;
+  animation: mark 0.4s 0.18s ease-out backwards;
+}
+.toast-busy .toast-mark {
+  background: linear-gradient(0deg, var(--sulphur) 50%, var(--lilac) 50%) 0 0 / 100% 200%;
+  animation: fill 1.4s infinite alternate ease-in-out;
+}
+.toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.toast-text p {
+  font-size: 15px;
+  color: var(--lilac);
+}
+.toast-text :is(a, button) {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -10px;
+  color: var(--sulphur);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.toast-close {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  color: var(--lilac);
+}
+.toast-close:hover {
+  color: #fff;
+}
+.toast :focus-visible {
+  outline-color: var(--sulphur);
+  outline-offset: -4px;
+}
+.toast-life {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--sulphur);
+  transform-origin: left;
+  animation: life linear both;
+}
+.toast-info .toast-life {
+  background: var(--lilac);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: perspective(700px) translateX(40px) rotateY(-50deg);
+  }
+}
+@keyframes mark {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes life {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes fill {
+  to {
+    background-position-y: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .toaster {
+    top: max(12px, env(safe-area-inset-top));
+  }
+}
