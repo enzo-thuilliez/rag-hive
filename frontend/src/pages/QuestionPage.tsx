@@ -83,7 +83,7 @@ function FinderGroup(props: FinderGroupProps) {
               }}
             >
               <i
-                className="cell"
+                className="rank-cell"
                 data-mark={finding === "failed" ? "!" : (firstFound(pipeline) ?? "")}
                 aria-hidden="true"
               />
@@ -211,7 +211,7 @@ function QuestionBody({ detail, results }: QuestionBodyProps) {
                 }}
               >
                 <span className="hit-head">
-                  <b className="cell">{index + 1}</b> <span>{pagesOf(one)}</span>
+                  <b className="rank-cell">{index + 1}</b> <span>{pagesOf(one)}</span>
                   {one.passages.length > 0 && <em>has the passage</em>}
                 </span>
                 <span className="hit-text">{excerpt(one.text)}</span>

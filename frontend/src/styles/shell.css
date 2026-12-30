@@ -4,7 +4,8 @@
   inset: 0;
   z-index: -1;
   width: 100vw;
-  height: 100lvh;
+  /* Longer than the window: Chromium can draw it one top bar too high while a page arrives. */
+  height: calc(100lvh + 80px);
   pointer-events: none;
 }
 .skip-link {
@@ -295,4 +296,17 @@
 }
 .banner time {
   font-variant-numeric: tabular-nums;
+}
+/* A page whose code is still on its way. Most never show it. */
+.page-coming {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  min-height: 60vh;
+  animation: page-coming 0.2s 0.3s backwards;
+}
+@keyframes page-coming {
+  from {
+    opacity: 0;
+  }
 }

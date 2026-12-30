@@ -1,4 +1,4 @@
-import { useState, ViewTransition } from "react";
+import { Suspense, useState, ViewTransition } from "react";
 import { Link, Outlet, useLocation, useMatch } from "react-router";
 import { useBackend } from "../backend/context";
 import { CombBackground } from "../comb/CombBackground";
@@ -13,6 +13,7 @@ import { useShownRun } from "../shell/shownRun";
 import { Swarm } from "../shell/Swarm";
 import { Toaster } from "../toasts/Toaster";
 import { HealthBadge } from "./HealthBadge";
+import { Waggle } from "./Waggle";
 
 /** App shell: the living comb, navigation, backend state and toasts, around the current page. */
 export function Layout() {
@@ -66,16 +67,25 @@ export function Layout() {
             }}
           />
         ) : (
-          <ViewTransition
-            key={`${pathname} ${String(fresh)}`}
-            enter="page"
-            exit="page"
-            default="none"
+          // Above the transition: a page still on its way leaves the current one on screen.
+          <Suspense
+            fallback={
+              <div className="page-coming">
+                <Waggle label="Opening the page" />
+              </div>
+            }
           >
-            <div className="page">
-              <Outlet />
-            </div>
-          </ViewTransition>
+            <ViewTransition
+              key={`${pathname} ${String(fresh)}`}
+              enter="page"
+              exit="page"
+              default="none"
+            >
+              <div className="page">
+                <Outlet />
+              </div>
+            </ViewTransition>
+          </Suspense>
         )}
       </main>
       {swarm && (

@@ -57,7 +57,7 @@ export function Finished({ documentId, questions, celebrate }: FinishedProps) {
   return (
     <section className="finished">
       {celebrate && (
-        <div className="swarm" aria-hidden="true">
+        <div className="finish-swarm" aria-hidden="true">
           {Array.from({ length: SWARM }, (_, index) => (
             <span key={index} style={{ "--i": index } as CSSProperties}>
               <Bee />

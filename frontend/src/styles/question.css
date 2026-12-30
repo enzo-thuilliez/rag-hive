@@ -31,8 +31,7 @@
 .question-steps .question-end {
   border-style: dashed;
   background: none;
-  color: #fff;
-  opacity: 0.45;
+  color: #f3ecff;
 }
 .question-head h1 {
   max-width: 26ch;
@@ -114,7 +113,7 @@
 }
 
 /* A cell: full of honey when it holds the answer, empty when it doesn't. */
-.cell {
+.rank-cell {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -130,7 +129,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.cell::before {
+.rank-cell::before {
   content: "";
   position: absolute;
   inset: 2px;
@@ -138,19 +137,19 @@
   clip-path: var(--hexagon);
   background: #fff;
 }
-.cell::after {
+.rank-cell::after {
   content: attr(data-mark);
 }
-.finder-found .cell,
-.hit-found .cell {
+.finder-found .rank-cell,
+.hit-found .rank-cell {
   background: var(--ink);
 }
-.finder-found .cell::before,
-.hit-found .cell::before {
+.finder-found .rank-cell::before,
+.hit-found .rank-cell::before {
   background: var(--sulphur);
 }
-.finder-failed .cell,
-.finder-failed .cell::before {
+.finder-failed .rank-cell,
+.finder-failed .rank-cell::before {
   background: var(--alarm);
 }
 .finder,
@@ -169,10 +168,10 @@
   min-height: 56px;
   padding: 8px 16px;
 }
-.finder .cell {
+.finder .rank-cell {
   grid-row: span 2;
 }
-.finder b:not(.cell) {
+.finder b:not(.rank-cell) {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -362,7 +361,7 @@
     mark 0.4s calc(0.25s + sibling-index() * 90ms) var(--glide) backwards,
     here 0.6s calc(0.75s + sibling-index() * 90ms) ease-in-out;
 }
-@keyframes mark {
+@keyframes mark-passage {
   from {
     transform: scaleX(0);
   }

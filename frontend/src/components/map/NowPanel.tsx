@@ -37,7 +37,7 @@ function Stopped({ state, stages, current, onSelect }: NowPanelProps) {
   const { fatal } = state;
   if (!fatal)
     return (
-      <div className="run-cancelled">
+      <div className="now-cancelled">
         <p>
           You stopped this run after {took(state)}. {reached(state)} There is no ranking for it.
         </p>

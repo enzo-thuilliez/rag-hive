@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { BackendProvider } from "./backend/BackendProvider";
 import { PageBoundary } from "./components/CrashBoundary";
@@ -36,22 +36,19 @@ export function App() {
   return (
     <BackendProvider>
       <BrowserRouter>
-        {/* Around the shell on purpose: the current page stays until the next one is there. */}
-        <Suspense>
-          <Routes>
-            <Route element={<Layout />}>
-              <Route element={<PageBoundary />}>
-                <Route index element={<GridPage />} />
-                <Route path="runs/:runId/map" element={<AgentMapPage />} />
-                <Route path="runs/:runId/results" element={<ResultsPage />} />
-                <Route path="runs/:runId/questions/:questionId" element={<QuestionPage />} />
-                <Route path="review" element={<ReviewListPage />} />
-                <Route path="review/:documentId" element={<ReviewPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route element={<PageBoundary />}>
+              <Route index element={<GridPage />} />
+              <Route path="runs/:runId/map" element={<AgentMapPage />} />
+              <Route path="runs/:runId/results" element={<ResultsPage />} />
+              <Route path="runs/:runId/questions/:questionId" element={<QuestionPage />} />
+              <Route path="review" element={<ReviewListPage />} />
+              <Route path="review/:documentId" element={<ReviewPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
-          </Routes>
-        </Suspense>
+          </Route>
+        </Routes>
       </BrowserRouter>
     </BackendProvider>
   );

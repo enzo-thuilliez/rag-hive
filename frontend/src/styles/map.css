@@ -336,7 +336,7 @@
   outline-color: var(--ink);
 }
 .map-now-fresh .run-over {
-  animation: pour 0.7s var(--glide);
+  animation: rise-honey 0.7s var(--glide);
 }
 .map-now-fresh .run-over > * {
   animation: rise 0.5s calc(0.15s + sibling-index() * 0.09s) var(--glide) backwards;
@@ -344,7 +344,7 @@
 .map-now-fresh .run-over-link {
   animation: land 0.7s 0.55s var(--spring) backwards;
 }
-@keyframes pour {
+@keyframes rise-honey {
   from {
     clip-path: inset(0 100% 0 0);
   }
@@ -358,7 +358,7 @@
     transform: scale(0.6);
   }
 }
-.run-cancelled {
+.now-cancelled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -381,12 +381,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(310px, 23vw);
 }
-.hive {
+.colony {
   position: relative;
   align-self: center;
   margin: 34px clamp(18px, 2.5vw, 40px) 44px var(--gutter);
 }
-.hive-centre {
+.colony-centre {
   position: absolute;
   display: grid;
   place-items: center;
@@ -617,10 +617,10 @@
   }
 }
 /* After a jump in the run, everything is where it should be at once. */
-.hive-still :is(.hex-level, .hex-honey > span, .hex-lid, .channel-honey) {
+.colony-still :is(.hex-level, .hex-honey > span, .hex-lid, .channel-honey) {
   transition: none;
 }
-.hive-still .hex-shard {
+.colony-still .hex-shard {
   animation: none;
 }
 
@@ -745,23 +745,23 @@
 .picked progress::-moz-progress-bar {
   background: var(--sulphur);
 }
-.recipe div {
+.inspector-recipe div {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 5px 0;
   border-bottom: 1px solid var(--cell);
 }
-.recipe dt {
+.inspector-recipe dt {
   color: var(--lilac);
 }
-.recipe dt::first-letter {
+.inspector-recipe dt::first-letter {
   text-transform: uppercase;
 }
-.recipe dd {
+.inspector-recipe dd {
   font-weight: 600;
 }
-.recipe .recipe-none {
+.inspector-recipe .recipe-none {
   font-weight: 400;
   color: var(--lilac);
 }
@@ -868,7 +868,7 @@
   .map-body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .hive {
+  .colony {
     margin-inline: var(--gutter);
   }
   .inspector {
@@ -975,10 +975,10 @@
   .waiting-comb ol {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hive-vertical .hex-text .agent-icon {
+  .colony-vertical .hex-text .agent-icon {
     width: 20px;
   }
-  .hive-vertical .hex-text {
+  .colony-vertical .hex-text {
     font-size: 14px;
   }
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { lazy } from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { RunItem } from "../api/runs";
@@ -40,6 +41,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** A page whose code never arrives. */
+const Late = lazy(() => new Promise<never>(() => undefined));
+
 function show(path = "/") {
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -47,6 +51,7 @@ function show(path = "/") {
         <Routes>
           <Route element={<Layout />}>
             <Route path="*" element={<input aria-label="The page" />} />
+            <Route path="late" element={<Late />} />
             <Route path="runs/:runId/map" element={<p>The map</p>} />
           </Route>
         </Routes>
@@ -123,4 +128,12 @@ it("says when a run ends on another page, but not on its own map", async () => {
     });
     cleanup();
   }
+});
+
+it("keeps the navigation while the code of a page is on its way", async () => {
+  up = true;
+  show("/late");
+  await later(100);
+  expect(screen.queryByText("Opening the page")).not.toBeNull();
+  expect(screen.queryByRole("link", { name: /review/i })).not.toBeNull();
 });

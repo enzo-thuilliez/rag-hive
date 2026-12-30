@@ -38,7 +38,7 @@ export function HiveStage(props: HiveStageProps) {
   return (
     <div
       ref={ref}
-      className={`hive ${fresh ? "" : "hive-still"} ${layout.vertical ? "hive-vertical" : ""}`}
+      className={`colony ${fresh ? "" : "colony-still"} ${layout.vertical ? "colony-vertical" : ""}`}
       style={{ height: layout.height }}
     >
       <svg className="channels" width={width} height={layout.height} aria-hidden="true">
@@ -67,7 +67,7 @@ export function HiveStage(props: HiveStageProps) {
       </svg>
       {count === 0 && (
         <div
-          className="hive-centre"
+          className="colony-centre"
           style={{ left: comb.x, top: comb.y, width: comb.width, height: comb.height }}
         >
           <WaitingComb planner={statusOf.get("planner") ?? "waiting"} over={state.ended} />

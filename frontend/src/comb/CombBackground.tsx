@@ -40,8 +40,8 @@ function compile(gl: WebGL2RenderingContext): WebGLProgram | null {
 
 /** Draw the comb on `canvas` until the returned function is called. */
 function start(canvas: HTMLCanvasElement): () => void {
+  // Not `alpha: false`: Chromium then skips what is under the canvas, and can leave a white band.
   const gl = canvas.getContext("webgl2", {
-    alpha: false,
     antialias: false,
     depth: false,
     powerPreference: "low-power",
@@ -87,7 +87,7 @@ function start(canvas: HTMLCanvasElement): () => void {
   let nextRipple = 0;
 
   const resize = () => {
-    const { innerWidth: width, innerHeight: height } = window;
+    const { clientWidth: width, clientHeight: height } = canvas;
     const ratio = Math.min(window.devicePixelRatio, 1.5);
     // Never more than about two million pixels, whatever the screen.
     const scale = Math.min(ratio, Math.sqrt(2_000_000 / (width * height))) * quality;
@@ -138,7 +138,9 @@ function start(canvas: HTMLCanvasElement): () => void {
       slow = 0;
       if (quality > 0.5) {
         quality = 0.5;
+        // Resizing empties the canvas: fill it again before the browser shows this frame.
         resize();
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
       } else calm = true;
     }
     const busy = wave < 1 || warm || honey !== target;

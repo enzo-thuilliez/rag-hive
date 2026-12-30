@@ -74,7 +74,7 @@ function Picked({ state, stages, selected, clock }: InspectorProps & { selected:
         </progress>
       )}
       {status === "failed" && !state.fatal && <p>The other pipelines go on without it.</p>}
-      <dl className="recipe">
+      <dl className="inspector-recipe">
         {view && view.startedAt !== null && status !== "waiting" && (
           <div>
             <dt>time spent</dt>
