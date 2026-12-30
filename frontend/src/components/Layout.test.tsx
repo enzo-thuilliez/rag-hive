@@ -14,6 +14,12 @@ beforeEach(() => {
   vi.useFakeTimers();
   up = false;
   runs = [];
+  vi.stubGlobal(
+    "EventSource",
+    class extends EventTarget {
+      close = vi.fn();
+    },
+  );
   vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: vi.fn() }));
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
   vi.stubGlobal("fetch", (url: string) =>
