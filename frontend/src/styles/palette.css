@@ -286,6 +286,9 @@ li:nth-child(odd) > .palette-entry .palette-cell {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .palette-hint {
+    display: none;
+  }
   .palette-foot {
     padding-inline: 18px;
   }

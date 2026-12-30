@@ -263,6 +263,9 @@
   .find {
     padding-top: 16px;
   }
+  .topbar :focus-visible {
+    outline-offset: -3px;
+  }
   .topbar nav .icon:not(.step-ring) {
     display: block;
   }

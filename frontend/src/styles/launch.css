@@ -114,7 +114,7 @@
   background: var(--sulphur);
 }
 .launch-steps .launch-now::before {
-  background: linear-gradient(0deg, var(--sulphur) 50%, var(--cell) 50%) 0 0 / 100% 200%;
+  background: linear-gradient(0deg, var(--sulphur) 50%, var(--lilac) 50%) 0 0 / 100% 200%;
   animation: fill 1.4s infinite alternate ease-in-out;
 }
 /* The backend answered: honey floods the comb from the middle, and the bee leaves with the swarm. */
@@ -201,6 +201,31 @@
     margin-block: 0;
   }
 }
+@media (max-width: 480px) and (max-height: 800px) and (max-aspect-ratio: 5 / 4) {
+  .launch {
+    gap: 12px;
+    padding-block: 12px;
+  }
+  .launch h1 {
+    font-size: clamp(1.45rem, 7.6vw, 2rem);
+  }
+  .launch-comb {
+    width: 21dvh;
+  }
+  .launch-comb .waggle-floor {
+    scale: 0.7;
+    margin: -20px;
+  }
+  .launch-steps {
+    margin-top: 12px;
+  }
+  .launch-steps li {
+    padding-bottom: 10px;
+  }
+  .launch-ways {
+    margin-top: 12px;
+  }
+}
 /* Low windows, such as a phone on its side */
 @media (max-height: 700px) and (min-aspect-ratio: 5 / 4) {
   .launch {
@@ -232,6 +257,22 @@
   }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 5 / 4) {
+  .launch-steps li {
+    padding-block: 4px;
+  }
+  .launch-steps li::before {
+    top: 2px;
+  }
+  .launch-steps li:not([class])::after {
+    top: 4px;
+  }
+  .launch-steps li:not(:last-child)::after {
+    top: 34px;
+    bottom: 0;
+  }
+  .launch-steps li:not([class]):last-child::after {
+    bottom: auto;
+  }
   .launch-comb .waggle-floor {
     scale: 1.05;
     margin-block: 0;
