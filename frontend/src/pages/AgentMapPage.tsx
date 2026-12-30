@@ -5,6 +5,7 @@ import type { AgentEvent } from "../api/events";
 import type { RunGraph } from "../api/graph";
 import { cancelRun } from "../api/runs";
 import { followRun, type StreamStatus } from "../api/stream";
+import { useComb } from "../comb/scene";
 import { RunMap } from "../components/RunMap";
 import { DEMO_GRAPH, DEMO_RUN_ID, scriptDemoRun } from "../demo/demoRun";
 import { useGridSelection } from "../hooks/useGridSelection";
@@ -210,6 +211,7 @@ function BackendRun({ runId }: { runId: string }) {
 
 /** Live map of one run: the simulation for the demo id, the backend's event stream otherwise. */
 export function AgentMapPage() {
+  useComb("night");
   const { runId = DEMO_RUN_ID } = useParams();
   const selection = useGridSelection();
   return (

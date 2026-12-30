@@ -9,6 +9,7 @@ import {
   type ReviewQuestion,
   type ReviewQuestions,
 } from "../api/reviews";
+import { useComb } from "../comb/scene";
 import { PdfPage } from "../components/PdfPage";
 import { QuestionForm } from "../components/QuestionForm";
 
@@ -330,6 +331,7 @@ function Review({ documentId, title, questions: loaded }: ReviewQuestions) {
 
 /** The draft questions of one document, next to the PDF page each one comes from. */
 export function ReviewPage() {
+  useComb("sulphur");
   const { documentId = "" } = useParams();
   const [loaded, setLoaded] = useState<ReviewQuestions | null>(null);
   const [error, setError] = useState<string | null>(null);

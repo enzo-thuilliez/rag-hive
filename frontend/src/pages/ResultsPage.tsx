@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getRunResults, type ResultsQuery, type RunResults } from "../api/results";
+import { useComb } from "../comb/scene";
 import { QuestionList } from "../components/QuestionList";
 import { Choices, ResultsView } from "../components/ResultsView";
 import {
@@ -174,6 +175,7 @@ function BackendResults({ runId }: { runId: string }) {
 
 /** Results of one run: the simulation for the demo id, the backend's ranking otherwise. */
 export function ResultsPage() {
+  useComb("sulphur");
   const { runId = DEMO_RUN_ID } = useParams();
   const selection = useGridSelection();
   return (

@@ -7,6 +7,7 @@ import {
   type QuestionHit,
 } from "../api/questions";
 import { getRunResults, type ResultPipeline } from "../api/results";
+import { useComb } from "../comb/scene";
 import { PdfPage } from "../components/PdfPage";
 import { pipelineLabel } from "../lib/grid";
 import { toPipeline } from "../lib/ranking";
@@ -164,6 +165,7 @@ function QuestionView({ runId, detail, pipelines }: QuestionViewProps) {
 
 /** One question of a run: the passage on its page, and which pipelines found it. */
 export function QuestionPage() {
+  useComb("sulphur");
   const { runId = "", questionId = "" } = useParams();
   const [loaded, setLoaded] = useState<Omit<QuestionViewProps, "runId"> | null>(null);
   const [error, setError] = useState<string | null>(null);
