@@ -20,7 +20,7 @@ export interface Problem {
 const UNREACHABLE: readonly (number | null)[] = [null, 502, 503, 504];
 
 /** The command a backend message names between backquotes, such as `make corpus`. */
-function commandIn(message: string): string | null {
+export function commandIn(message: string): string | null {
   return /`((?:make|uv|ollama|pnpm|git) [^`]+)`/.exec(message)?.[1] ?? null;
 }
 
