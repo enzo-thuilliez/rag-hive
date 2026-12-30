@@ -149,7 +149,7 @@ export function hiveLayout(graph: RunGraph, workers: number, width: number): Hiv
     if (place) return centre(place);
     if (places.length > 0) return nearest(places, from, vertical ? 1 : 2);
     if (vertical) return { x: from.x, y: from.y < comb.y ? comb.y : comb.y + comb.height };
-    return { x: from.x < comb.x ? comb.x : comb.x + comb.width, y: height / 2 };
+    return { x: from.x < comb.x ? comb.x : comb.x + comb.width, y: from.y };
   };
   const agentOf = new Map(graph.nodes.map(({ id, agent }) => [id, agent]));
   const channels = graph.edges.flatMap((edge): Channel[] => {
