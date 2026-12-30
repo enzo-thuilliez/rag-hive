@@ -8,7 +8,8 @@ import { nameOf, STAGE_INFO, STATUS_WORDS, type StageView } from "./stages";
 
 /** Why pipelines failed, one entry per reason, each leading to its workers. */
 function Failures({ state, onSelect }: { state: RunState; onSelect: (id: string) => void }) {
-  const groups = failureGroups(state);
+  // The reason that stopped the run is already said above the map.
+  const groups = failureGroups(state).filter(({ reason }) => reason !== state.fatal?.detail);
   if (groups.length === 0) return null;
   return (
     <section className="failures" aria-label="Failures">
@@ -62,7 +63,10 @@ function Picked({ state, stages, selected, clock }: InspectorProps & { selected:
     <div className="picked">
       {agent && <p className="picked-job">{STAGE_INFO[agent].job}</p>}
       <p className={`picked-status picked-${status}`}>
-        {STATUS_WORDS[status]}. {view?.detail ?? "It begins when the steps before it are over."}
+        {STATUS_WORDS[status]}.{" "}
+        {status === "stopped"
+          ? "The run ended before it was done."
+          : (view?.detail ?? "It begins when the steps before it are over.")}
       </p>
       {status === "working" && (
         <progress aria-label="Progress" value={view?.progress} max={1}>

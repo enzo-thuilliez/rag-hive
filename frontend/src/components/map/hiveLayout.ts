@@ -43,7 +43,7 @@ export interface HiveLayout {
 
 const HEX_RATIO = Math.sqrt(3) / 2;
 /** Below this width the agents go above and below the comb. */
-const NARROW = 700;
+const NARROW = 720;
 
 const clamp = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
@@ -57,7 +57,7 @@ function combAt(count: number, width: number, left: number, top: number, vertica
   const target = vertical
     ? clamp(56, width / 5.4, count > 24 ? 78 : 112)
     : count > 30
-      ? 70
+      ? clamp(64, width * 0.068, 96)
       : count > 12
         ? 88
         : 116;
@@ -72,12 +72,13 @@ function combAt(count: number, width: number, left: number, top: number, vertica
   return { places, height };
 }
 
-function nearest(places: readonly Place[], to: Point): Point | null {
+function nearest(places: readonly Place[], to: Point, rowWeight: number): Point | null {
   let best: Point | null = null;
   let shortest = Infinity;
   for (const place of places) {
     const at = centre(place);
-    const distance = Math.hypot(at.x - to.x, at.y - to.y);
+    // Rather a cell on the same row: a steep channel would cross the other agents.
+    const distance = Math.hypot(at.x - to.x, (at.y - to.y) * rowWeight);
     if (distance < shortest) [best, shortest] = [at, distance];
   }
   return best;
@@ -118,7 +119,7 @@ export function hiveLayout(graph: RunGraph, workers: number, width: number): Hiv
     const top = stairs(before, 0) + 34;
     const built = combAt(workers, width, 0, top, true);
     places = built.places;
-    comb = { x: 0, y: top, width, height: workers > 0 ? built.height : 330 };
+    comb = { x: 0, y: top, width, height: workers > 0 ? built.height : width < 480 ? 450 : 340 };
     height = stairs(after, top + comb.height + 34);
   } else {
     const shift = agentWidth * 0.62;
@@ -146,7 +147,7 @@ export function hiveLayout(graph: RunGraph, workers: number, width: number): Hiv
   const middleOf = (name: AgentName, from: Point): Point | null => {
     const place = agents.get(name);
     if (place) return centre(place);
-    if (places.length > 0) return nearest(places, from);
+    if (places.length > 0) return nearest(places, from, vertical ? 1 : 2);
     if (vertical) return { x: from.x, y: from.y < comb.y ? comb.y : comb.y + comb.height };
     return { x: from.x < comb.x ? comb.x : comb.x + comb.width, y: height / 2 };
   };

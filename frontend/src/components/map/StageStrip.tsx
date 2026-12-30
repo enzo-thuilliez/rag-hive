@@ -37,7 +37,7 @@ export function StageStrip({ stages, current, state, clock }: StageStripProps) {
               {agent === "worker" && total > 0 && (
                 <span className="stage-count">
                   {" "}
-                  {done + failed} of {total}
+                  {state.fatal ? done : done + failed} of {total}
                 </span>
               )}
             </b>

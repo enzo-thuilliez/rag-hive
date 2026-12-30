@@ -38,6 +38,7 @@ export function RunMap(props: RunMapProps) {
   const stage = stages[current];
   const title = headline(state, stage);
   const fresh = (events.at(-1)?.seq ?? -1) >= freshFrom;
+  const body = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   useComb("night", progressOf(state));
 
@@ -50,6 +51,9 @@ export function RunMap(props: RunMapProps) {
 
   useEffect(() => {
     if (selected === null) return;
+    // On small screens the panel covers the lower half: keep the picked cell above it.
+    const cell = body.current?.querySelector('.hex[aria-pressed="true"]');
+    if (cell && "scrollIntoView" in cell) cell.scrollIntoView({ block: "nearest" });
     const onKey = ({ key }: KeyboardEvent) => {
       if (key === "Escape") clear();
     };
@@ -101,7 +105,7 @@ export function RunMap(props: RunMapProps) {
           onSelect={select}
         />
       </div>
-      <div className="map-body">
+      <div ref={body} className="map-body">
         <HiveStage
           graph={graph}
           state={state}

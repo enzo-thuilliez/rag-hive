@@ -23,6 +23,9 @@ function took({ startedAt, lastAt }: RunState): string {
   return seconds < 1 ? "under 1 s" : duration(seconds);
 }
 
+/** Reason the backend gives when it was closed during a run (`runs/store.py`). */
+const INTERRUPTED = "the backend stopped before the end of the run";
+
 /** How the pipelines had fared when the run ended early. */
 function reached(state: RunState): string {
   const { total, done } = countWorkers(state);
@@ -60,7 +63,9 @@ function Stopped({ state, stages, current, onSelect }: NowPanelProps) {
         </p>
         <p>
           {command === null
-            ? "Fix what the message points at, then start the run again."
+            ? fatal.detail === INTERRUPTED
+              ? "Nothing is wrong with your document. Keep the backend open and start the run again."
+              : "Fix what the message points at, then start the run again."
             : "Run this in the repository, then start the run again."}
         </p>
         {command !== null && <CopyCommand command={command} />}

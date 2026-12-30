@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   color: #fff;
+  /* Bees may leave by the top, never widen the page. */
+  overflow-x: clip;
 }
 .map-page :focus-visible {
   outline-color: #fff;
@@ -21,7 +23,7 @@
   padding: clamp(18px, 2vw, 30px) var(--gutter) 16px;
 }
 .map-head h1 {
-  font-size: clamp(1.7rem, 1.1rem + 2.2vw, 3.2rem);
+  font-size: clamp(1.7rem, 1.1rem + 1.9vw, 3rem);
   font-variant-numeric: tabular-nums;
 }
 .map-head p {
@@ -33,6 +35,13 @@
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (min-width: 1000px) {
+  /* The controls stay put whatever the headline says. */
+  .map-head {
+    flex-wrap: nowrap;
+  }
 }
 
 /* Connection and cancelling */
@@ -577,8 +586,8 @@
 }
 .hex-bee {
   position: absolute;
-  top: -7%;
-  right: -9%;
+  top: 5%;
+  right: 3%;
   width: clamp(26px, 34%, 40px);
   animation: hum 0.13s infinite alternate linear;
   --bee-line: var(--ink);
@@ -795,11 +804,11 @@
   overflow-wrap: anywhere;
 }
 .log-arriving {
-  animation: log-in 0.35s var(--glide);
+  animation: log-in 0.25s var(--glide);
 }
 @keyframes log-in {
   from {
-    opacity: 0;
+    opacity: 0.2;
     transform: translateX(28px);
   }
 }
@@ -909,7 +918,7 @@
 @media (max-width: 640px) {
   .stages {
     display: flex;
-    gap: 6px;
+    gap: clamp(3px, 1.5vw, 6px);
   }
   .stage-current {
     flex-direction: row;
@@ -925,8 +934,9 @@
     clip-path: inset(50%);
   }
   .stage-mark {
-    width: 34px;
-    height: 39px;
+    width: clamp(28px, 9vw, 34px);
+    height: auto;
+    aspect-ratio: 0.866;
   }
   .stage-mark .agent-icon {
     width: 18px;

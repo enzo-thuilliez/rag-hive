@@ -1,7 +1,7 @@
 /** The words of the live map: what each agent is for, what it is doing, and what comes next. */
 import type { AgentEvent, AgentName } from "../../api/events";
 import type { RunGraph } from "../../api/graph";
-import type { AgentStatus, AgentView, RunState } from "../../lib/runState";
+import { CANCELLED, type AgentStatus, type AgentView, type RunState } from "../../lib/runState";
 
 /** What to say about an agent role. */
 export interface StageInfo {
@@ -97,6 +97,7 @@ export function countWorkers(state: RunState): WorkerCount {
 
 function workersStatus(state: RunState): AgentStatus {
   const { total, working, done, failed, waiting } = countWorkers(state);
+  if (state.fatal?.agent === "worker") return "failed";
   if (total === 0 || waiting === total) return "waiting";
   if (done + failed === total) return done === 0 ? "failed" : "done";
   return working === 0 && state.ended ? "stopped" : "working";
@@ -183,8 +184,10 @@ export function describe(event: AgentEvent, graph: RunGraph): string {
     case "tool_call":
       return event.tool;
     case "progress":
+      // The n-th config of the plan is the one worker n tries.
+      return event.message.replace(/\bcfg-(\d+)\b/g, "pipeline $1");
     case "error":
-      return event.message;
+      return event.message === CANCELLED ? "The run was cancelled" : event.message;
     case "result":
       return event.summary;
     case "handoff": {

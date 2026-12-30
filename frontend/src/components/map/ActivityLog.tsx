@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { AgentEvent } from "../../api/events";
 import type { RunGraph } from "../../api/graph";
 import { duration } from "../../lib/duration";
-import { agentIdOf, timeOf } from "../../lib/runState";
+import { agentIdOf, CANCELLED, timeOf } from "../../lib/runState";
 import { describe, nameOf } from "./stages";
 
 /** Events shown at most. The rest of a long run only slows the page down. */
@@ -24,6 +24,9 @@ function grouped(events: readonly AgentEvent[]): Group[] {
   }
   return groups;
 }
+
+const isFailure = (event: AgentEvent | undefined) =>
+  event?.type === "error" && event.message !== CANCELLED;
 
 /** Tools called one after the other make a single line. */
 function lines(events: readonly AgentEvent[]): AgentEvent[][] {
@@ -50,8 +53,8 @@ function Entry({
   const [arriving] = useState(fresh);
   const [first] = group.events;
   const at = first && timeOf(first);
-  const last = group.events.at(-1)?.type;
-  const mark = last === "error" || last === "result" ? last : "busy";
+  const last = group.events.at(-1);
+  const mark = isFailure(last) ? "error" : last?.type === "result" ? "result" : "busy";
   return (
     <li className={arriving ? "log-group log-arriving" : "log-group"}>
       <p className="log-head">
@@ -67,7 +70,10 @@ function Entry({
           const [event] = line;
           if (!event) return null;
           return (
-            <p key={event.seq} className={`log-line log-${event.type}`}>
+            <p
+              key={event.seq}
+              className={`log-line ${isFailure(event) ? "log-error" : event.type === "error" ? "" : `log-${event.type}`}`}
+            >
               {event.type === "tool_call" ? (
                 <>
                   Uses{" "}
@@ -77,7 +83,7 @@ function Entry({
                 </>
               ) : (
                 <>
-                  {event.type === "error" && <b>Failed: </b>}
+                  {isFailure(event) && <b>Failed: </b>}
                   {describe(event, graph)}
                 </>
               )}
