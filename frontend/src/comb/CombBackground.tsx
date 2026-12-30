@@ -10,7 +10,7 @@ const COLORS: Record<Palette, readonly string[]> = {
   paper: ["ffffff", "faf8ff", "ece8f6", "fff2a6", "fff7c9"],
 };
 
-const WAVE_SECONDS = 0.95;
+const WAVE_SECONDS = 0.6;
 /** Slowest frame still smooth enough to keep the comb moving, in milliseconds. */
 const SLOW_FRAME = 45;
 
