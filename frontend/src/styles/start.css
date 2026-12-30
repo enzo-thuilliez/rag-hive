@@ -69,7 +69,7 @@
     display: grid;
   }
   .ask-first {
-    --wide: 77;
+    --wide: 75;
   }
   .ask-second {
     --wide: 94;
@@ -200,7 +200,8 @@
   overflow: hidden;
 }
 .docs-list {
-  max-height: 21rem;
+  /* Short enough to leave the start bar its place in the window */
+  max-height: clamp(9rem, 100svh - 715px, 24rem);
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -1008,6 +1009,9 @@ p.hive-note {
     bottom: 0;
     align-self: stretch;
     margin: 0 calc(var(--gutter) * -1);
+  }
+  .docs-list {
+    max-height: 21rem;
   }
   .start-problem {
     margin: 0 8px 8px;
